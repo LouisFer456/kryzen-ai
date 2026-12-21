@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRYZEN AI — Studio Foto & Chat AI Premium</title>
+<meta name="description" content="KRYZEN AI: edit foto HD premium, chat AI, buat gambar AI, dan galeri kreasi.">
+<style>
+:root{--bg:#070512;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--text:#f5f3ff;--muted:#b8b3d9;--violet:#8b5cf6;--cyan:#22d3ee;--pink:#ec4899;--ok:#34d399;--radius:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 600px at 15% -10%,rgba(139,92,246,.45),transparent 60%),radial-gradient(900px 550px at 90% 0%,rgba(34,211,238,.32),transparent 55%),radial-gradient(700px 500px at 50% 110%,rgba(236,72,153,.25),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--cyan)}
+header{max-width:1240px;margin:0 auto;padding:28px 20px 8px;text-align:center}
+.logo{font-size:clamp(44px,8vw,92px);font-weight:900;letter-spacing:.06em;line-height:1;background:linear-gradient(92deg,#fff 5%,#c4b5fd 35%,var(--cyan) 65%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px rgba(139,92,246,.25)}
+.tagline{color:var(--muted);margin-top:10px;font-size:clamp(14px,2vw,18px)}
+.status{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 12px #fbbf24}
+.dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+nav{max-width:1240px;margin:22px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:650;cursor:pointer;transition:.2s}
+nav button:hover,.btn:hover{background:var(--panel2);transform:translateY(-1px)}
+nav button.active{background:linear-gradient(92deg,var(--violet),#2563eb,var(--cyan));border-color:transparent;box-shadow:0 10px 30px rgba(99,102,241,.45)}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+section{display:none}
+section.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:var(--radius);padding:22px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+h2{font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:18px;line-height:1.55}
+.grid{display:grid;grid-template-columns:1.35fr .9fr;gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.drop{border:2px dashed rgba(167,139,250,.55);border-radius:16px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:.2s;background:rgba(139,92,246,.07)}
+.drop:hover,.drop.over{background:rgba(139,92,246,.16);color:var(--text)}
+canvas#preview,canvas#genCanvas{width:100%;height:auto;display:block;border-radius:16px;background:#0b0820;border:1px solid var(--line);margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn.primary{background:linear-gradient(92deg,var(--violet),#2563eb,var(--cyan));border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:650;letter-spacing:.02em}
+input[type=text],textarea,select{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:15px;font-family:inherit}
+textarea{resize:vertical;min-height:74px}
+input[type=range]{width:100%;accent-color:var(--violet)}
+.sliderRow{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.sliderRow output{text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600}
+.chip.active{background:linear-gradient(92deg,var(--violet),var(--cyan));border-color:transparent}
+.analysis{margin-top:16px;padding:16px;border-radius:14px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28);line-height:1.65;display:none}
+.chatBox{height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px 2px}
+.msg{max-width:82%;padding:13px 16px;border-radius:18px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:linear-gradient(92deg,var(--violet),#2563eb);border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg small{display:block;color:var(--muted);margin-top:7px;font-size:11px}
+.chatForm{display:flex;gap:10px;margin-top:14px}
+.chatForm textarea{min-height:52px;max-height:130px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.gItem{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.gItem img{width:100%;height:210px;object-fit:cover;display:block}
+.gItem .meta{padding:12px;color:var(--muted);font-size:13px;line-height:1.5}
+.gItem .row{margin:0 12px 12px}
+.gItem .btn{padding:8px 12px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;line-height:1.7}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#171233;border:1px solid rgba(167,139,250,.6);color:var(--text);padding:13px 20px;border-radius:999px;box-shadow:0 18px 45px rgba(0,0,0,.5);transition:.3s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);padding:0 20px 36px;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KRYZEN AI</div>
+  <p class="tagline">Studio Foto HD Premium &bull; Chat AI &bull; Buat Gambar AI &bull; Galeri Kreasi</p>
+  <div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Memeriksa API&hellip;</span></div>
+</header>
+
+<nav>
+  <button data-tab="studio" class="active">🎨 Studio Foto</button>
+  <button data-tab="chat">💬 Chat AI</button>
+  <button data-tab="generate">✨ Buat Gambar AI</button>
+  <button data-tab="gallery">🖼️ Galeri</button>
+</nav>
+
+<main>
+<!-- STUDIO FOTO -->
+<section id="tab-studio" class="active">
+  <div class="grid">
+    <div class="card">
+      <h2>Studio Foto</h2>
+      <p class="sub">Unggah foto, beri filter premium, atur detailnya, lalu unduh dalam resolusi penuh HD.</p>
+      <div class="drop" id="drop">📸 Klik atau seret foto ke sini untuk mengunggah<input type="file" id="fileInput" accept="image/*" hidden></div>
+      <canvas id="preview" width="1200" height="800"></canvas>
+      <div class="row">
+        <button class="btn" id="beforeBtn">👁️ Tahan: Sebelum</button>
+        <button class="btn" id="analyzeBtn">🔍 Analisis Foto</button>
+        <button class="btn" id="saveBtn">💾 Simpan ke Galeri</button>
+        <button class="btn primary" id="downloadPng">⬇️ Unduh HD PNG</button>
+        <button class="btn" id="downloadJpg">⬇️ Unduh HD JPG</button>
+      </div>
+      <div class="analysis" id="analysis"></div>
+    </div>
+    <div class="card">
+      <h2>Filter Premium</h2>
+      <p class="sub">Satu ketuk untuk gaya sinematik, vivid, neon, dan lainnya.</p>
+      <div class="chips" id="presets"></div>
+      <label>Penyesuaian detail</label>
+      <div id="sliders"></div>
+      <label>Rasio potong (crop tengah)</label>
+      <div class="chips" id="ratios"></div>
+      <label>Putar &amp; balik</label>
+      <div class="row" style="margin-top:0">
+        <button class="btn" id="rotL">↺ Kiri</button>
+        <button class="btn" id="rotR">↻ Kanan</button>
+        <button class="btn" id="flipH">⇋ Balik H</button>
+        <button class="btn" id="flipV">⇵ Balik V</button>
+      </div>
+      <label for="overlayText">Teks di foto</label>
+      <input type="text" id="overlayText" placeholder="Contoh: KRYZEN AI" maxlength="60">
+      <div class="sliderRow"><span>Ukuran teks</span><input type="range" id="textSize" min="2" max="12" value="5"><output id="textSizeOut">5</output></div>
+      <label for="textColor">Warna teks</label>
+      <input type="color" id="textColor" value="#ffffff" style="width:64px;height:40px;background:none;border:1px solid var(--line);border-radius:10px;cursor:pointer">
+      <div class="row">
+        <button class="btn" id="frameBtn">🖼️ Bingkai Premium: Mati</button>
+        <button class="btn" id="resetBtn">↩️ Reset Semua</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT AI -->
+<section id="tab-chat">
+  <div class="card">
+    <h2>Chat AI</h2>
+    <p class="sub">Tanya apa saja. Pilih mode sesuai kebutuhanmu — riwayat percakapan tersimpan di browser ini.</p>
+    <div class="chips" id="modes"></div>
+    <div class="chatBox" id="chatBox" style="margin-top:16px"></div>
+    <div class="chatForm">
+      <textarea id="chatInput" placeholder="Tulis pesanmu… (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
+      <button class="btn primary" id="sendBtn">Kirim ➤</button>
+    </div>
+    <div class="row"><button class="btn" id="clearChat">🗑️ Hapus Riwayat</button></div>
+  </div>
+</section>
+
+<!-- GENERATE -->
+<section id="tab-generate">
+  <div class="grid">
+    <div class="card">
+      <h2>Buat Gambar AI</h2>
+      <p class="sub">Jelaskan gambar yang kamu bayangkan. Jika API key terpasang di Vercel, gambar dibuat oleh model AI; tanpa API key, KRYZEN membuat karya prosedural dari deskripsimu — tetap bisa diunduh dan diedit.</p>
+      <label for="genPrompt">Deskripsi gambar</label>
+      <textarea id="genPrompt" placeholder="Contoh: kota futuristik ungu-cyan di malam hari, hujan neon, sinematik"></textarea>
+      <label for="genStyle">Gaya</label>
+      <select id="genStyle">
+        <option>Sinematik</option><option>Anime</option><option>Fotorealistik</option>
+        <option>Cyberpunk Neon</option><option>Cat Air</option><option>3D Render</option>
+      </select>
+      <label for="genOrient">Orientasi</label>
+      <select id="genOrient">
+        <option value="square">Persegi 1:1</option>
+        <option value="landscape">Landscape 3:2</option>
+        <option value="portrait">Portrait 2:3</option>
+      </select>
+      <div class="row"><button class="btn primary" id="genBtn">✨ Buat Gambar</button></div>
+    </div>
+    <div class="card">
+      <h2>Hasil</h2>
+      <p class="sub" id="genInfo">Hasil gambar akan muncul di sini.</p>
+      <canvas id="genCanvas" width="1024" height="1024"></canvas>
+      <div class="row">
+        <button class="btn" id="genSave">💾 Simpan ke Galeri</button>
+        <button class="btn" id="genEdit">🎨 Edit di Studio</button>
+        <button class="btn primary" id="genDownload">⬇️ Unduh PNG</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERI -->
+<section id="tab-gallery">
+  <div class="card">
+    <h2>Galeri Kreasi</h2>
+    <p class="sub">Semua foto dan gambar yang kamu simpan, tersimpan aman di browser ini.</p>
+    <div class="gallery" id="galleryGrid"></div>
+    <div class="row"><button class="btn" id="clearGallery">🗑️ Kosongkan Galeri</button></div>
+  </div>
+</section>
+</main>
+
+<footer>KRYZEN AI — dibuat dengan ❤️ &bull; Edit foto berjalan 100% di browsermu, fotomu tidak diunggah ke server.<br>
+Chat &amp; gambar AI memakai API di <code>/api/chat</code> dan <code>/api/generate</code> — pasang <code>AI_API_KEY</code> di Environment Variables Vercel untuk mode AI penuh.</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- Tabs ---------- */
+$$("nav button").forEach(b=>b.onclick=()=>{
+  $$("nav button").forEach(x=>x.classList.toggle("active",x===b));
+  $$("main section").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
+  if(b.dataset.tab==="gallery")renderGallery();
+});
+function openTab(name){document.querySelector(`nav button[data-tab="${name}"]`).click()}
+
+/* ---------- API status ---------- */
+fetch("/api/health").then(r=>r.json()).then(d=>{
+  if(d.aiConfigured){$("#apiDot").classList.add("on");$("#apiStatus").textContent="API AI terhubung — mode AI penuh aktif"}
+  else $("#apiStatus").textContent="API aktif — mode demo (pasang AI_API_KEY di Vercel untuk AI penuh)";
+}).catch(()=>{$("#apiStatus").textContent="Mode lokal — API tidak terjangkau, fitur tetap berfungsi"});
+
+/* ---------- Studio Foto ---------- */
+const state={img:null,rotation:0,flipH:false,flipV:false,ratio:0,frame:false,showOriginal:false,
+  adj:{brightness:100,contrast:100,saturate:100,hue:0,blur:0,sepia:0,grayscale:0,vignette:0}};
+const SLIDERS=[["brightness","Kecerahan",50,150],["contrast","Kontras",50,150],["saturate","Saturasi",0,220],
+  ["hue","Hue",-180,180],["blur","Blur",0,10],["sepia","Sepia",0,100],["grayscale","Hitam-Putih",0,100],["vignette","Vignette",0,100]];
+const PRESETS={"Normal":{},"Sinematik":{contrast:118,saturate:82,sepia:22,vignette:45},
+  "Vivid":{saturate:165,contrast:112,brightness:104},"HDR":{contrast:128,saturate:135,brightness:106,vignette:25},
+  "Mono":{grayscale:100,contrast:122},"Hangat":{sepia:42,saturate:118,brightness:105,hue:-8},
+  "Dingin":{hue:18,saturate:92,brightness:102,contrast:108},"Vintage":{sepia:65,contrast:88,brightness:108,saturate:72,vignette:55},
+  "Neon":{saturate:210,contrast:125,hue:24,brightness:104}};
+const RATIOS=[["Asli",0],["1:1",1],["4:5",4/5],["16:9",16/9],["9:16",9/16]];
+
+const slidersEl=$("#sliders");
+SLIDERS.forEach(([key,label,min,max])=>{
+  const row=document.createElement("div");row.className="sliderRow";
+  row.innerHTML=`<span>${label}</span><input type="range" id="sl-${key}" min="${min}" max="${max}" value="${state.adj[key]}"><output id="out-${key}">${state.adj[key]}</output>`;
+  slidersEl.appendChild(row);
+  row.querySelector("input").addEventListener("input",e=>{state.adj[key]=+e.target.value;$("#out-"+key).textContent=e.target.value;draw()});
+});
+function syncSliders(){SLIDERS.forEach(([key])=>{$("#sl-"+key).value=state.adj[key];$("#out-"+key).textContent=state.adj[key]})}
+
+Object.keys(PRESETS).forEach((name,i)=>{
+  const c=document.createElement("button");c.className="chip"+(i===0?" active":"");c.textContent=name;
+  c.onclick=()=>{$$("#presets .chip").forEach(x=>x.classList.toggle("active",x===c));
+    SLIDERS.forEach(([key])=>state.adj[key]={brightness:100,contrast:100,saturate:100,hue:0,blur:0,sepia:0,grayscale:0,vignette:0}[key]);
+    Object.assign(state.adj,PRESETS[name]);syncSliders();draw();toast("Filter "+name+" diterapkan")};
+  $("#presets").appendChild(c);
+});
+RATIOS.forEach(([label,val],i)=>{
+  const c=document.createElement("button");c.className="chip"+(i===0?" active":"");c.textContent=label;
+  c.onclick=()=>{$$("#ratios .chip").forEach(x=>x.classList.toggle("active",x===c));state.ratio=val;draw()};
+  $("#ratios").appendChild(c);
+});
+
+function placeholder(){
+  const cv=$("#preview"),ctx=cv.getContext("2d");cv.width=1200;cv.height=800;
+  const g=ctx.createLinearGradient(0,0,1200,800);g.addColorStop(0,"#2e1065");g.addColorStop(.55,"#1e3a8a");g.addColorStop(1,"#083344");
+  ctx.fillStyle=g;ctx.fillRect(0,0,1200,800);
+  for(let i=0;i<90;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.8+.1})`;ctx.beginPath();ctx.arc(Math.random()*1200,Math.random()*800,Math.random()*2.2+.4,0,7);ctx.fill()}
+  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 92px system-ui";ctx.fillText("KRYZEN AI",600,385);
+  ctx.font="400 34px system-ui";ctx.fillStyle="#c4b5fd";ctx.fillText("Unggah foto untuk mulai mengedit ✨",600,455);
+}
+function cropRect(w,h,ratio){
+  if(!ratio)return{x:0,y:0,w,h};
+  let cw=w,ch=w/ratio;if(ch>h){ch=h;cw=h*ratio}
+  return{x:(w-cw)/2,y:(h-ch)/2,w:cw,h:ch};
+}
+function renderTo(cv,maxDim){
+  const img=state.img;if(!img)return false;
+  const src=cropRect(img.naturalWidth,img.naturalHeight,state.ratio);
+  const rot=((state.rotation%360)+360)%360, swap=rot===90||rot===270;
+  let outW=swap?src.h:src.w, outH=swap?src.w:src.h;
+  if(maxDim&&Math.max(outW,outH)>maxDim){const s=maxDim/Math.max(outW,outH);outW=Math.round(outW*s);outH=Math.round(outH*s)}
+  cv.width=outW;cv.height=outH;
+  const ctx=cv.getContext("2d");
+  ctx.save();ctx.translate(outW/2,outH/2);ctx.rotate(rot*Math.PI/180);
+  ctx.scale((state.flipH?-1:1)*(swap?outH/src.w:outW/src.w),(state.flipV?-1:1)*(swap?outW/src.h:outH/src.h));
+  if(!state.showOriginal){const a=state.adj;
+    ctx.filter=`brightness(${a.brightness}%) contrast(${a.contrast}%) saturate(${a.saturate}%) hue-rotate(${a.hue}deg) blur(${a.blur}px) sepia(${a.sepia}%) grayscale(${a.grayscale}%)`;}
+  ctx.drawImage(img,src.x,src.y,src.w,src.h,-src.w/2,-src.h/2,src.w,src.h);
+  ctx.restore();ctx.filter="none";
+  if(!state.showOriginal){
+    if(state.adj.vignette>0){const r=Math.hypot(outW,outH)/2,vg=ctx.createRadialGradient(outW/2,outH/2,r*.45,outW/2,outH/2,r);
+      vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,`rgba(0,0,0,${state.adj.vignette/130})`);ctx.fillStyle=vg;ctx.fillRect(0,0,outW,outH)}
+    const text=$("#overlayText").value.trim();
+    if(text){const size=outW*$("#textSize").value/100;ctx.font=`900 ${size}px system-ui`;ctx.textAlign="center";
+      ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=size*.18;ctx.fillStyle=$("#textColor").value;
+      ctx.fillText(text,outW/2,outH-size*.7);ctx.shadowBlur=0}
+    if(state.frame){const lw=Math.max(6,outW*.012),fg=ctx.createLinearGradient(0,0,outW,outH);
+      fg.addColorStop(0,"#8b5cf6");fg.addColorStop(.5,"#22d3ee");fg.addColorStop(1,"#ec4899");
+      ctx.strokeStyle=fg;ctx.lineWidth=lw;ctx.strokeRect(lw/2,lw/2,outW-lw,outH-lw)}
+  }
+  return true;
+}
+function draw(){if(state.img)renderTo($("#preview"),1400);else placeholder()}
+function loadImage(src,label){
+  const img=new Image();
+  img.onload=()=>{state.img=img;draw();toast(label||"Foto dimuat — siap diedit 🎨")};
+  img.onerror=()=>toast("Gagal memuat gambar, coba file lain ya");
+  img.src=src;
+}
+const drop=$("#drop"),fileInput=$("#fileInput");
+drop.onclick=()=>fileInput.click();
+fileInput.onchange=()=>{const f=fileInput.files[0];if(f)loadImage(URL.createObjectURL(f))};
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))loadImage(URL.createObjectURL(f))});
+
+$("#rotL").onclick=()=>{state.rotation-=90;draw()};
+$("#rotR").onclick=()=>{state.rotation+=90;draw()};
+$("#flipH").onclick=()=>{state.flipH=!state.flipH;draw()};
+$("#flipV").onclick=()=>{state.flipV=!state.flipV;draw()};
+$("#overlayText").addEventListener("input",draw);
+$("#textColor").addEventListener("input",draw);
+$("#textSize").addEventListener("input",e=>{$("#textSizeOut").textContent=e.target.value;draw()});
+$("#frameBtn").onclick=e=>{state.frame=!state.frame;e.target.textContent="🖼️ Bingkai Premium: "+(state.frame?"Nyala":"Mati");draw()};
+$("#resetBtn").onclick=()=>{Object.assign(state.adj,{brightness:100,contrast:100,saturate:100,hue:0,blur:0,sepia:0,grayscale:0,vignette:0});
+  state.rotation=0;state.flipH=state.flipV=false;syncSliders();draw();toast("Semua pengaturan direset")};
+const beforeBtn=$("#beforeBtn");
+["pointerdown"].forEach(ev=>beforeBtn.addEventListener(ev,()=>{state.showOriginal=true;draw()}));
+["pointerup","pointerleave","pointercancel"].forEach(ev=>beforeBtn.addEventListener(ev,()=>{state.showOriginal=false;draw()}));
+
+function exportCanvas(maxDim){const cv=document.createElement("canvas");if(!renderTo(cv,maxDim||0))return null;return cv}
+function download(cv,name,type){cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Unduhan dimulai ⬇️")},type,.95)}
+$("#downloadPng").onclick=()=>{const cv=exportCanvas();if(cv)download(cv,"kryzen-ai-hd.png","image/png");else toast("Unggah foto dulu ya 📸")};
+$("#downloadJpg").onclick=()=>{const cv=exportCanvas();if(cv)download(cv,"kryzen-ai-hd.jpg","image/jpeg");else toast("Unggah foto dulu ya 📸")};
+$("#saveBtn").onclick=()=>{const cv=exportCanvas(1000);if(cv)saveToGallery(cv.toDataURL("image/jpeg",.88),"Edit foto Studio");else toast("Unggah foto dulu ya 📸")};
+
+$("#analyzeBtn").onclick=()=>{
+  if(!state.img){toast("Unggah foto dulu ya 📸");return}
+  const cv=document.createElement("canvas");cv.width=cv.height=60;const ctx=cv.getContext("2d");
+  ctx.drawImage(state.img,0,0,60,60);const d=ctx.getImageData(0,0,60,60).data;
+  let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+  r/=n;g/=n;b/=n;const bright=Math.round((r+g+b)/3/255*100);
+  const mood=bright>62?"cerah dan ceria ☀️":bright>38?"seimbang dan natural 🌤️":"moody dan dramatis 🌙";
+  const dom=r>g&&r>b?"merah/hangat 🔴":g>r&&g>b?"hijau/segar 🟢":"biru/tenang 🔵";
+  const saran=bright<38?"Filter <b>Sinematik</b> atau naikkan Kecerahan +15":bright>68?"Filter <b>Vintage</b> atau turunkan Kecerahan sedikit":"Filter <b>Vivid</b> atau <b>HDR</b> akan membuat warnanya makin hidup";
+  const box=$("#analysis");box.style.display="block";
+  box.innerHTML=`🔍 <b>Analisis Foto KRYZEN</b><br>Resolusi: ${state.img.naturalWidth}×${state.img.naturalHeight}px &bull; Kecerahan rata-rata: ${bright}%<br>
+  Suasana: ${mood} &bull; Warna dominan: ${dom}<br>Saran edit: ${saran}.<br>
+  Caption siap pakai: <i>“Momen terbaik, diedit dengan KRYZEN AI ✨ #KryzenAI #FotoHD”</i>`;
+};
+
+/* ---------- Galeri ---------- */
+function getGallery(){try{return JSON.parse(localStorage.getItem("kryzen-gallery")||"[]")}catch{return[]}}
+function saveToGallery(src,label){
+  const items=getGallery();items.unshift({id:Date.now(),src,label,date:new Date().toLocaleString("id-ID")});
+  try{localStorage.setItem("kryzen-gallery",JSON.stringify(items.slice(0,24)));toast("Tersimpan di Galeri 💾")}
+  catch{toast("Galeri penuh — hapus beberapa kreasi dulu ya")}
+}
+function renderGallery(){
+  const grid=$("#galleryGrid"),items=getGallery();
+  if(!items.length){grid.innerHTML='<div class="empty">Galeri masih kosong 🌌<br>Edit foto di Studio atau buat gambar AI, lalu tekan “Simpan ke Galeri”.</div>';return}
+  grid.innerHTML="";
+  items.forEach(it=>{
+    const div=document.createElement("div");div.className="gItem";
+    div.innerHTML=`<img src="${it.src}" alt="Kreasi KRYZEN AI"><div class="meta"><b>${esc(it.label||"Kreasi")}</b><br>${esc(it.date||"")}</div>
+    <div class="row"><button class="btn" data-act="edit">🎨 Edit</button><button class="btn" data-act="dl">⬇️ Unduh</button><button class="btn" data-act="del">🗑️</button></div>`;
+    div.querySelector('[data-act="edit"]').onclick=()=>{loadImage(it.src,"Foto dari Galeri dimuat ke Studio 🎨");openTab("studio")};
+    div.querySelector('[data-act="dl"]').onclick=()=>{const a=document.createElement("a");a.href=it.src;a.download="kryzen-ai-kreasi.jpg";a.click()};
+    div.querySelector('[data-act="del"]').onclick=()=>{localStorage.setItem("kryzen-gallery",JSON.stringify(getGallery().filter(x=>x.id!==it.id)));renderGallery();toast("Kreasi dihapus")};
+    grid.appendChild(div);
+  });
+}
+$("#clearGallery").onclick=()=>{localStorage.removeItem("kryzen-gallery");renderGallery();toast("Galeri dikosongkan")};
+
+/* ---------- Chat AI ---------- */
+const MODES=["Umum","Kreatif","Coding","Bisnis"];let chatMode="Umum";
+let chatHistory=[];try{chatHistory=JSON.parse(localStorage.getItem("kryzen-chat")||"[]")}catch{chatHistory=[]}
+MODES.forEach((m,i)=>{const c=document.createElement("button");c.className="chip"+(i===0?" active":"");c.textContent=m;
+  c.onclick=()=>{$$("#modes .chip").forEach(x=>x.classList.toggle("active",x===c));chatMode=m;toast("Mode chat: "+m)};
+  $("#modes").appendChild(c)});
+function addMsg(role,text,note){
+  const box=$("#chatBox"),div=document.createElement("div");div.className="msg "+role;
+  div.innerHTML=esc(text)+(note?`<small>${esc(note)}</small>`:"");
+  box.appendChild(div);box.scrollTop=box.scrollHeight;return div;
+}
+if(chatHistory.length)chatHistory.forEach(m=>addMsg(m.role==="user"?"user":"ai",m.content));
+else addMsg("ai","Halo! Aku KRYZEN AI ✨ Tanya apa saja — ide konten, bantuan coding, strategi bisnis, atau sekadar ngobrol. Mau mulai dari mana?");
+function localReply(q){
+  const s=q.toLowerCase();
+  if(/halo|hai|hello|hi\b/.test(s))return"Halo juga! 👋 Aku KRYZEN AI. Mau kubantu apa hari ini — edit foto, ide kreatif, coding, atau bisnis?";
+  if(/siapa|namamu|kamu/.test(s))return"Aku KRYZEN AI, asisten premium untuk edit foto HD, buat gambar, dan chat AI. Pasang AI_API_KEY di Vercel supaya jawabanku jadi AI penuh ya!";
+  if(/foto|edit|filter/.test(s))return"Untuk edit foto: buka tab 🎨 Studio Foto, unggah fotomu, coba filter Sinematik atau HDR, atur slider, lalu unduh HD PNG. Tombol Analisis Foto juga memberi saran edit otomatis!";
+  if(/gambar|generate|buat.*ai/.test(s))return"Buka tab ✨ Buat Gambar AI, tulis deskripsinya sedetail mungkin (subjek + suasana + gaya), pilih orientasi, lalu tekan Buat Gambar.";
+  if(/terima kasih|makasih|thanks/.test(s))return"Sama-sama! Senang bisa membantu 💜 Ada lagi yang mau dibuat?";
+  return`Pertanyaan bagus tentang “${q.slice(0,80)}”! Saat ini aku berjalan dalam mode demo. Pasang AI_API_KEY di Environment Variables Vercel (lihat README repo) supaya aku bisa menjawab dengan model AI penuh. Sementara itu, coba tanya soal edit foto atau buat gambar — aku siap membantu!`;
+}
+async function sendChat(){
+  const input=$("#chatInput"),text=input.value.trim();if(!text)return;
+  input.value="";addMsg("user",text);chatHistory.push({role:"user",content:text});
+  const typing=addMsg("ai","KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
+  let reply,note="";
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mode:chatMode,messages:chatHistory.slice(-12)})});
+    const d=await r.json();reply=d.reply||localReply(text);
+    note=d.provider==="demo"?"Mode demo — pasang AI_API_KEY di Vercel untuk AI penuh":"";
+  }catch{reply=localReply(text);note="Mode lokal (API tidak terjangkau)"}
+  typing.remove();addMsg("ai",reply,note);
+  chatHistory.push({role:"assistant",content:reply});
+  try{localStorage.setItem("kryzen-chat",JSON.stringify(chatHistory.slice(-60)))}catch{}
+  $("#sendBtn").disabled=false;input.focus();
+}
+$("#sendBtn").onclick=sendChat;
+$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat()}});
+$("#clearChat").onclick=()=>{chatHistory=[];localStorage.removeItem("kryzen-chat");$("#chatBox").innerHTML="";
+  addMsg("ai","Riwayat dihapus. Kita mulai lembaran baru ✨ Mau bahas apa?")};
+
+/* ---------- Buat Gambar ---------- */
+function seededRand(seed){let h=2166136261;for(const ch of seed){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return(h>>>0)/4294967296}}
+function proceduralArt(prompt,style,orient){
+  const sizes={square:[1024,1024],landscape:[1536,1024],portrait:[1024,1536]};
+  const[w,h]=sizes[orient]||sizes.square,cv=$("#genCanvas");cv.width=w;cv.height=h;
+  const ctx=cv.getContext("2d"),rand=seededRand(prompt+style);
+  const palettes={"Sinematik":["#0f0c29","#302b63","#f59e0b"],"Anime":["#1e1b4b","#7c3aed","#f9a8d4"],
+    "Fotorealistik":["#082f49","#0ea5e9","#fef3c7"],"Cyberpunk Neon":["#0a0018","#7c3aed","#22d3ee"],
+    "Cat Air":["#312e81","#a78bfa","#fbcfe8"],"3D Render":["#111827","#6366f1","#34d399"]};
+  const[a,b,c]=palettes[style]||palettes.Sinematik;
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(.6,b);g.addColorStop(1,a);
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<160;i++){ctx.fillStyle=`rgba(255,255,255,${rand()*.85+.1})`;
+    ctx.beginPath();ctx.arc(rand()*w,rand()*h*.75,rand()*2.4+.4,0,7);ctx.fill()}
+  const sunX=w*(.3+rand()*.4),sunY=h*(.28+rand()*.2),sunR=Math.min(w,h)*(.13+rand()*.08);
+  const sg=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,sunR*2.6);
+  sg.addColorStop(0,c);sg.addColorStop(.35,c+"cc");sg.addColorStop(1,"transparent");
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sunX,sunY,sunR*2.6,0,7);ctx.fill();
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(sunX,sunY,sunR,0,7);ctx.fill();
+  for(let layer=0;layer<4;layer++){
+    ctx.fillStyle=`rgba(5,3,20,${.35+layer*.18})`;ctx.beginPath();ctx.moveTo(0,h);
+    const base=h*(.55+layer*.11);
+    for(let x=0;x<=w;x+=w/24)ctx.lineTo(x,base-Math.abs(Math.sin(x/w*6+layer*2+rand()*2))*h*.14-rand()*h*.03);
+    ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+  }
+  ctx.strokeStyle=c+"55";ctx.lineWidth=2;
+  for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(sunX,sunY,sunR*(1.25+i*.22),rand()*3,rand()*3+2.4);ctx.stroke()}
+  ctx.textAlign="center";ctx.fillStyle="rgba(255,255,255,.92)";ctx.font=`900 ${Math.round(w*.045)}px system-ui`;
+  ctx.fillText("KRYZEN AI",w/2,h-w*.045);
+  $("#genInfo").textContent=`Karya prosedural KRYZEN dari: “${prompt}” (${style}). Pasang AI_API_KEY di Vercel untuk gambar dari model AI.`;
+}
+$("#genBtn").onclick=async()=>{
+  const prompt=$("#genPrompt").value.trim();
+  if(!prompt){toast("Tulis deskripsi gambarnya dulu ya ✨");return}
+  const style=$("#genStyle").value,orient=$("#genOrient").value,btn=$("#genBtn");
+  btn.disabled=true;btn.textContent="⏳ Membuat gambar…";
+  try{
+    const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,style,orientation:orient})});
+    const d=await r.json();
+    if(d.image){
+      const img=new Image();img.crossOrigin="anonymous";
+      img.onload=()=>{const cv=$("#genCanvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+        cv.getContext("2d").drawImage(img,0,0);$("#genInfo").textContent="Gambar AI dari: “"+prompt+"” ("+style+")";toast("Gambar AI selesai ✨")};
+      img.onerror=()=>proceduralArt(prompt,style,orient);
+      img.src=d.image;
+    }else{proceduralArt(prompt,style,orient);toast("Gambar selesai ✨ (mode demo)")}
+  }catch{proceduralArt(prompt,style,orient);toast("Gambar selesai ✨ (mode lokal)")}
+  btn.disabled=false;btn.textContent="✨ Buat Gambar";
+};
+$("#genDownload").onclick=()=>download($("#genCanvas"),"kryzen-ai-gambar.png","image/png");
+$("#genSave").onclick=()=>{const cv=$("#genCanvas"),t=document.createElement("canvas");
+  const s=Math.min(1,1000/Math.max(cv.width,cv.height));t.width=cv.width*s;t.height=cv.height*s;
+  t.getContext("2d").drawImage(cv,0,0,t.width,t.height);
+  saveToGallery(t.toDataURL("image/jpeg",.88),"Gambar AI: "+($("#genPrompt").value.trim().slice(0,48)||"KRYZEN AI"))};
+$("#genEdit").onclick=()=>{loadImage($("#genCanvas").toDataURL("image/png"),"Gambar dimuat ke Studio — siap diedit 🎨");openTab("studio")};
+
+/* Gambar contoh awal di kanvas generate */
+proceduralArt("kristal ungu cyan premium di langit malam","Cyberpunk Neon","square");
+$("#genInfo").textContent="Contoh karya KRYZEN AI — tulis deskripsimu lalu tekan Buat Gambar.";
+draw();
+</script>
+</body>
+</html>

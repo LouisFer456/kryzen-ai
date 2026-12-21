@@ -1,0 +1,1 @@
+{"description":"KRYZEN AI — Studio Foto HD Premium, Chat AI, Buat Gambar AI, dan Galeri Kreasi","engines":{"node":">=18"},"name":"kryzen-ai","private":true,"scripts":{"deploy":"npx vercel --prod","dev":"npx vercel dev"},"version":"1.0.0"}
