@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1428,6 +1428,7 @@ const MENU_INDEX=[
   ["resi","Cek Resi Paket","Lacak paket JNE J&T SiCepat AnterAja Lion"],
   ["removebg","Hapus Background Foto","Foto transparan PNG AI"],
   ["berita","Berita Terkini","Detik CNN ANTARA Tempo headline"],
+  ["getcontact","Get Contact","Cek nomor HP provider WhatsApp kontak"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1458,3 +1459,48 @@ msClear.onclick=()=>{msInput.value="";renderMenuSearch("");msInput.focus()};
 document.addEventListener("click",e=>{
   if(!e.target.closest(".menuSearch"))msBox.classList.remove("show");
 });
+
+/* ---------- Get Contact ---------- */
+const GC_PROVIDERS=[
+  [/^0811|^0812|^0813|^0821|^0822|^0823|^0851|^0852|^0853/,"Telkomsel"],
+  [/^0814|^0815|^0816|^0855|^0856|^0857|^0858/,"Indosat Ooredoo Hutchison"],
+  [/^0817|^0818|^0819|^0859|^0877|^0878/,"XL Axiata"],
+  [/^0831|^0832|^0833|^0838/,"AXIS"],
+  [/^0895|^0896|^0897|^0898|^0899/,"Tri (3)"],
+  [/^0881|^0882|^0883|^0884|^0885|^0886|^0887|^0888|^0889/,"Smartfren"],
+  [/^0828/,"Ceria / Net1"],
+];
+$("#gcBtn").onclick=()=>{
+  const raw=$("#gcNumber").value.replace(/[^\d+]/g,"");
+  const box=$("#gcResult");
+  let digits=raw.replace(/\D/g,"");
+  if(digits.startsWith("62"))digits="0"+digits.slice(2);
+  if(!/^08\d{8,12}$/.test(digits)){
+    box.innerHTML="<p class='sub'>Nomor tidak valid. Tulis nomor HP Indonesia yang benar, contoh 081234567890.</p>";
+    return;
+  }
+  const intl="62"+digits.slice(1);
+  const provider=(GC_PROVIDERS.find(([re])=>re.test(digits))||[])[1]||"Tidak terdeteksi (mungkin sudah pindah provider)";
+  const pretty=digits.replace(/(\d{4})(\d{4})(\d+)/,"$1-$2-$3");
+  const vcard="BEGIN:VCARD\nVERSION:3.0\nFN:Kontak "+pretty+"\nTEL;TYPE=CELL:+"+intl+"\nEND:VCARD";
+  const vcardUrl=URL.createObjectURL(new Blob([vcard],{type:"text/vcard"}));
+  box.innerHTML=
+    '<div class="infoGrid">'+
+    '<div class="infoItem"><small>Nomor</small><b>'+esc(pretty)+'</b></div>'+
+    '<div class="infoItem"><small>Format Internasional</small><b>+'+esc(intl)+'</b></div>'+
+    '<div class="infoItem"><small>Provider Awal</small><b>'+esc(provider)+'</b></div>'+
+    '<div class="infoItem"><small>Negara</small><b>Indonesia (+62)</b></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:16px;flex-wrap:wrap">'+
+    '<a class="btn primary" style="text-decoration:none" href="https://wa.me/'+intl+'" target="_blank" rel="noopener">Chat WhatsApp</a>'+
+    '<a class="btn" style="text-decoration:none" href="https://t.me/+'+intl+'" target="_blank" rel="noopener">Telegram</a>'+
+    '<a class="btn" style="text-decoration:none" href="tel:+'+intl+'">Telepon</a>'+
+    '<a class="btn" style="text-decoration:none" href="'+vcardUrl+'" download="kontak-'+digits+'.vcf">Simpan Kontak</a>'+
+    '<button class="btn" id="gcCopy">Salin Nomor</button>'+
+    '</div>'+
+    '<p class="sub" style="margin-top:14px">Tombol WhatsApp membuka chat ke nomor ini tanpa perlu menyimpan kontak dulu. Provider adalah provider awal dari awalan nomor; nomor bisa saja sudah pindah provider.</p>';
+  $("#gcCopy").onclick=async()=>{
+    try{await navigator.clipboard.writeText("+"+intl);toast("Nomor tersalin")}catch(e){toast("Salin manual: +"+intl)}
+  };
+};
+$("#gcNumber").addEventListener("keydown",e=>{if(e.key==="Enter")$("#gcBtn").click()});
