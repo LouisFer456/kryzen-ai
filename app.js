@@ -1103,7 +1103,7 @@ $("#bgBtn").onclick=async()=>{
       status.textContent="Mengunduh model AI ringan (sekali saja, sekitar 25 MB)…";
       const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm");
       env.allowLocalModels=false;
-      bgSegmenter=await pipeline("background-removal","Xenova/modnet",{
+      bgSegmenter=await pipeline("background-removal","briaai/RMBG-1.4",{
         dtype:"q8",
         progress_callback:(p)=>{
           if(p.status==="progress"&&p.total){
