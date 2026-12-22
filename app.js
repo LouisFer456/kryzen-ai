@@ -219,8 +219,35 @@ function localReply(q){
 let chatImage=null;
 $("#attachBtn").onclick=()=>$("#chatFile").click();
 $("#attachRemove").onclick=()=>{chatImage=null;$("#chatFile").value="";$("#attachPreview").style.display="none"};
-$("#chatFile").onchange=()=>{
+let chatVideoFrames=[];
+$("#chatFile").onchange=async()=>{
   const file=$("#chatFile").files[0];if(!file)return;
+  chatVideoFrames=[];
+  if(file.type.startsWith("video/")){
+    toast("Membaca videomu… 🎬");
+    try{
+      const v=document.createElement("video");
+      v.muted=true;v.playsInline=true;v.preload="auto";
+      v.src=URL.createObjectURL(file);
+      await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej});
+      const dur=v.duration||0;
+      const times=[0.08,0.35,0.62,0.9].map(f=>Math.max(0.05,dur*f));
+      for(const t of times){
+        await new Promise(res=>{v.onseeked=res;v.currentTime=Math.min(t,Math.max(0,dur-0.05))});
+        const scale=Math.min(1,768/Math.max(v.videoWidth,v.videoHeight));
+        const c=document.createElement("canvas");
+        c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+        c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+        chatVideoFrames.push(c.toDataURL("image/jpeg",.82));
+      }
+      chatImage=chatVideoFrames[0];
+      $("#attachThumb").src=chatImage;
+      $("#attachPreview").style.display="flex";
+      toast("Video terlampir 🎬 tulis pertanyaanmu lalu Kirim");
+      URL.revokeObjectURL(v.src);
+    }catch(e){toast("Video ini tidak bisa dibaca, coba format MP4 ya")}
+    return;
+  }
   const img=new Image();
   img.onload=()=>{
     const scale=Math.min(1,1024/Math.max(img.width,img.height));
@@ -235,15 +262,16 @@ $("#chatFile").onchange=()=>{
   };
   img.src=URL.createObjectURL(file);
 };
-
 /* ---------- Chat AI: buat foto & video dari perintah chat ---------- */
 function chatMediaIntent(text){
   const s=text.toLowerCase();
-  const ask=/\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan)\b/.test(s);
+  const mediaVideo=/\b(video|vidio|klip|animasi|reels?)\b/.test(s);
+  const mediaImage=/\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan|potret|selfie)\b/.test(s);
+  if(!mediaVideo&&!mediaImage)return null;
+  const ask=/\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|gambar|mau|pengen|ingin|tolong|coba|create|draw|make|edit|ubah|jadikan|kasih|beri|minta|request|prompt)\b/.test(s)
+    ||/^(foto|gambar|video|vidio)\b/.test(s.trim());
   if(!ask)return null;
-  if(/\b(video|vidio|klip|animasi)\b/.test(s))return "video";
-  if(/\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan)\b/.test(s))return "image";
-  return null;
+  return mediaVideo?"video":"image";
 }
 async function chatGenerateImage(prompt,typing){
   const orient=/portrait|vertikal|story|9:16|hp/.test(prompt.toLowerCase())?"portrait"
@@ -297,9 +325,16 @@ async function sendChat(){
   input.value="";chatImage=null;$("#chatFile").value="";$("#attachPreview").style.display="none";
   addMsg("user",text,"",image);
   chatHistory.push({role:"user",content:text});
-  const payloadMessages=chatHistory.slice(-12).map((m,i,arr)=>
+  let payloadMessages=chatHistory.slice(-12).map((m,i,arr)=>
     image&&i===arr.length-1?{...m,image}:m);
-  const typing=addMsg("ai",image?"KRYZEN AI sedang membaca fotomu… 👀":"KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
+  if(chatVideoFrames.length>1){
+    const frames=chatVideoFrames.slice(1);
+    payloadMessages=[...payloadMessages.slice(0,-1),
+      ...frames.map((f,i)=>({role:"user",content:"Frame video ke-"+(i+2)+" dari video yang sama:",image:f})),
+      payloadMessages[payloadMessages.length-1]];
+  }
+  chatVideoFrames=[];
+  const typing=addMsg("ai",image?"KRYZEN AI sedang membaca kirimanmu… 👀":"KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
   const mediaKind=!image?chatMediaIntent(text):null;
   if(mediaKind){
     try{
