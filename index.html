@@ -138,6 +138,7 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
   <button data-tab="studio" class="active">Studio Foto</button>
   <button data-tab="chat">Chat AI</button>
   <button data-tab="generate">Buat Gambar AI</button>
+  <button data-tab="tools">Tools AI</button>
   <button data-tab="gallery">Galeri</button>
 </nav>
 
@@ -193,7 +194,8 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
     <h2>Chat AI</h2>
     <p class="sub">Tanya apa saja. Pilih mode sesuai kebutuhanmu — riwayat percakapan tersimpan di browser ini.</p>
     <div class="chips" id="modes"></div>
-    <div class="chatBox" id="chatBox" style="margin-top:16px"></div>
+    <div class="chips" id="quickPrompts" style="margin-top:14px"></div>
+    <div class="chatBox" id="chatBox" style="margin-top:8px"></div>
     <div class="chatForm">
       <textarea id="chatInput" placeholder="Tulis pesanmu… (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
       <button class="btn primary" id="sendBtn">Kirim ➤</button>
@@ -233,6 +235,36 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
         <button class="btn primary" id="genDownload">⬇️ Unduh PNG</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- TOOLS AI -->
+<section id="tab-tools">
+  <div class="card">
+    <h2>Tools AI</h2>
+    <p class="sub">Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul — dibuatkan otomatis lewat API <code>/api/tools</code>, tanpa perlu API key.</p>
+    <label for="toolType">Jenis tool</label>
+    <select id="toolType">
+      <option value="caption">Caption foto</option>
+      <option value="hashtag">Hashtag</option>
+      <option value="idea">Ide konten</option>
+      <option value="judul">Judul konten</option>
+      <option value="pantun">Pantun</option>
+      <option value="username">Username</option>
+      <option value="bio">Bio profil</option>
+      <option value="quote">Quote / motivasi</option>
+    </select>
+    <label for="toolInput">Tema / kata kunci</label>
+    <input type="text" id="toolInput" placeholder="Contoh: sunset di pantai" maxlength="120">
+    <label for="toolMood">Suasana</label>
+    <select id="toolMood">
+      <option value="">Natural</option>
+      <option value="ceria">Ceria</option>
+      <option value="lucu">Lucu</option>
+      <option value="elegan">Elegan</option>
+    </select>
+    <div class="row"><button class="btn primary" id="toolBtn">Buat Sekarang</button></div>
+    <div id="toolResults" style="margin-top:18px;display:grid;gap:12px"></div>
   </div>
 </section>
 
@@ -518,6 +550,36 @@ $("#genSave").onclick=()=>{const cv=$("#genCanvas"),t=document.createElement("ca
   t.getContext("2d").drawImage(cv,0,0,t.width,t.height);
   saveToGallery(t.toDataURL("image/jpeg",.88),"Gambar AI: "+($("#genPrompt").value.trim().slice(0,48)||"KRYZEN AI"))};
 $("#genEdit").onclick=()=>{loadImage($("#genCanvas").toDataURL("image/png"),"Gambar dimuat ke Studio — siap diedit 🎨");openTab("studio")};
+
+
+/* ---------- Tools AI + quick prompts ---------- */
+["berapa 15 x 4 + 10","ide konten dong","buatkan caption","pantun dong","tips bisnis","tanggal berapa sekarang"].forEach(q=>{
+  const c=document.createElement("button");c.className="chip";c.textContent=q;
+  c.onclick=()=>{$("#chatInput").value=q;sendChat()};
+  $("#quickPrompts").appendChild(c);
+});
+$("#toolBtn").onclick=async()=>{
+  const type=$("#toolType").value,input=$("#toolInput").value.trim(),mood=$("#toolMood").value;
+  const box=$("#toolResults");box.innerHTML='<p class="sub">Membuat…</p>';
+  let results=[];
+  try{
+    const r=await fetch("/api/tools",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({type,input,mood})});
+    const d=await r.json();results=d.results||[];
+  }catch{results=[]}
+  if(!results.length){box.innerHTML='<p class="sub">API tidak terjangkau, coba lagi ya.</p>';return}
+  box.innerHTML="";
+  results.forEach(text=>{
+    const div=document.createElement("div");
+    div.style.cssText="border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface2);line-height:1.65;white-space:pre-wrap";
+    div.textContent=text;
+    const btn=document.createElement("button");btn.className="btn";btn.textContent="Salin";
+    btn.style.cssText="margin-top:12px;padding:8px 14px;font-size:13px;display:block";
+    btn.onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Tersalin 📋")}catch{toast("Gagal menyalin, salin manual ya")}};
+    div.appendChild(btn);box.appendChild(div);
+  });
+  toast("Selesai — "+results.length+" hasil dibuat ✨");
+};
 
 /* Gambar contoh awal di kanvas generate */
 proceduralArt("kristal ungu cyan premium di langit malam","Cyberpunk Neon","square");

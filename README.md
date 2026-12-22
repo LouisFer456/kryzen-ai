@@ -7,6 +7,7 @@ Website premium HD untuk **edit foto**, **chat AI**, **buat gambar AI**, dan **g
 - **🎨 Studio Foto** — unggah / seret foto, 9 filter premium (Sinematik, Vivid, HDR, Mono, Hangat, Dingin, Vintage, Neon, Normal), 8 slider penyesuaian (kecerahan, kontras, saturasi, hue, blur, sepia, hitam-putih, vignette), potong rasio (1:1, 4:5, 16:9, 9:16), putar & balik, teks di foto, bingkai premium, bandingkan sebelum/sesudah, analisis foto (suasana, warna dominan, saran filter, caption), unduh **HD PNG/JPG resolusi penuh**. Semua proses di browser — foto tidak diunggah ke server.
 - **💬 Chat AI** — 4 mode (Umum, Kreatif, Coding, Bisnis) dengan riwayat tersimpan.
 - **✨ Buat Gambar AI** — dari deskripsi teks, 6 gaya, 3 orientasi.
+- **🧰 Tools AI** — caption, hashtag, ide konten, judul, pantun, username, bio, dan quote lewat `/api/tools`, lengkap dengan tombol salin.
 - **🖼️ Galeri** — kreasi tersimpan di browser, bisa diedit ulang / diunduh / dihapus.
 
 ## API
@@ -16,6 +17,7 @@ Website premium HD untuk **edit foto**, **chat AI**, **buat gambar AI**, dan **g
 | `/api/health` | GET | Status API & apakah AI penuh aktif |
 | `/api/chat` | POST | `{ mode, messages: [{role, content}] }` → `{ reply, provider }` |
 | `/api/generate` | POST | `{ prompt, style, orientation }` → `{ image }` atau `{ demo: true }` |
+| `/api/tools` | GET / POST | `{ type, input, mood }` → `{ ok, type, results[] }` — type: `caption`, `hashtag`, `idea`, `pantun`, `username`, `bio`, `quote`, `judul`. Contoh: `/api/tools?type=caption&input=sunset%20di%20pantai` |
 
 Tanpa API key, API tetap menjawab dalam **mode demo** (chat memberi jawaban bantuan, gambar dibuat prosedural di browser) sehingga website tidak pernah error.
 
@@ -68,6 +70,7 @@ index.html        # seluruh frontend (HTML + CSS + JS, tanpa build step)
 api/health.js     # GET  /api/health
 api/chat.js       # POST /api/chat
 api/generate.js   # POST /api/generate
+api/tools.js      # GET/POST /api/tools (caption, hashtag, ide, pantun, username, bio, quote, judul)
 vercel.json       # konfigurasi Vercel
 ```
 

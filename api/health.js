@@ -8,6 +8,7 @@ module.exports = (req, res) => {
     aiConfigured: Boolean(key),
     model: process.env.AI_MODEL || "gpt-4o-mini",
     imageModel: process.env.AI_IMAGE_MODEL || "gpt-image-1",
-    endpoints: ["/api/health", "/api/chat", "/api/generate"],
+    endpoints: ["/api/health", "/api/chat", "/api/generate", "/api/tools"],
+    tools: ["caption", "hashtag", "idea", "pantun", "username", "bio", "quote", "judul"],
   });
 };
