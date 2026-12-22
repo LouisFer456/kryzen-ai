@@ -1151,19 +1151,36 @@ $$("#waModes .chip").forEach(c=>c.onclick=()=>{
   $$("#waModes .chip").forEach(x=>x.classList.toggle("active",x===c));
   waMode=c.dataset.mode;
 });
-$("#waDrop").onclick=()=>$("#waFile").click();
-$("#waFile").onchange=()=>{
-  const f=$("#waFile").files[0];if(!f)return;
-  waFileObj=f;
-  const info=$("#waInfo");info.style.display="block";
-  const isVideo=f.type.startsWith("video/");
-  info.innerHTML="<h3>"+(isVideo?"Video":"Foto")+" siap dibuat HD</h3>"+
-    '<div class="infoGrid">'+
-    '<div class="infoItem"><small>File</small><b>'+esc(f.name)+'</b></div>'+
-    '<div class="infoItem"><small>Ukuran</small><b>'+(f.size/1048576).toFixed(1)+' MB</b></div>'+
-    '<div class="infoItem"><small>Target</small><b>1080×1920 (9:16)</b></div></div>';
-  $("#waStatus").textContent="Pilih mode tampilan lalu tekan Buat Story HD.";
+$("#waPaste").onclick=async()=>{
+  try{
+    const text=await navigator.clipboard.readText();
+    if(text){$("#waLink").value=text.trim();toast("Link tertempel")}
+    else toast("Clipboard kosong");
+  }catch(e){toast("Tidak bisa membaca clipboard, tempel manual ya")}
 };
+async function waFetchFromLink(){
+  const link=$("#waLink").value.trim();
+  if(!link)throw new Error("Tempel link foto/video dulu ya");
+  if(!/^https?:\/\//i.test(link))throw new Error("Link harus diawali http:// atau https://");
+  $("#waStatus").textContent="Mengambil media dari link…";
+  const r=await fetch("/api/media?url="+encodeURIComponent(link));
+  if(!r.ok){
+    let msg="Gagal mengambil media dari link itu";
+    try{const d=await r.json();if(d.error)msg=d.error}catch(e){}
+    throw new Error(msg);
+  }
+  const blob=await r.blob();
+  const ext=blob.type.includes("png")?"png":blob.type.includes("mp4")?"mp4":blob.type.includes("webm")?"webm":"jpg";
+  waFileObj=new File([blob],"dari-link."+ext,{type:blob.type});
+  const info=$("#waInfo");info.style.display="block";
+  const isVideo=blob.type.startsWith("video/");
+  info.innerHTML="<h3>"+(isVideo?"Video":"Foto")+" dari link siap dibuat HD</h3>"+
+    '<div class="infoGrid">'+
+    '<div class="infoItem"><small>Sumber</small><b style="word-break:break-all">'+esc(link.slice(0,80))+'</b></div>'+
+    '<div class="infoItem"><small>Ukuran</small><b>'+(blob.size/1048576).toFixed(1)+' MB</b></div>'+
+    '<div class="infoItem"><small>Target</small><b>1080×1920 (9:16)</b></div></div>';
+  return waFileObj;
+}
 function waDraw(ctx,src,sw,sh){
   const W=1080,H=1920;
   ctx.filter="contrast(1.06) saturate(1.12) brightness(1.02)";
@@ -1205,7 +1222,7 @@ function waSharpen(ctx,W,H,amount){
   }catch(e){}
 }
 $("#waBtn").onclick=async()=>{
-  if(!waFileObj){toast("Upload foto/video dulu ya");return}
+  try{await waFetchFromLink()}catch(e){toast(e.message);$("#waStatus").textContent=e.message;return}
   const btn=$("#waBtn");btn.disabled=true;
   pauseMusic();
   const canvas=$("#waCanvas"),ctx=canvas.getContext("2d",{alpha:false});

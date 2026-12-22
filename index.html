@@ -826,10 +826,13 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Clean Story HD WhatsApp</h2>
-    <p class="sub">Upload foto atau video, hasilnya dibersihkan dan dibuat pas ukuran story WhatsApp <b>1080×1920</b> dengan ketajaman ekstra — jadi saat diupload ke story, hasilnya tetap jernih dan tidak pecah. Semua diproses di perangkatmu, tidak diunggah ke server.</p>
-    <label>1. Upload foto / video</label>
-    <div class="drop" id="waDrop">Ketuk untuk memilih foto atau video<br><small>JPG, PNG, MP4, WebM, MOV</small></div>
-    <input type="file" id="waFile" accept="image/*,video/*" hidden>
+    <p class="sub">Tempel <b>link foto atau video</b>, hasilnya dibersihkan dan dibuat pas ukuran story WhatsApp <b>1080×1920</b> dengan ketajaman ekstra — jadi saat diupload ke story, hasilnya tetap jernih dan tidak pecah.</p>
+    <label>1. Tempel link foto / video</label>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <input type="text" id="waLink" placeholder="https://…/foto.jpg atau https://…/video.mp4" style="flex:1" autocomplete="off">
+      <button class="btn" id="waPaste">Tempel</button>
+    </div>
+    <p class="sub" style="margin-top:8px">Pakai link file langsung (.jpg, .png, .mp4, .webm). Link halaman TikTok/Instagram tidak bisa — unduh dulu lewat menu Downloader, lalu pakai link hasil ToURL.</p>
     <div class="resultBox" id="waInfo"></div>
     <label>2. Mode tampilan</label>
     <div class="chips" id="waModes">
