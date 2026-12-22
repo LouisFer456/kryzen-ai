@@ -447,6 +447,16 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .menuSearchItem b{font-size:15.5px;display:block}
 .menuSearchItem span{font-size:13px;color:var(--muted);display:block;margin-top:2px;line-height:1.4}
 .menuSearchEmpty{padding:18px;color:var(--muted);font-size:14.5px;text-align:center}
+
+/* Get Contact besar */
+.gcInput{width:100%;box-sizing:border-box;padding:22px;border-radius:18px;background:rgba(255,255,255,.045);border:2px solid rgba(255,255,255,.16);color:#fff;font-family:Inter,sans-serif;font-size:22px;font-weight:700;letter-spacing:.02em;outline:none;text-align:center}
+.gcInput:focus{border-color:var(--accent);box-shadow:0 0 0 5px rgba(139,92,246,.18)}
+.gcInput::placeholder{color:var(--faint);font-weight:500;font-size:18px}
+#gcBtn{width:100%;padding:19px;font-size:18px;font-weight:800;border-radius:18px;margin-top:14px}
+.gcTag{display:flex;justify-content:space-between;gap:14px;padding:15px 18px;background:var(--surface2);border:1px solid var(--line);border-radius:15px;margin-bottom:10px;font-size:16.5px}
+.gcTag b{font-weight:700}
+.gcTag span{color:var(--cyan);font-weight:800;flex:none}
+.gcName{font-size:27px;font-weight:800;line-height:1.25}
 </style>
 </head>
 <body>
@@ -776,14 +786,22 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Get Contact</h2>
-    <p class="sub">Masukkan nomor HP untuk melihat info kontaknya: provider, format internasional, dan tombol cepat WhatsApp, Telegram, telepon, serta simpan kontak ke HP.</p>
+    <p class="sub">Masukkan nomor HP untuk melihat <b>nama-nama yang dipakai orang lain saat menyimpan nomor ini</b>, provider, dan tombol cepat WhatsApp/Telegram/simpan kontak.</p>
     <label>Nomor HP</label>
-    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
-      <input type="tel" id="gcNumber" placeholder="Contoh: 081234567890" style="flex:1" autocomplete="off">
-      <button class="btn primary" id="gcBtn">Cek Kontak</button>
-    </div>
-    <div id="gcResult" style="margin-top:18px"></div>
-    <p class="sub" style="margin-top:16px">Catatan jujur: nama tag GetContact (bagaimana nomor disimpan di kontak orang lain) hanya bisa diakses lewat akun premium GetContact, jadi fitur ini menampilkan info nomor yang memang publik. Gunakan untuk mengenali nomor tak dikenal dengan bijak ya.</p>
+    <input type="tel" id="gcNumber" class="gcInput" placeholder="0812 3456 7890" autocomplete="off">
+    <button class="btn primary" id="gcBtn">Cek Kontak</button>
+    <div id="gcResult" style="margin-top:22px"></div>
+    <details style="margin-top:24px">
+      <summary style="cursor:pointer;color:var(--muted);font-size:14px">Pengaturan developer: aktifkan nama tag</summary>
+      <p class="sub" style="margin-top:12px">Sekali saja: masukkan nomor WhatsApp developer + PIN developer, tekan Mulai Verifikasi, buka link WhatsApp yang muncul dan kirim pesannya, lalu tekan Sudah Terkirim. Setelah aktif, semua pengunjung bisa melihat nama tag.</p>
+      <input type="tel" id="gcDevPhone" class="gcInput" placeholder="Nomor WA developer" style="font-size:18px;padding:16px;margin-bottom:10px">
+      <input type="password" id="gcDevPin" class="gcInput" placeholder="PIN developer" style="font-size:18px;padding:16px" inputmode="numeric">
+      <div class="row" style="margin-top:12px;flex-wrap:wrap">
+        <button class="btn primary" id="gcVerifyStart">Mulai Verifikasi</button>
+        <button class="btn" id="gcVerifyCheck">Sudah Terkirim, Cek</button>
+      </div>
+      <div id="gcVerifyResult" style="margin-top:14px"></div>
+    </details>
   </div>
 </section>
 
@@ -1014,6 +1032,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1797954849" defer></script>
+<script src="/app.js?v=1797955055" defer></script>
 </body>
 </html>

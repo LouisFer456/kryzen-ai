@@ -1499,8 +1499,47 @@ $("#gcBtn").onclick=()=>{
     '<button class="btn" id="gcCopy">Salin Nomor</button>'+
     '</div>'+
     '<p class="sub" style="margin-top:14px">Tombol WhatsApp membuka chat ke nomor ini tanpa perlu menyimpan kontak dulu. Provider adalah provider awal dari awalan nomor; nomor bisa saja sudah pindah provider.</p>';
+  const tagBox=document.createElement("div");
+  tagBox.innerHTML="<h3 style='margin:24px 0 12px;font-size:19px'>Nama yang Disimpan Orang Lain</h3><p class='sub'>Mencari nama tag…</p>";
+  box.appendChild(tagBox);
+  fetch("/api/getcontact",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"lookup",number:digits})})
+    .then(r=>r.json()).then(d=>{
+      if(!d.ok)throw new Error(d.error||"Gagal mengambil nama tag");
+      tagBox.innerHTML="<h3 style='margin:24px 0 12px;font-size:19px'>Nama yang Disimpan Orang Lain</h3>"+
+        (d.displayName||d.name?'<p class="gcName">'+esc(d.displayName||((d.name+" "+(d.surname||"")).trim()))+"</p>":"")+
+        (d.tags&&d.tags.length
+          ?d.tags.map(t=>'<div class="gcTag"><b>'+esc(t.tag)+'</b><span>'+t.count+'x</span></div>').join("")
+          :"<p class='sub'>Belum ada nama tag untuk nomor ini.</p>");
+    }).catch(e=>{
+      tagBox.innerHTML="<h3 style='margin:24px 0 12px;font-size:19px'>Nama yang Disimpan Orang Lain</h3><p class='sub'>"+esc(e.message)+"</p>";
+    });
   $("#gcCopy").onclick=async()=>{
     try{await navigator.clipboard.writeText("+"+intl);toast("Nomor tersalin")}catch(e){toast("Salin manual: +"+intl)}
   };
 };
 $("#gcNumber").addEventListener("keydown",e=>{if(e.key==="Enter")$("#gcBtn").click()});
+
+$("#gcVerifyStart").onclick=async()=>{
+  const box=$("#gcVerifyResult");
+  box.innerHTML="<p class='sub'>Menyiapkan verifikasi WhatsApp…</p>";
+  try{
+    const r=await fetch("/api/getcontact",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"verify-start",phone:$("#gcDevPhone").value.trim(),pin:$("#gcDevPin").value.trim()})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memulai verifikasi");
+    box.innerHTML='<p class="sub">Buka link ini, kirim pesan verifikasinya lewat WhatsApp, lalu tekan <b>Sudah Terkirim, Cek</b>.</p>'+
+      '<a class="btn primary" style="text-decoration:none;display:inline-block;margin-top:10px" href="'+esc(d.deeplink)+'" target="_blank" rel="noopener">Buka WhatsApp Verifikasi</a>';
+  }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
+};
+$("#gcVerifyCheck").onclick=async()=>{
+  const box=$("#gcVerifyResult");
+  box.innerHTML="<p class='sub'>Memeriksa verifikasi…</p>";
+  try{
+    const r=await fetch("/api/getcontact",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"verify-check",pin:$("#gcDevPin").value.trim()})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memeriksa");
+    box.innerHTML="<p class='sub'>"+(d.verified?"✅ Nama tag GetContact sudah AKTIF. Sekarang cek nomor apa pun di atas.":esc(d.message))+"</p>";
+  }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
+};
