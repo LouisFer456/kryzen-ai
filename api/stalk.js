@@ -31,16 +31,27 @@ async function igStalk(username) {
     } catch (e) { /* coba sumber berikutnya */ }
   }
   // 2) Meta og halaman profil (nama, avatar, followers/following/posts)
-  const r = await fetch("https://www.instagram.com/" + encodeURIComponent(username) + "/", {
-    headers: { "User-Agent": "facebookexternalhit/1.1" }, redirect: "follow",
-  });
-  const html = await r.text();
+  let html = "";
+  const attempts = [
+    ["https://www.instagram.com/" + encodeURIComponent(username) + "/?hl=en", "facebookexternalhit/1.1"],
+    ["https://www.instagram.com/" + encodeURIComponent(username) + "/", "Twitterbot/1.0"],
+    ["https://www.instagram.com/" + encodeURIComponent(username) + "/", "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"],
+    ["https://www.instagram.com/" + encodeURIComponent(username) + "/", "WhatsApp/2.23.20.0"],
+  ];
+  for (const [url, ua] of attempts) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": ua }, redirect: "follow" });
+      const text = await r.text();
+      if (/Followers,/.test(text)) { html = text; break; }
+      if (!html) html = text;
+    } catch (e) { /* coba berikutnya */ }
+  }
   const og = (prop) => {
     const m = html.match(new RegExp('property="og:' + prop + '" content="([^"]*)"', "i"));
     return m ? m[1].replace(/&amp;/g, "&").replace(/&#064;/g, "@").replace(/&#x2022;/g, "•") : "";
   };
   const desc = og("description"), title = og("title"), image = og("image");
-  if (!desc && !title) throw new Error("Akun @" + username + " tidak ditemukan atau Instagram sedang membatasi. Cek lagi usernamenya ya.");
+  if ((!desc && !title) || /^Login/i.test(title)) throw new Error("Akun @" + username + " tidak ditemukan atau Instagram sedang membatasi. Cek lagi usernamenya ya.");
   const stats = desc.match(/([\d.,]+[KMB]?)\s+Followers,\s*([\d.,]+[KMB]?)\s+Following,\s*([\d.,]+[KMB]?)\s+Posts/i);
   const name = (title.split("(@")[0] || username).trim();
   return {
