@@ -362,6 +362,7 @@ module.exports = async (req, res) => {
           model: tryModel,
           messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...upstreamMessages],
           temperature: 0.8,
+          ...(hasImage ? { max_completion_tokens: 1024 } : {}),
         }),
       });
       data = await upstream.json().catch(() => ({}));
@@ -376,6 +377,7 @@ module.exports = async (req, res) => {
           "\n\n(Catatan: API AI eksternal sedang tidak merespons, periksa AI_API_KEY / AI_MODEL di Vercel.)",
         provider: "demo",
         upstreamStatus: upstream.status,
+        upstreamError: data && data.error ? String(data.error.message || data.error.code || "").slice(0, 300) : "",
       });
     }
     const reply =
