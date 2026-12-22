@@ -162,6 +162,22 @@ header{padding-top:52px}
   #toast{bottom:96px}
   header{padding-top:38px}
 }
+
+/* Back button, OSINT, Video */
+.backBtn{display:inline-flex;align-items:center;gap:8px;margin:4px 0 16px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:.18s}
+.backBtn:hover{border-color:var(--accent);transform:translateX(-3px)}
+.brand{cursor:pointer}
+.qrisResult{margin-top:18px;display:none}
+.qrisGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.qrisItem{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:15px}
+.qrisItem small{display:block;color:var(--faint);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.qrisItem b{font-size:16px;word-break:break-word;line-height:1.5}
+.qrisWarn{margin-top:14px;padding:15px 17px;border-radius:14px;line-height:1.7;font-size:14.5px;background:rgba(245,181,68,.09);border:1px solid rgba(245,181,68,.4)}
+.qrisOk{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.4)}
+video#vidPreview{width:100%;max-height:520px;border-radius:14px;background:#000;border:1px solid var(--line);margin-top:16px;display:none}
+canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;background:#0c0c13;border:1px solid var(--line);margin-top:16px}
+.progressWrap{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:14px;display:none}
+.progressWrap i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .2s}
 </style>
 </head>
 <body>
@@ -176,7 +192,7 @@ header{padding-top:52px}
   </div>
 </div>
 <div class="topbar"><div class="topbar-in">
-  <div class="brand"><span class="brand-mark">K</span>KRYZEN <em>AI</em></div>
+  <div class="brand" onclick="openTab('home')" title="Kembali ke menu"><span class="brand-mark">K</span>KRYZEN <em>AI</em></div>
   <div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Memeriksa API&hellip;</span></div>
 </div></div>
 
@@ -185,7 +201,9 @@ header{padding-top:52px}
   <button data-tab="home" class="active">🏠 Beranda</button>
   <button data-tab="studio">🖼️ Studio Foto</button>
   <button data-tab="chat">💬 Chat AI</button>
-  <button data-tab="generate">🎨 Buat Gambar</button>
+  <button data-tab="generate">🎨 Create Foto</button>
+  <button data-tab="video">🎬 Create Video</button>
+  <button data-tab="osint">🕵️ OSINT QRIS</button>
   <button data-tab="tools">⚡ Tools AI</button>
   <button data-tab="gallery">🗂️ Galeri</button>
 </nav>
@@ -211,7 +229,9 @@ header{padding-top:52px}
   <div class="menu-grid">
     <button class="menu-card" onclick="openTab('studio')"><span class="ic">🖼️</span><b>Studio Foto</b><span>Edit foto HD premium: filter, slider, crop, teks, bingkai, unduh resolusi penuh.</span><span class="go">Buka Studio →</span></button>
     <button class="menu-card" onclick="openTab('chat')"><span class="ic">💬</span><b>Chat AI</b><span>Ngobrol dan tanya apa saja ke AI: umum, kreatif, coding, dan bisnis.</span><span class="go">Mulai Chat →</span></button>
-    <button class="menu-card" onclick="openTab('generate')"><span class="ic">🎨</span><b>Buat Gambar AI</b><span>Ubah teks jadi gambar AI dengan pilihan gaya dan orientasi.</span><span class="go">Buat Gambar →</span></button>
+    <button class="menu-card" onclick="openTab('generate')"><span class="ic">🎨</span><b>Create Foto AI</b><span>Ubah teks jadi gambar AI dengan pilihan gaya dan orientasi.</span><span class="go">Create Foto →</span></button>
+    <button class="menu-card" onclick="openTab('video')"><span class="ic">🎬</span><b>Create Video</b><span>Ubah foto atau teks jadi video animasi sinematik, siap unduh untuk Reels/TikTok.</span><span class="go">Create Video →</span></button>
+    <button class="menu-card" onclick="openTab('osint')"><span class="ic">🕵️</span><b>OSINT Lacak QRIS</b><span>Baca isi kode QRIS: nama merchant, kota, acquirer, nominal, dan cek keaslian CRC.</span><span class="go">Lacak QRIS →</span></button>
     <button class="menu-card" onclick="openTab('tools')"><span class="ic">⚡</span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
     <button class="menu-card" onclick="openTab('gallery')"><span class="ic">🗂️</span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
   </div>
@@ -219,6 +239,7 @@ header{padding-top:52px}
 
 <!-- STUDIO FOTO -->
 <section id="tab-studio">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="grid">
     <div class="card">
       <h2>Studio Foto</h2>
@@ -264,6 +285,7 @@ header{padding-top:52px}
 
 <!-- CHAT AI -->
 <section id="tab-chat">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Chat AI</h2>
     <p class="sub">Tanya apa saja. Pilih mode sesuai kebutuhanmu — riwayat percakapan tersimpan di browser ini.</p>
@@ -280,9 +302,10 @@ header{padding-top:52px}
 
 <!-- GENERATE -->
 <section id="tab-generate">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="grid">
     <div class="card">
-      <h2>Buat Gambar AI</h2>
+      <h2>Create Foto AI</h2>
       <p class="sub">Jelaskan gambar yang kamu bayangkan. Jika API key terpasang di Vercel, gambar dibuat oleh model AI; tanpa API key, KRYZEN membuat karya prosedural dari deskripsimu — tetap bisa diunduh dan diedit.</p>
       <label for="genPrompt">Deskripsi gambar</label>
       <textarea id="genPrompt" placeholder="Contoh: kota futuristik ungu-cyan di malam hari, hujan neon, sinematik"></textarea>
@@ -297,7 +320,7 @@ header{padding-top:52px}
         <option value="landscape">Landscape 3:2</option>
         <option value="portrait">Portrait 2:3</option>
       </select>
-      <div class="row"><button class="btn primary" id="genBtn">✨ Buat Gambar</button></div>
+      <div class="row"><button class="btn primary" id="genBtn">✨ Create Foto</button><button class="btn" id="genEnhance">🪄 Perbagus Prompt pakai AI</button></div>
     </div>
     <div class="card">
       <h2>Hasil</h2>
@@ -314,6 +337,7 @@ header{padding-top:52px}
 
 <!-- TOOLS AI -->
 <section id="tab-tools">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Tools AI</h2>
     <p class="sub">Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul — dibuatkan otomatis lewat API <code>/api/tools</code>, tanpa perlu API key.</p>
@@ -344,6 +368,7 @@ header{padding-top:52px}
 
 <!-- GALERI -->
 <section id="tab-gallery">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Galeri Kreasi</h2>
     <p class="sub">Semua foto dan gambar yang kamu simpan, tersimpan aman di browser ini.</p>
@@ -351,6 +376,73 @@ header{padding-top:52px}
     <div class="row"><button class="btn" id="clearGallery">🗑️ Kosongkan Galeri</button></div>
   </div>
 </section>
+
+<!-- CREATE VIDEO -->
+<section id="tab-video">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="grid">
+    <div class="card">
+      <h2>Create Video</h2>
+      <p class="sub">Ubah foto jadi video animasi sinematik, atau buat video teks animasi. Semua diproses di browsermu, hasilnya bisa diunduh.</p>
+      <div class="drop" id="vidDrop"><b>Unggah foto untuk video</b><br>Klik atau seret gambar (opsional — tanpa foto jadi video teks animasi)<input type="file" id="vidFile" accept="image/*" hidden></div>
+      <label for="vidText">Teks di video</label>
+      <input type="text" id="vidText" placeholder="Contoh: KRYZEN AI — Made by @kryzensz/LouisOffc">
+      <label for="vidEffect">Efek gerakan</label>
+      <select id="vidEffect">
+        <option value="zoomin">Zoom In sinematik</option>
+        <option value="zoomout">Zoom Out sinematik</option>
+        <option value="pan">Geser (Pan) halus</option>
+        <option value="glow">Glow berdenyut premium</option>
+      </select>
+      <label for="vidRatio">Rasio</label>
+      <select id="vidRatio">
+        <option value="portrait">Portrait 9:16 (Reels/TikTok)</option>
+        <option value="landscape">Landscape 16:9 (YouTube)</option>
+        <option value="square">Persegi 1:1</option>
+      </select>
+      <label for="vidDur">Durasi</label>
+      <select id="vidDur">
+        <option value="3">3 detik</option>
+        <option value="5" selected>5 detik</option>
+        <option value="10">10 detik</option>
+      </select>
+      <div class="row">
+        <button class="btn" id="vidPreviewBtn">▶️ Pratinjau</button>
+        <button class="btn primary" id="vidRecordBtn">🎬 Buat &amp; Rekam Video</button>
+      </div>
+      <div class="progressWrap" id="vidProgress"><i></i></div>
+      <p class="sub" id="vidInfo" style="margin-top:12px">Hasil video akan muncul di panel sebelah.</p>
+    </div>
+    <div class="card">
+      <h2>Pratinjau &amp; Hasil</h2>
+      <p class="sub">Canvas animasi di bawah, hasil rekaman video di bawahnya.</p>
+      <canvas id="vidCanvas" width="720" height="1280"></canvas>
+      <video id="vidPreview" controls playsinline></video>
+      <div class="row">
+        <a class="btn primary" id="vidDownload" href="#" download="kryzen-video.webm" style="display:none;text-decoration:none">⬇️ Unduh Video</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OSINT QRIS -->
+<section id="tab-osint">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>🕵️ OSINT Lacak QRIS</h2>
+    <p class="sub">Unggah foto/screenshot kode QRIS atau tempel payload-nya. KRYZEN membaca data yang tertanam di dalam kode: nama merchant, kota, acquirer/penerbit, MPAN, ID merchant, nominal, dan memvalidasi checksum CRC untuk cek keaslian kode. Semua dibaca di browsermu — gambar tidak diunggah ke server.</p>
+    <div class="drop" id="qrisDrop"><b>Unggah gambar QRIS</b><br>Klik atau seret screenshot/foto kode QRIS ke sini<input type="file" id="qrisFile" accept="image/*" hidden></div>
+    <label for="qrisPayload">Atau tempel payload QRIS (teks diawali 000201…)</label>
+    <textarea id="qrisPayload" placeholder="00020101021126610018ID.CO.QRIS.WWW0118936009153…"></textarea>
+    <div class="row">
+      <button class="btn primary" id="qrisBtn">🕵️ Lacak QRIS</button>
+      <button class="btn" id="qrisSample">Coba contoh payload</button>
+    </div>
+    <div class="qrisResult" id="qrisResult"></div>
+    <div class="qrisWarn">⚠️ <b>Catatan jujur:</b> alat ini membaca informasi yang memang tertanam di kode QRIS (standar EMVCo). Ia tidak bisa melacak lokasi, nomor HP, atau identitas pribadi pemilik — data itu tidak ada di dalam kode dan hanya dimiliki bank/e-wallet penerbit. Gunakan untuk verifikasi sebelum membayar: pastikan nama merchant &amp; nominal sesuai dengan toko tujuan.</div>
+  </div>
+</section>
+
 </main>
 
 <footer><b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc — edit foto berjalan 100% di browsermu, fotomu tidak diunggah ke server.<br>
@@ -668,6 +760,235 @@ $("#toolBtn").onclick=async()=>{
 proceduralArt("kristal ungu cyan premium di langit malam","Cyberpunk Neon","square");
 $("#genInfo").textContent="Contoh karya KRYZEN AI — tulis deskripsimu lalu tekan Buat Gambar.";
 draw();
+
+/* ---------- Create Foto: perbagus prompt pakai AI ---------- */
+$("#genEnhance").onclick=async()=>{
+  const inp=$("#genPrompt"), q=inp.value.trim();
+  if(!q){toast("Tulis dulu deskripsi fotonya ✍️");return}
+  const btn=$("#genEnhance"); btn.disabled=true; btn.textContent="🪄 Memperbagus…";
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mode:"Kreatif",messages:[{role:"user",content:"Perbagus prompt gambar AI berikut jadi satu paragraf deskripsi visual yang detail dan sinematik dalam Bahasa Indonesia, tanpa penjelasan tambahan, langsung promptnya saja: "+q}]})});
+    const d=await r.json();
+    if(d.reply){inp.value=d.reply.replace(/\*\*/g,"").trim();toast("Prompt diperbagus AI ✨")}
+  }catch{toast("Gagal menghubungi AI, coba lagi ya")}
+  btn.disabled=false; btn.textContent="🪄 Perbagus Prompt pakai AI";
+};
+
+/* ---------- OSINT QRIS (parser EMVCo) ---------- */
+function parseTLV(s){
+  const out={}; let i=0;
+  while(i+4<=s.length){
+    const tag=s.slice(i,i+2), len=parseInt(s.slice(i+2,i+4),10);
+    if(isNaN(len)||i+4+len>s.length) break;
+    out[tag]=s.slice(i+4,i+4+len); i+=4+len;
+  }
+  return out;
+}
+function crc16(str){
+  let crc=0xFFFF;
+  for(let i=0;i<str.length;i++){
+    crc^=str.charCodeAt(i)<<8;
+    for(let j=0;j<8;j++) crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1), crc&=0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4,"0");
+}
+const MCC={"5411":"Minimarket / Toko Kelontong","5812":"Restoran / Rumah Makan","5814":"Fast Food","5499":"Toko Makanan","5912":"Apotek","7230":"Salon / Barbershop","7299":"Jasa Lainnya","5999":"Retail Lainnya","5311":"Department Store","5541":"SPBU","4111":"Transportasi","7011":"Hotel / Penginapan","8299":"Pendidikan","8398":"Donasi / Amal","4900":"Utilitas (listrik/air)","4814":"Telekomunikasi","6011":"Perbankan / ATM"};
+function analyzeQRIS(payload){
+  payload=(payload||"").trim();
+  if(!payload.startsWith("000201")) return {error:"Payload tidak diawali 000201 — ini bukan kode QRIS/EMVCo yang valid."};
+  const t=parseTLV(payload);
+  const crcTag=payload.slice(-4).toUpperCase();
+  const crcValid=payload.length>8 && crc16(payload.slice(0,-4))===crcTag;
+  let acquirer="",mpan="",merchantId="",gui="";
+  for(let tag=26;tag<=51;tag++){
+    const v=t[String(tag).padStart(2,"0")];
+    if(v){const sub=parseTLV(v); gui=sub["00"]||gui; acquirer=sub["01"]||acquirer; mpan=sub["02"]||mpan; merchantId=sub["03"]||merchantId; if(gui)break;}
+  }
+  const amount=t["54"]?Number(t["54"]):null;
+  return {
+    valid:true,crcValid,
+    type:t["01"]==="12"?"Dinamis (sekali pakai, nominal terkunci)":t["01"]==="11"?"Statis (bisa dipakai berulang)":"-",
+    merchant:t["59"]||"-", city:t["60"]||"-", postal:t["61"]||"-",
+    country:t["58"]==="ID"?"Indonesia (ID)":(t["58"]||"-"),
+    mcc:t["52"]?t["52"]+(MCC[t["52"]]?" — "+MCC[t["52"]]:""):"-",
+    currency:t["53"]==="360"?"Rupiah (IDR)":(t["53"]||"-"),
+    amount:amount!==null&&!isNaN(amount)?"Rp"+amount.toLocaleString("id-ID"):"Tidak terkunci (pengguna isi nominal)",
+    gui:gui||"-", acquirer:acquirer||"-", mpan:mpan||"-", merchantId:merchantId||"-",
+    tip:t["55"]?"Ada kolom tip":"Tidak ada tip",
+  };
+}
+function renderQRIS(payload){
+  const box=$("#qrisResult"); box.style.display="block";
+  const r=analyzeQRIS(payload);
+  if(r.error){box.innerHTML='<div class="qrisWarn">❌ '+r.error+'</div>';return}
+  const item=(k,v)=>'<div class="qrisItem"><small>'+k+'</small><b>'+String(v).replace(/</g,"&lt;")+'</b></div>';
+  box.innerHTML=
+    '<div class="qrisWarn '+(r.crcValid?"qrisOk":"")+'">'+(r.crcValid
+      ?"✅ <b>Checksum CRC valid</b> — kode QRIS utuh, tidak diubah/dipalsukan di tengah jalan."
+      :"⚠️ <b>Checksum CRC TIDAK cocok</b> — kode mungkin rusak, terpotong, atau dimodifikasi. Hati-hati sebelum membayar!")+'</div>'+
+    '<div class="qrisGrid">'+
+    item("Nama Merchant",r.merchant)+item("Kota",r.city)+item("Kode Pos",r.postal)+
+    item("Negara",r.country)+item("Jenis QRIS",r.type)+item("Nominal",r.amount)+
+    item("Kategori Usaha (MCC)",r.mcc)+item("Mata Uang",r.currency)+
+    item("Acquirer / Penerbit (ID)",r.acquirer)+item("MPAN",r.mpan)+
+    item("ID Merchant",r.merchantId)+item("Jaringan",r.gui)+item("Tip",r.tip)+
+    '</div>'+
+    '<div class="qrisWarn">🔎 <b>Cek sebelum bayar:</b> nama merchant harus sama dengan toko/orang tujuan, dan nominal (kalau terkunci) harus sesuai harga. Kalau nama tidak dikenal, jangan lanjutkan pembayaran.</div>';
+}
+$("#qrisBtn").onclick=()=>renderQRIS($("#qrisPayload").value);
+$("#qrisSample").onclick=()=>{
+  const tlv=(t,v)=>t+String(v.length).padStart(2,"0")+v;
+  const acct=tlv("00","ID.CO.QRIS.WWW")+tlv("01","936009153101234567")+tlv("02","ID1023456789012")+tlv("03","UMI");
+  let s="000201"+"010212"+tlv("26",acct)+tlv("51",tlv("00","ID.CO.QRIS.WWW")+tlv("02","ID1023456789012")+tlv("03","UMI"))
+    +tlv("52","5411")+tlv("53","360")+tlv("54","50000")+tlv("58","ID")
+    +tlv("59","TOKO KRYZEN")+tlv("60","JAKARTA")+tlv("61","10110")+tlv("62",tlv("07","A01"))+"6304";
+  s+=crc16(s);
+  $("#qrisPayload").value=s; renderQRIS(s);
+};
+const qrisDrop=$("#qrisDrop"),qrisFile=$("#qrisFile");
+qrisDrop.onclick=()=>qrisFile.click();
+qrisDrop.ondragover=e=>{e.preventDefault();qrisDrop.classList.add("over")};
+qrisDrop.ondragleave=()=>qrisDrop.classList.remove("over");
+qrisDrop.ondrop=e=>{e.preventDefault();qrisDrop.classList.remove("over");if(e.dataTransfer.files[0])decodeQRISFile(e.dataTransfer.files[0])};
+qrisFile.onchange=()=>{if(qrisFile.files[0])decodeQRISFile(qrisFile.files[0])};
+async function decodeQRISFile(file){
+  toast("Membaca kode QRIS… 🔍");
+  try{
+    const bmp=await createImageBitmap(file);
+    const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;
+    const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0);
+    let text=null;
+    if("BarcodeDetector" in window){
+      try{const det=new BarcodeDetector({formats:["qr_code"]});
+        const codes=await det.detect(c);
+        if(codes.length)text=codes[0].rawValue;}catch{}
+    }
+    if(!text){
+      if(!window.jsQR)await new Promise((res,rej)=>{const sc=document.createElement("script");
+        sc.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+      const img=x.getImageData(0,0,c.width,c.height);
+      const code=window.jsQR(img.data,img.width,img.height);
+      if(code)text=code.data;
+    }
+    if(text){$("#qrisPayload").value=text;renderQRIS(text);toast("QRIS terbaca ✅")}
+    else toast("Kode QR tidak terbaca — coba foto lebih jelas / tempel payload manual");
+  }catch{toast("Gagal membaca gambar, coba tempel payload manual ya")}
+}
+
+/* ---------- Create Video ---------- */
+const vid={img:null,url:null,anim:null};
+const vidCanvas=$("#vidCanvas"),vctx=vidCanvas.getContext("2d");
+const vidDrop=$("#vidDrop"),vidFile=$("#vidFile");
+vidDrop.onclick=()=>vidFile.click();
+vidDrop.ondragover=e=>{e.preventDefault();vidDrop.classList.add("over")};
+vidDrop.ondragleave=()=>vidDrop.classList.remove("over");
+vidDrop.ondrop=e=>{e.preventDefault();vidDrop.classList.remove("over");if(e.dataTransfer.files[0])loadVidImage(e.dataTransfer.files[0])};
+vidFile.onchange=()=>{if(vidFile.files[0])loadVidImage(vidFile.files[0])};
+function loadVidImage(file){
+  const img=new Image();
+  img.onload=()=>{vid.img=img;toast("Foto video dimuat 🎬");drawVidFrame(0)};
+  img.src=URL.createObjectURL(file);
+}
+function vidSize(){
+  const r=$("#vidRatio").value;
+  return r==="landscape"?[1280,720]:r==="square"?[960,960]:[720,1280];
+}
+function drawVidFrame(t){ // t 0..1
+  const [W,H]=vidSize();
+  if(vidCanvas.width!==W||vidCanvas.height!==H){vidCanvas.width=W;vidCanvas.height=H}
+  const effect=$("#vidEffect").value;
+  const g=vctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#17102e");g.addColorStop(.55,"#0b0b14");g.addColorStop(1,"#06202b");
+  vctx.fillStyle=g;vctx.fillRect(0,0,W,H);
+  // orbs glow
+  const pulse=effect==="glow"?0.75+0.25*Math.sin(t*Math.PI*4):1;
+  [[W*.82,H*.12,240*pulse,"rgba(124,92,255,.5)"],[W*.1,H*.9,200*pulse,"rgba(56,225,255,.35)"]].forEach(([x,y,r,c])=>{
+    const rg=vctx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,"transparent");
+    vctx.fillStyle=rg;vctx.beginPath();vctx.arc(x,y,r,0,7);vctx.fill();
+  });
+  if(vid.img){
+    const scaleBase=Math.max(W/vid.img.width,H/vid.img.height);
+    let scale=scaleBase,dx=0,dy=0;
+    if(effect==="zoomin")scale=scaleBase*(1+0.28*t);
+    else if(effect==="zoomout")scale=scaleBase*(1.28-0.28*t);
+    else if(effect==="pan"){scale=scaleBase*1.18;dx=(0.5-t)*W*0.14}
+    else scale=scaleBase*(1.05+0.04*Math.sin(t*Math.PI*2));
+    const w=vid.img.width*scale,hh=vid.img.height*scale;
+    vctx.save();
+    vctx.globalAlpha=0.96;
+    vctx.drawImage(vid.img,(W-w)/2+dx,(H-hh)/2+dy,w,hh);
+    vctx.restore();
+    const shade=vctx.createLinearGradient(0,H*.55,0,H);
+    shade.addColorStop(0,"transparent");shade.addColorStop(1,"rgba(0,0,0,.72)");
+    vctx.fillStyle=shade;vctx.fillRect(0,0,W,H);
+  }
+  const text=($("#vidText").value||"KRYZEN AI").trim();
+  const appear=Math.min(1,t*3);
+  vctx.save();
+  vctx.globalAlpha=appear;
+  vctx.textAlign="center";
+  vctx.fillStyle="#fff";
+  vctx.shadowColor="rgba(124,92,255,.9)";vctx.shadowBlur=26;
+  const fs=Math.round(W*0.062);
+  vctx.font="800 "+fs+"px Sora, Inter, sans-serif";
+  const words=text.split(" ");let lines=[],line="";
+  words.forEach(w=>{if((line+" "+w).trim().length>22){lines.push(line.trim());line=w}else line+=" "+w});
+  if(line.trim())lines.push(line.trim());
+  lines.slice(0,3).forEach((ln,i)=>vctx.fillText(ln,W/2,H*0.82+i*fs*1.25+(1-appear)*30));
+  vctx.shadowBlur=0;
+  vctx.font="600 "+Math.round(W*0.026)+"px Inter, sans-serif";
+  vctx.fillStyle="rgba(255,255,255,.75)";
+  vctx.fillText("MADE WITH KRYZEN AI · @kryzensz/LouisOffc",W/2,H*0.955);
+  vctx.restore();
+}
+function playVidPreview(){
+  cancelAnimationFrame(vid.anim);
+  const dur=Number($("#vidDur").value)*1000,start=performance.now();
+  const step=now=>{const t=Math.min(1,(now-start)/dur);drawVidFrame(t);
+    if(t<1)vid.anim=requestAnimationFrame(step)};
+  vid.anim=requestAnimationFrame(step);
+}
+$("#vidPreviewBtn").onclick=playVidPreview;
+$("#vidRatio").onchange=()=>drawVidFrame(0);
+$("#vidEffect").onchange=()=>drawVidFrame(0);
+drawVidFrame(0);
+$("#vidRecordBtn").onclick=async()=>{
+  const btn=$("#vidRecordBtn"),info=$("#vidInfo"),bar=$("#vidProgress");
+  if(!("MediaRecorder" in window)||!vidCanvas.captureStream){
+    info.textContent="Browser ini belum mendukung perekaman video. Coba Chrome/Edge terbaru ya.";return;
+  }
+  btn.disabled=true;bar.style.display="block";
+  const dur=Number($("#vidDur").value);
+  info.textContent="Merekam video "+dur+" detik… jangan pindah tab ya 🎬";
+  const stream=vidCanvas.captureStream(30);
+  const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"]
+    .find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}}) || "";
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined);
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const done=new Promise(res=>rec.onstop=res);
+  rec.start(200);
+  const start=performance.now();
+  await new Promise(res=>{
+    const step=now=>{const t=Math.min(1,(now-start)/(dur*1000));drawVidFrame(t);
+      bar.firstElementChild.style.width=(t*100)+"%";
+      if(t<1)requestAnimationFrame(step);else res()};
+    requestAnimationFrame(step);
+  });
+  rec.stop();await done;
+  const type=mime.split(";")[0]||"video/webm";
+  const blob=new Blob(chunks,{type});
+  if(vid.url)URL.revokeObjectURL(vid.url);
+  vid.url=URL.createObjectURL(blob);
+  const prev=$("#vidPreview");prev.src=vid.url;prev.style.display="block";
+  const dl=$("#vidDownload");dl.href=vid.url;
+  dl.download="kryzen-video."+(type.includes("mp4")?"mp4":"webm");
+  dl.style.display="inline-block";
+  info.textContent="Video jadi! "+dur+" detik, "+(blob.size/1024/1024).toFixed(2)+" MB. Tekan Unduh Video di bawah pratinjau.";
+  bar.style.display="none";bar.firstElementChild.style.width="0";
+  btn.disabled=false;toast("Video berhasil dibuat 🎬");
+};
+
 </script>
 </body>
 </html>
