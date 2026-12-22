@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KRYZEN AI — Studio Foto & Chat AI Premium</title>
-<meta name="description" content="KRYZEN AI: edit foto HD premium, chat AI, buat gambar AI, dan galeri kreasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="KRYZEN AI by @kryzensz/LouisOffc: edit foto HD premium, chat AI, buat gambar AI, tools AI, dan galeri kreasi.">
 <style>
 :root{
   --bg:#09090e; --surface:#101017; --surface2:#16161f; --line:#262633;
@@ -111,14 +114,84 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 footer{position:relative;text-align:left;max-width:1240px;margin:0 auto;color:var(--faint);padding:26px 20px 44px;font-size:13.5px;line-height:1.8;border-top:1px solid var(--line)}
 footer b{color:var(--muted)}
 code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+
+/* ===== Upgrade premium: font, splash, menu terpisah ===== */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,.logo,.brand,.splash-title,.menu-card b,.hero-meta b{font-family:Sora,Inter,system-ui,sans-serif}
+.logo{background:linear-gradient(92deg,#fff 20%,#b9a5ff 55%,var(--cyan) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo em{color:transparent}
+.card{transition:transform .25s ease,border-color .25s ease;box-shadow:0 10px 34px rgba(0,0,0,.28)}
+.btn.primary{background:linear-gradient(120deg,var(--accent),#a04dff 55%,#ff4dd8);border-color:transparent;box-shadow:0 8px 26px rgba(124,92,255,.42)}
+.btn.primary:hover{filter:brightness(1.12);background:linear-gradient(120deg,var(--accent),#a04dff 55%,#ff4dd8);border-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2c2c40;border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+
+/* Splash welcome */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(900px 560px at 50% -10%,rgba(124,92,255,.38),transparent 62%),radial-gradient(700px 460px at 85% 110%,rgba(56,225,255,.20),transparent 60%),#07070c;transition:opacity .55s ease,visibility .55s;cursor:pointer}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-in{text-align:center;padding:24px;animation:splashUp .8s cubic-bezier(.2,.9,.25,1) both}
+@keyframes splashUp{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.splash-mark{width:86px;height:86px;margin:0 auto 26px;border-radius:24px;display:grid;place-items:center;font-family:Sora,sans-serif;font-size:44px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),#ff4dd8);box-shadow:0 22px 60px rgba(124,92,255,.55);animation:pulseGlow 1.8s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.splash-kicker{letter-spacing:.42em;font-size:12px;font-weight:700;color:var(--cyan);text-transform:uppercase;margin-bottom:14px}
+.splash-title{font-size:clamp(34px,8vw,72px);font-weight:800;line-height:1.05;letter-spacing:-.01em;background:linear-gradient(92deg,#fff 15%,#c4b2ff 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-by{margin-top:18px;color:var(--muted);letter-spacing:.22em;font-size:clamp(11px,2.6vw,14px);font-weight:600;text-transform:uppercase}
+.splash-by b{color:#fff}
+.splash-bar{width:min(280px,70vw);height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin:34px auto 0;overflow:hidden}
+.splash-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--cyan));animation:loadSlide 1.1s ease-in-out infinite}
+@keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.splash-skip{margin-top:16px;color:var(--faint);font-size:12.5px}
+
+/* Menu terpisah: bar menu sendiri, bukan nempel konten */
+nav{position:sticky;top:63px;z-index:39;margin:16px auto 0;width:fit-content;max-width:calc(100vw - 24px);padding:7px;gap:6px;background:rgba(16,16,23,.86);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;box-shadow:0 14px 38px rgba(0,0,0,.42)}
+nav button{border-color:transparent;background:transparent;padding:10px 17px;font-size:14.5px;display:inline-flex;align-items:center;gap:8px}
+nav button.active{background:linear-gradient(120deg,var(--accent),#a04dff);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(124,92,255,.45)}
+header{padding-top:52px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;max-width:1240px;margin:34px auto 0;padding:0 20px}
+.menu-card{text-align:left;cursor:pointer;color:var(--text);background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:20px;padding:24px;font-family:inherit;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.menu-card:hover{transform:translateY(-5px);border-color:rgba(124,92,255,.65);box-shadow:0 18px 42px rgba(124,92,255,.25)}
+.menu-card .ic{font-size:30px;display:block;margin-bottom:14px}
+.menu-card b{font-size:18px;display:block;margin-bottom:7px}
+.menu-card span{color:var(--muted);font-size:14px;line-height:1.6;display:block}
+.menu-card .go{margin-top:16px;color:var(--cyan);font-weight:700;font-size:13.5px}
+@media(max-width:760px){
+  nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;width:auto;margin:0;padding:6px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;justify-content:center;padding:10px 12px;font-size:13px}
+  body{padding-bottom:86px}
+  #toast{bottom:96px}
+  header{padding-top:38px}
+}
 </style>
 </head>
 <body>
+<div id="splash" role="button" aria-label="Masuk ke KRYZEN AI" title="Ketuk untuk masuk">
+  <div class="splash-in">
+    <div class="splash-mark">K</div>
+    <p class="splash-kicker">Welcome to the</p>
+    <div class="splash-title">KRYZEN AI</div>
+    <p class="splash-by">Made by <b>@kryzensz/LouisOffc</b></p>
+    <div class="splash-bar"><i></i></div>
+    <p class="splash-skip">Ketuk untuk masuk</p>
+  </div>
+</div>
 <div class="topbar"><div class="topbar-in">
   <div class="brand"><span class="brand-mark">K</span>KRYZEN <em>AI</em></div>
   <div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Memeriksa API&hellip;</span></div>
 </div></div>
 
+
+<nav>
+  <button data-tab="home" class="active">🏠 Beranda</button>
+  <button data-tab="studio">🖼️ Studio Foto</button>
+  <button data-tab="chat">💬 Chat AI</button>
+  <button data-tab="generate">🎨 Buat Gambar</button>
+  <button data-tab="tools">⚡ Tools AI</button>
+  <button data-tab="gallery">🗂️ Galeri</button>
+</nav>
+
+<main>
+<section id="tab-home" class="active">
 <header>
   <p class="kicker">Studio Foto &middot; Chat AI &middot; Gambar AI</p>
   <div class="logo">KRYZEN <em>AI</em></div>
@@ -135,17 +208,17 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
   </div>
 </header>
 
-<nav>
-  <button data-tab="studio" class="active">Studio Foto</button>
-  <button data-tab="chat">Chat AI</button>
-  <button data-tab="generate">Buat Gambar AI</button>
-  <button data-tab="tools">Tools AI</button>
-  <button data-tab="gallery">Galeri</button>
-</nav>
+  <div class="menu-grid">
+    <button class="menu-card" onclick="openTab('studio')"><span class="ic">🖼️</span><b>Studio Foto</b><span>Edit foto HD premium: filter, slider, crop, teks, bingkai, unduh resolusi penuh.</span><span class="go">Buka Studio →</span></button>
+    <button class="menu-card" onclick="openTab('chat')"><span class="ic">💬</span><b>Chat AI</b><span>Ngobrol dan tanya apa saja ke AI: umum, kreatif, coding, dan bisnis.</span><span class="go">Mulai Chat →</span></button>
+    <button class="menu-card" onclick="openTab('generate')"><span class="ic">🎨</span><b>Buat Gambar AI</b><span>Ubah teks jadi gambar AI dengan pilihan gaya dan orientasi.</span><span class="go">Buat Gambar →</span></button>
+    <button class="menu-card" onclick="openTab('tools')"><span class="ic">⚡</span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
+    <button class="menu-card" onclick="openTab('gallery')"><span class="ic">🗂️</span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
+  </div>
+</section>
 
-<main>
 <!-- STUDIO FOTO -->
-<section id="tab-studio" class="active">
+<section id="tab-studio">
   <div class="grid">
     <div class="card">
       <h2>Studio Foto</h2>
@@ -280,7 +353,7 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
 </section>
 </main>
 
-<footer><b>KRYZEN AI</b> — edit foto berjalan 100% di browsermu, fotomu tidak diunggah ke server.<br>
+<footer><b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc — edit foto berjalan 100% di browsermu, fotomu tidak diunggah ke server.<br>
 Chat &amp; gambar AI memakai API di <code>/api/chat</code> dan <code>/api/generate</code>. Pasang <code>AI_API_KEY</code> di Environment Variables Vercel untuk mode AI penuh. Desain diperbarui dengan Taste Skill.</footer>
 <div id="toast"></div>
 
@@ -292,6 +365,15 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 /* ---------- Tabs ---------- */
+// Splash welcome: tampil sekali per sesi, ketuk untuk skip
+(function(){
+  const splash=$("#splash"); if(!splash) return;
+  const hide=()=>{splash.classList.add("hide"); setTimeout(()=>splash.remove(),650)};
+  if(sessionStorage.getItem("kryzenWelcome")){splash.remove(); return}
+  sessionStorage.setItem("kryzenWelcome","1");
+  splash.addEventListener("click",hide);
+  setTimeout(hide,2400);
+})();
 $$("nav button").forEach(b=>b.onclick=()=>{
   $$("nav button").forEach(x=>x.classList.toggle("active",x===b));
   $$("main section").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
