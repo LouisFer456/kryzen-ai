@@ -299,6 +299,11 @@ module.exports = async (req, res) => {
     const messages = Array.isArray(body.messages)
       ? body.messages
           .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+          .map((m) => ({
+            role: m.role,
+            content: m.content.slice(0, 8000),
+            image: typeof m.image === "string" && m.image.startsWith("data:image/") && m.image.length < 2500000 ? m.image : null,
+          }))
           .slice(-12)
       : [];
     if (!messages.length) {
@@ -307,6 +312,11 @@ module.exports = async (req, res) => {
 
     const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || "";
     if (!apiKey) {
+      const lastImg = [...messages].reverse().find((m) => m.image);
+      if (lastImg) return res.status(200).json({
+        reply: "Aku menerima fotomu 📷 Tapi untuk membaca isi foto butuh AI penuh (GROQ_API_KEY). Sementara itu, tab Studio Foto bisa menganalisis resolusi, warna dominan, dan memberi saran filter.",
+        provider: "demo",
+      });
       const local = demoReply(messages, mode);
       if (local) return res.status(200).json({ reply: local, provider: "demo" });
       const lastUser = [...messages].reverse().find((m) => m.role === "user");
@@ -320,7 +330,16 @@ module.exports = async (req, res) => {
 
     const groq = !process.env.AI_API_KEY && !process.env.OPENAI_API_KEY && process.env.GROQ_API_KEY;
     const base = (process.env.AI_API_BASE_URL || (groq ? "https://api.groq.com/openai/v1" : "https://api.openai.com/v1")).replace(/\/$/, "");
-    const model = process.env.AI_MODEL || (groq ? "openai/gpt-oss-20b" : "gpt-4o-mini");
+    const hasImage = messages.some((m) => m.image);
+    const model = hasImage
+      ? process.env.AI_VISION_MODEL || (groq ? "meta-llama/llama-4-scout-17b-16e-instruct" : "gpt-4o-mini")
+      : process.env.AI_MODEL || (groq ? "openai/gpt-oss-20b" : "gpt-4o-mini");
+    const upstreamMessages = messages.map((m) => m.image
+      ? { role: m.role, content: [
+          { type: "text", text: m.content || "Jelaskan foto ini secara detail dalam Bahasa Indonesia." },
+          { type: "image_url", image_url: { url: m.image } },
+        ] }
+      : { role: m.role, content: m.content });
     const upstream = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: {
@@ -329,7 +348,7 @@ module.exports = async (req, res) => {
       },
       body: JSON.stringify({
         model,
-        messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...messages],
+        messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...upstreamMessages],
         temperature: 0.8,
       }),
     });

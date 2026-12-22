@@ -240,10 +240,39 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
 .songCard .row{margin-top:9px}
 .songCard .btn{padding:8px 13px;font-size:13px}
 .spotifyEmbed{width:100%;height:352px;border:0;border-radius:18px;margin-top:16px;display:none}
+
+/* Splash animated background */
+#splash{overflow:hidden}
+.splash-bg{position:absolute;inset:0;overflow:hidden}
+.splash-bg .orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.75;will-change:transform}
+.splash-bg .orb1{width:52vmax;height:52vmax;left:-14vmax;top:-18vmax;background:radial-gradient(circle,#7c5cff,transparent 65%);animation:orbFloat 9s ease-in-out infinite alternate}
+.splash-bg .orb2{width:46vmax;height:46vmax;right:-16vmax;bottom:-16vmax;background:radial-gradient(circle,#ff4dd8,transparent 65%);animation:orbFloat 11s ease-in-out infinite alternate-reverse}
+.splash-bg .orb3{width:38vmax;height:38vmax;left:38%;top:52%;background:radial-gradient(circle,#38e1ff,transparent 65%);opacity:.5;animation:orbFloat 13s ease-in-out infinite alternate}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(7vmax,5vmax) scale(1.18)}}
+.splash-bg .aurora{position:absolute;inset:-30% -10%;background:linear-gradient(115deg,transparent 30%,rgba(61,220,151,.20) 42%,rgba(56,225,255,.24) 50%,rgba(124,92,255,.26) 58%,transparent 72%);background-size:220% 220%;animation:auroraMove 7s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes auroraMove{from{background-position:0% 40%;transform:rotate(-3deg)}to{background-position:100% 60%;transform:rotate(3deg)}}
+.splash-bg .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 32% 68%,#cfe6ff 50%,transparent 51%),radial-gradient(2.2px 2.2px at 54% 16%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 71% 42%,#ffd6f2 50%,transparent 51%),radial-gradient(2px 2px at 86% 74%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 92% 18%,#cfe6ff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 44% 86%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 6% 58%,#ffe9b8 50%,transparent 51%);animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45;transform:translateY(0)}to{opacity:1;transform:translateY(-14px)}}
+.splash-bg .gridFx{position:absolute;left:-20%;right:-20%;bottom:-12%;height:46%;background:linear-gradient(transparent 0,rgba(56,225,255,.16) 100%),repeating-linear-gradient(90deg,rgba(124,92,255,.28) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(124,92,255,.28) 0 1px,transparent 1px 40px);transform:perspective(520px) rotateX(62deg);transform-origin:bottom;animation:gridMove 2.8s linear infinite;mask-image:linear-gradient(to top,#000 55%,transparent)}
+@keyframes gridMove{from{background-position:0 0,0 0,0 0}to{background-position:0 0,0 0,0 40px}}
+.splash-bg .ring{position:absolute;left:50%;top:46%;width:62vmin;height:62vmin;border:1.5px solid rgba(196,178,255,.4);border-radius:50%;transform:translate(-50%,-50%);animation:ringPulse 3.4s ease-out infinite}
+.splash-bg .ring2{animation-delay:1.7s}
+@keyframes ringPulse{0%{transform:translate(-50%,-50%) scale(.55);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
+.splash-in{position:relative;z-index:2}
+.splash-title{background-size:220% auto;animation:titleShine 3.2s linear infinite}
+@keyframes titleShine{to{background-position:220% center}}
+/* Chat foto */
+#attachBtn{height:66px;width:66px;flex:none;border-radius:18px;font-size:25px}
+#attachPreview{display:none;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface2)}
+#attachPreview img{width:58px;height:58px;object-fit:cover;border-radius:12px}
+#attachPreview b{flex:1;font-size:14.5px;color:var(--muted)}
+.msg img.chatPhoto{display:block;max-width:min(320px,100%);border-radius:14px;margin-bottom:9px}
+@media(max-width:760px){#attachBtn{height:58px;width:58px}}
 </style>
 </head>
 <body>
 <div id="splash" role="button" aria-label="Masuk ke KRYZEN AI" title="Ketuk untuk masuk">
+  <div class="splash-bg" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="aurora"></div><div class="stars"></div><div class="gridFx"></div><div class="ring"></div><div class="ring ring2"></div></div>
   <div class="splash-in">
     <div class="splash-mark">K</div>
     <p class="splash-kicker">Welcome to the</p>
@@ -358,12 +387,15 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Chat AI</h2>
-    <p class="sub">Tanya apa saja. Pilih mode sesuai kebutuhanmu — riwayat percakapan tersimpan di browser ini.</p>
+    <p class="sub">Tanya apa saja, atau ketuk 📷 untuk mengirim foto — AI bisa membaca dan menjelaskan isi fotomu. Riwayat tersimpan di browser ini.</p>
     <div class="chips" id="modes"></div>
     <div class="chips" id="quickPrompts" style="margin-top:14px"></div>
     <div class="chatBox" id="chatBox" style="margin-top:8px"></div>
+    <div id="attachPreview"><img id="attachThumb" alt="Foto terlampir"><b>Foto siap dikirim ke AI — tulis pertanyaanmu tentang foto ini</b><button class="btn" id="attachRemove">✕ Hapus</button></div>
     <div class="chatForm">
-      <textarea id="chatInput" placeholder="Tulis pesanmu… (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
+      <button class="btn" id="attachBtn" title="Tambah foto untuk AI">📷</button>
+      <input type="file" id="chatFile" accept="image/*" hidden>
+      <textarea id="chatInput" placeholder="Tulis pesanmu… atau ketuk 📷 untuk kirim foto ke AI"></textarea>
       <button class="btn primary" id="sendBtn">Kirim ➤</button>
     </div>
     <div class="row"><button class="btn" id="clearChat">🗑️ Hapus Riwayat</button></div>
@@ -787,9 +819,9 @@ let chatHistory=[];try{chatHistory=JSON.parse(localStorage.getItem("kryzen-chat"
 MODES.forEach((m,i)=>{const c=document.createElement("button");c.className="chip"+(i===0?" active":"");c.textContent=m;
   c.onclick=()=>{$$("#modes .chip").forEach(x=>x.classList.toggle("active",x===c));chatMode=m;toast("Mode chat: "+m)};
   $("#modes").appendChild(c)});
-function addMsg(role,text,note){
+function addMsg(role,text,note,image){
   const box=$("#chatBox"),div=document.createElement("div");div.className="msg "+role;
-  div.innerHTML=esc(text).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")+(note?`<small>${esc(note)}</small>`:"");
+  div.innerHTML=(image?'<img class="chatPhoto" src="'+image+'" alt="Foto yang dikirim">':"")+esc(text).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")+(note?`<small>${esc(note)}</small>`:"");
   box.appendChild(div);box.scrollTop=box.scrollHeight;return div;
 }
 if(chatHistory.length)chatHistory.forEach(m=>addMsg(m.role==="user"?"user":"ai",m.content));
@@ -803,14 +835,40 @@ function localReply(q){
   if(/terima kasih|makasih|thanks/.test(s))return"Sama-sama! Senang bisa membantu 💜 Ada lagi yang mau dibuat?";
   return`Pertanyaan bagus tentang “${q.slice(0,80)}”! Saat ini aku berjalan dalam mode demo. Pasang AI_API_KEY di Environment Variables Vercel (lihat README repo) supaya aku bisa menjawab dengan model AI penuh. Sementara itu, coba tanya soal edit foto atau buat gambar — aku siap membantu!`;
 }
+let chatImage=null;
+$("#attachBtn").onclick=()=>$("#chatFile").click();
+$("#attachRemove").onclick=()=>{chatImage=null;$("#chatFile").value="";$("#attachPreview").style.display="none"};
+$("#chatFile").onchange=()=>{
+  const file=$("#chatFile").files[0];if(!file)return;
+  const img=new Image();
+  img.onload=()=>{
+    const scale=Math.min(1,1024/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    chatImage=c.toDataURL("image/jpeg",.85);
+    $("#attachThumb").src=chatImage;
+    $("#attachPreview").style.display="flex";
+    toast("Foto terlampir 📷 tulis pertanyaanmu lalu Kirim");
+    URL.revokeObjectURL(img.src);
+  };
+  img.src=URL.createObjectURL(file);
+};
 async function sendChat(){
-  const input=$("#chatInput"),text=input.value.trim();if(!text)return;
-  input.value="";addMsg("user",text);chatHistory.push({role:"user",content:text});
-  const typing=addMsg("ai","KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
+  const input=$("#chatInput");let text=input.value.trim();
+  if(!text&&!chatImage)return;
+  if(!text)text="Jelaskan foto ini secara detail.";
+  const image=chatImage;
+  input.value="";chatImage=null;$("#chatFile").value="";$("#attachPreview").style.display="none";
+  addMsg("user",text,"",image);
+  chatHistory.push({role:"user",content:text});
+  const payloadMessages=chatHistory.slice(-12).map((m,i,arr)=>
+    image&&i===arr.length-1?{...m,image}:m);
+  const typing=addMsg("ai",image?"KRYZEN AI sedang membaca fotomu… 👀":"KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
   let reply,note="";
   try{
     const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({mode:chatMode,messages:chatHistory.slice(-12)})});
+      body:JSON.stringify({mode:chatMode,messages:payloadMessages})});
     const d=await r.json();reply=d.reply||localReply(text);
     note=d.provider==="demo"?"Mode pintar bawaan — pasang GROQ_API_KEY gratis untuk AI penuh":d.provider==="wikipedia"?"Sumber: Wikipedia":"";
   }catch{reply=localReply(text);note="Mode lokal (API tidak terjangkau)"}
