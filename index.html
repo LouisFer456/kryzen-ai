@@ -186,6 +186,30 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
 .devRole{letter-spacing:.34em;text-transform:uppercase;color:var(--cyan);font-weight:700;font-size:12px;margin-bottom:12px}
 .waBtn{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:16px 30px;border-radius:999px;background:linear-gradient(120deg,#25d366,#128c7e);color:#fff;font-weight:800;font-size:16.5px;text-decoration:none;box-shadow:0 12px 34px rgba(37,211,102,.4);transition:.2s}
 .waBtn:hover{transform:translateY(-3px);filter:brightness(1.08)}
+
+/* Chat AI lebih besar & gampang dilihat */
+#tab-chat .card{padding:30px}
+#tab-chat h2{font-size:32px}
+#tab-chat .sub{font-size:16.5px}
+#tab-chat .chip{padding:12px 22px;font-size:15.5px}
+#quickPrompts{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+#quickPrompts::-webkit-scrollbar{display:none}
+#quickPrompts .chip{white-space:nowrap;font-size:14.5px;padding:10px 18px}
+.chatBox{height:min(68vh,740px);gap:16px;padding:14px 6px;background:rgba(255,255,255,.015);border:1px solid var(--line);border-radius:20px}
+.msg{max-width:88%;padding:17px 21px;font-size:17.5px;line-height:1.75;border-radius:22px}
+.msg small{font-size:12.5px}
+.chatForm{gap:12px;margin-top:16px}
+.chatForm textarea{min-height:66px;max-height:160px;font-size:17px;padding:17px 19px;border-radius:18px}
+.chatForm .btn{height:66px;padding:0 34px;font-size:17px;font-weight:800;border-radius:18px}
+@media(max-width:760px){
+  #tab-chat .card{padding:20px 16px}
+  #tab-chat h2{font-size:27px}
+  .chatBox{height:60vh}
+  .msg{max-width:94%;font-size:16.5px;padding:15px 18px}
+  .chatForm{position:sticky;bottom:92px;background:rgba(16,16,23,.94);backdrop-filter:blur(14px);padding:10px;border:1px solid var(--line);border-radius:20px;z-index:5}
+  .chatForm textarea{min-height:58px;font-size:16.5px}
+  .chatForm .btn{height:58px;padding:0 24px}
+}
 </style>
 </head>
 <body>
@@ -468,7 +492,6 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
     <a class="waBtn" href="https://wa.me/628990983660?text=Halo%20Developer%20KRYZEN%20AI!" target="_blank" rel="noopener">💬 Chat WhatsApp Developer</a>
     <div class="row" style="justify-content:center">
       <button class="btn" id="copyWa">📋 Salin Nomor WA: 628990983660</button>
-      <a class="btn" href="https://github.com/LouisFer456/kryzen-ai" target="_blank" rel="noopener" style="text-decoration:none">🐙 GitHub LouisFer456</a>
     </div>
   </div>
   <div class="qrisGrid" style="margin-top:16px">
