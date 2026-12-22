@@ -6,36 +6,23 @@ function blobToken() {
   return process.env.BLOB_READ_WRITE_TOKEN || process.env.VERCEL_OIDC_TOKEN || "";
 }
 async function blobGet() {
-  const token = blobToken();
-  const list = await fetch("https://blob.vercel-storage.com?prefix=kryzen-db.json", {
-    headers: { authorization: "Bearer " + token, "x-api-version": "7", "x-store-id": STORE_ID },
-  });
-  if (!list.ok) throw new Error("blob list " + list.status);
-  const data = await list.json();
-  const blob = (data.blobs || []).find((b) => b.pathname === "kryzen-db.json");
-  if (!blob) return { users: {}, activity: [] };
-  const r = await fetch(blob.downloadUrl || blob.url, {
-    headers: { authorization: "Bearer " + token, "x-store-id": STORE_ID },
-  });
-  if (!r.ok) return { users: {}, activity: [] };
-  return await r.json().catch(() => ({ users: {}, activity: [] }));
+  const { get } = await import("@vercel/blob");
+  try {
+    const result = await get("kryzen-db.json", { access: "private", storeId: STORE_ID });
+    if (!result || !result.stream) return { users: {}, activity: [] };
+    const text = await new Response(result.stream).text();
+    return JSON.parse(text);
+  } catch (e) {
+    if (String(e && e.message || "").toLowerCase().includes("not found")) return { users: {}, activity: [] };
+    throw e;
+  }
 }
 async function blobPut(db) {
-  const token = blobToken();
-  const r = await fetch("https://blob.vercel-storage.com/kryzen-db.json", {
-    method: "PUT",
-    headers: {
-      authorization: "Bearer " + token,
-      "x-api-version": "7",
-      "x-store-id": STORE_ID,
-      "x-content-type": "application/json",
-      "x-add-random-suffix": "0",
-      "x-allow-overwrite": "1",
-      "x-access": "private",
-    },
-    body: JSON.stringify(db),
+  const { put } = await import("@vercel/blob");
+  await put("kryzen-db.json", JSON.stringify(db), {
+    access: "private", storeId: STORE_ID, addRandomSuffix: false,
+    allowOverwrite: true, contentType: "application/json",
   });
-  if (!r.ok) throw new Error("blob put " + r.status);
 }
 function hashPass(pass, salt) {
   return crypto.scryptSync(pass, salt, 64).toString("hex");
