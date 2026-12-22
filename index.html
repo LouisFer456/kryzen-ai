@@ -210,6 +210,14 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
   .chatForm textarea{min-height:58px;font-size:16.5px}
   .chatForm .btn{height:58px;padding:0 24px}
 }
+
+/* Downloader & ToURL */
+.dlResult{margin-top:20px;display:none}
+.dlHead{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.dlHead img{width:130px;height:170px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+.dlMedia{display:grid;gap:10px;margin-top:16px}
+.dlItem{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.urlBox{margin-top:16px;padding:16px;border-radius:14px;background:rgba(61,220,151,.07);border:1px solid rgba(61,220,151,.35);word-break:break-all;line-height:1.7}
 </style>
 </head>
 <body>
@@ -238,6 +246,8 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
   <button data-tab="osint">🕵️ OSINT QRIS</button>
   <button data-tab="tools">⚡ Tools AI</button>
   <button data-tab="gallery">🗂️ Galeri</button>
+  <button data-tab="downloader">⬇️ Downloader</button>
+  <button data-tab="tourl">🔗 ToURL</button>
   <button data-tab="developer">👨‍💻 Developer</button>
 </nav>
 
@@ -265,6 +275,8 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
     <button class="menu-card" onclick="openTab('generate')"><span class="ic">🎨</span><b>Create Foto AI</b><span>Ubah teks jadi gambar AI dengan pilihan gaya dan orientasi.</span><span class="go">Create Foto →</span></button>
     <button class="menu-card" onclick="openTab('video')"><span class="ic">🎬</span><b>Create Video</b><span>Ubah foto atau teks jadi video animasi sinematik, siap unduh untuk Reels/TikTok.</span><span class="go">Create Video →</span></button>
     <button class="menu-card" onclick="openTab('osint')"><span class="ic">🕵️</span><b>OSINT Lacak QRIS</b><span>Baca isi kode QRIS: nama merchant, kota, acquirer, nominal, dan cek keaslian CRC.</span><span class="go">Lacak QRIS →</span></button>
+    <button class="menu-card" onclick="openTab('downloader')"><span class="ic">⬇️</span><b>Downloader TikTok &amp; IG</b><span>Tempel link, unduh video tanpa watermark, foto, dan audio MP3.</span><span class="go">Buka Downloader →</span></button>
+    <button class="menu-card" onclick="openTab('tourl')"><span class="ic">🔗</span><b>ToURL</b><span>Unggah foto/file, langsung jadi link publik siap dibagikan.</span><span class="go">Buat Link →</span></button>
     <button class="menu-card" onclick="openTab('developer')"><span class="ic">👨‍💻</span><b>Developer</b><span>Kenalan dengan pembuat KRYZEN AI dan hubungi langsung lewat WhatsApp.</span><span class="go">Lihat Developer →</span></button>
     <button class="menu-card" onclick="openTab('tools')"><span class="ic">⚡</span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
     <button class="menu-card" onclick="openTab('gallery')"><span class="ic">🗂️</span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
@@ -499,6 +511,34 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
     <div class="qrisItem"><small>WhatsApp</small><b>628990983660</b></div>
     <div class="qrisItem"><small>Status API AI</small><b id="devApiStatus">Memeriksa…</b></div>
     <div class="qrisItem"><small>Teknologi</small><b>HTML · CSS · JavaScript · Vercel · Groq AI</b></div>
+  </div>
+</section>
+
+
+<!-- DOWNLOADER -->
+<section id="tab-downloader">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>⬇️ Downloader TikTok &amp; Instagram</h2>
+    <p class="sub">Tempel link video/foto TikTok atau Instagram publik, lalu unduh videonya (TikTok tanpa watermark), foto, atau audionya. Gunakan hanya untuk konten milikmu atau yang kamu punya izin mengunduhnya.</p>
+    <label for="dlUrl">Link TikTok / Instagram</label>
+    <input type="text" id="dlUrl" placeholder="https://www.tiktok.com/@user/video/… atau https://www.instagram.com/reel/…">
+    <div class="row">
+      <button class="btn primary" id="dlBtn">⬇️ Ambil Media</button>
+      <button class="btn" id="dlPaste">📋 Tempel dari Clipboard</button>
+    </div>
+    <div class="dlResult" id="dlResult"></div>
+  </div>
+</section>
+
+<!-- TOURL -->
+<section id="tab-tourl">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>🔗 ToURL — File Jadi Link</h2>
+    <p class="sub">Unggah foto atau file (maks ±3,5 MB), KRYZEN mengunggahnya ke host publik dan memberimu link siap salin &amp; bagikan. Jangan unggah file pribadi/rahasia — siapa pun yang punya link bisa membukanya.</p>
+    <div class="drop" id="tourlDrop"><b>Unggah file</b><br>Klik atau seret foto/file ke sini<input type="file" id="tourlFile" hidden></div>
+    <div id="tourlResult"></div>
   </div>
 </section>
 
@@ -1292,6 +1332,66 @@ function drawOverlay(W,H,t,prompt){
     vctx.globalAlpha=.25+.75*Math.abs(Math.sin(t*5+b*10));
     vctx.fillStyle=sc.gold?"#ffd76a":"#cfe6ff";vctx.beginPath();vctx.arc(x,y,1.5+c*3.5,0,7);vctx.fill();vctx.globalAlpha=1});
   if(sc.lightning&&Math.sin(t*22)>0.86){vctx.fillStyle="rgba(220,230,255,.25)";vctx.fillRect(0,0,W,H)}
+}
+
+
+/* ---------- Downloader TikTok & Instagram ---------- */
+$("#dlPaste").onclick=async()=>{try{$("#dlUrl").value=await navigator.clipboard.readText();toast("Link ditempel 📋")}catch{toast("Tempel manual ya (tekan lama → Tempel)")}};
+$("#dlBtn").onclick=async()=>{
+  const url=$("#dlUrl").value.trim(),box=$("#dlResult"),btn=$("#dlBtn");
+  if(!url){toast("Tempel link TikTok/Instagram dulu ya 🔗");return}
+  btn.disabled=true;btn.textContent="⏳ Mengambil media…";
+  box.style.display="block";box.innerHTML='<p class="sub">Menghubungi server downloader…</p>';
+  try{
+    const r=await fetch("/api/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
+    const d=await r.json();
+    if(!d.ok){box.innerHTML='<div class="qrisWarn">❌ '+(d.error||"Gagal mengambil media")+'</div>'}
+    else{
+      const ext=m=>m.type==="video"?"mp4":m.type==="audio"?"mp3":"jpg";
+      const icon=m=>m.type==="video"?"🎬":m.type==="audio"?"🎵":"🖼️";
+      box.innerHTML=
+        '<div class="dlHead">'+(d.cover?'<img src="'+d.cover+'" alt="cover">':'')+
+        '<div style="flex:1;min-width:220px"><b style="font-size:18px">'+d.platform+'</b>'+
+        (d.author?' <span style="color:var(--muted)">'+d.author.replace(/</g,"&lt;")+'</span>':'')+
+        '<p style="color:var(--muted);line-height:1.65;margin-top:8px">'+String(d.title||"").replace(/</g,"&lt;").slice(0,240)+'</p></div></div>'+
+        (d.note?'<div class="qrisWarn">'+d.note+'</div>':'')+
+        '<div class="dlMedia">'+d.media.map(m=>
+          '<div class="dlItem"><span>'+icon(m)+' <b>'+m.label+'</b></span>'+
+          '<span style="display:flex;gap:8px;flex-wrap:wrap">'+
+          '<a class="btn primary" style="text-decoration:none" href="/api/download?proxy='+encodeURIComponent(m.url)+'&name='+encodeURIComponent("kryzen-"+d.platform.toLowerCase()+"."+ext(m))+'">⬇️ Unduh</a>'+
+          '<a class="btn" style="text-decoration:none" href="'+m.url+'" target="_blank" rel="noopener">▶️ Buka</a>'+
+          '</span></div>').join("")+'</div>';
+      toast("Media ditemukan ✅");
+    }
+  }catch{box.innerHTML='<div class="qrisWarn">❌ Gagal menghubungi server, coba lagi ya</div>'}
+  btn.disabled=false;btn.textContent="⬇️ Ambil Media";
+};
+
+/* ---------- ToURL ---------- */
+const tourlDrop=$("#tourlDrop"),tourlFile=$("#tourlFile");
+tourlDrop.onclick=()=>tourlFile.click();
+tourlDrop.ondragover=e=>{e.preventDefault();tourlDrop.classList.add("over")};
+tourlDrop.ondragleave=()=>tourlDrop.classList.remove("over");
+tourlDrop.ondrop=e=>{e.preventDefault();tourlDrop.classList.remove("over");if(e.dataTransfer.files[0])uploadToUrl(e.dataTransfer.files[0])};
+tourlFile.onchange=()=>{if(tourlFile.files[0])uploadToUrl(tourlFile.files[0])};
+async function uploadToUrl(file){
+  const box=$("#tourlResult");
+  if(file.size>3.5*1024*1024){box.innerHTML='<div class="qrisWarn">❌ File terlalu besar (maks ±3,5 MB). Kompres dulu ya.</div>';return}
+  box.innerHTML='<p class="sub" style="margin-top:16px">Mengunggah '+file.name.replace(/</g,"&lt;")+' ('+(file.size/1024).toFixed(0)+' KB)…</p>';
+  try{
+    const dataBase64=await new Promise((res,rej)=>{const fr=new FileReader();
+      fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(file)});
+    const r=await fetch("/api/tourl",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:file.name,type:file.type||"application/octet-stream",dataBase64})});
+    const d=await r.json();
+    if(!d.ok){box.innerHTML='<div class="qrisWarn">❌ '+(d.error||"Gagal mengunggah")+'</div>';return}
+    box.innerHTML='<div class="urlBox">✅ <b>Link kamu jadi!</b> ('+d.host+')<br>'+
+      '<a href="'+d.directUrl+'" target="_blank" rel="noopener">'+d.directUrl+'</a>'+
+      '<div class="row"><button class="btn primary" id="copyTourl">📋 Salin Link</button>'+
+      '<a class="btn" style="text-decoration:none" href="'+d.directUrl+'" target="_blank" rel="noopener">▶️ Buka Link</a></div></div>';
+    $("#copyTourl").onclick=async()=>{try{await navigator.clipboard.writeText(d.directUrl);toast("Link tersalin 📋")}catch{toast("Salin manual ya")}};
+    toast("ToURL berhasil 🔗");
+  }catch{box.innerHTML='<div class="qrisWarn">❌ Gagal mengunggah, coba lagi ya</div>'}
 }
 
 </script>

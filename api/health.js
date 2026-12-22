@@ -12,7 +12,7 @@ module.exports = (req, res) => {
         ? "openai/gpt-oss-20b"
         : "gpt-4o-mini"),
     imageModel: process.env.AI_IMAGE_MODEL || "gpt-image-1",
-    endpoints: ["/api/health", "/api/chat", "/api/generate", "/api/tools"],
+    endpoints: ["/api/health", "/api/chat", "/api/generate", "/api/tools", "/api/download", "/api/tourl"],
     tools: ["caption", "hashtag", "idea", "pantun", "username", "bio", "quote", "judul"],
   });
 };
