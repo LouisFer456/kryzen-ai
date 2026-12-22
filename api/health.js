@@ -6,7 +6,11 @@ module.exports = (req, res) => {
     ok: true,
     service: "KRYZEN AI API",
     aiConfigured: Boolean(key),
-    model: process.env.AI_MODEL || "gpt-4o-mini",
+    model:
+      process.env.AI_MODEL ||
+      (process.env.GROQ_API_KEY && !process.env.AI_API_KEY && !process.env.OPENAI_API_KEY
+        ? "openai/gpt-oss-20b"
+        : "gpt-4o-mini"),
     imageModel: process.env.AI_IMAGE_MODEL || "gpt-image-1",
     endpoints: ["/api/health", "/api/chat", "/api/generate", "/api/tools"],
     tools: ["caption", "hashtag", "idea", "pantun", "username", "bio", "quote", "judul"],
