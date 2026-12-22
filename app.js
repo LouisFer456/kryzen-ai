@@ -219,9 +219,10 @@ function localReply(q){
 let chatImage=null;
 $("#attachBtn").onclick=()=>$("#chatFile").click();
 $("#attachRemove").onclick=()=>{chatImage=null;$("#chatFile").value="";$("#attachPreview").style.display="none"};
-let chatVideoFrames=[];
+let chatVideoFrames=[];let chatFileObj=null;
 $("#chatFile").onchange=async()=>{
   const file=$("#chatFile").files[0];if(!file)return;
+  chatFileObj=file;
   chatVideoFrames=[];
   if(file.type.startsWith("video/")){
     toast("Membaca videomu… 🎬");
@@ -317,6 +318,92 @@ async function chatMakeVideo(prompt,typing){
   const blob=new Blob(chunks,{type:mime||"video/webm"});
   return {url:URL.createObjectURL(blob),ext:(mime||"").includes("mp4")?"mp4":"webm"};
 }
+
+/* ---------- Chat AI: edit foto/video yang dikirim ---------- */
+function editFilterFromText(text){
+  const s=text.toLowerCase();
+  if(/hitam putih|hitam-putih|monokrom|\bbw\b|grayscale/.test(s))return "grayscale(1) contrast(1.12)";
+  if(/vintage|retro|jadul|film lama/.test(s))return "sepia(.55) contrast(1.05) brightness(1.03) saturate(.85)";
+  if(/neon|cyberpunk/.test(s))return "saturate(1.7) contrast(1.18) hue-rotate(-12deg)";
+  if(/sinematik|cinematic|film/.test(s))return "contrast(1.16) saturate(.88) brightness(.97) sepia(.14)";
+  if(/cerah|terang|bright/.test(s))return "brightness(1.22) saturate(1.18) contrast(1.05)";
+  if(/gelap|dark|moody|malam/.test(s))return "brightness(.82) contrast(1.2) saturate(.9)";
+  if(/hangat|warm|senja|sunset/.test(s))return "sepia(.32) saturate(1.25) brightness(1.05)";
+  if(/dingin|cool|biru/.test(s))return "hue-rotate(14deg) saturate(1.1) brightness(1.02)";
+  if(/tajam|hd|jernih|detail/.test(s))return "contrast(1.22) saturate(1.22) brightness(1.04)";
+  if(/blur|bokeh/.test(s))return "blur(1.6px) saturate(1.15)";
+  return "contrast(1.12) saturate(1.22) brightness(1.04)";
+}
+async function chatEditPhoto(file,text){
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
+  const ctx=c.getContext("2d");
+  ctx.filter=editFilterFromText(text);
+  ctx.drawImage(bmp,0,0,c.width,c.height);
+  ctx.filter="none";
+  const quote=text.match(/["“]([^"”]{2,60})["”]/);
+  if(quote){
+    ctx.font="800 "+Math.round(c.width*0.055)+"px Inter, sans-serif";
+    ctx.textAlign="center";
+    ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=14;
+    ctx.fillStyle="#fff";
+    ctx.fillText(quote[1],c.width/2,c.height-Math.round(c.height*0.06));
+  }
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.94));
+  return URL.createObjectURL(blob);
+}
+async function chatEditVideo(file,text,typing){
+  const s=text.toLowerCase();
+  const v=document.createElement("video");
+  v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(file);
+  await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej});
+  const scale=Math.min(1,854/Math.max(v.videoWidth,v.videoHeight));
+  const W=Math.round(v.videoWidth*scale/2)*2,H=Math.round(v.videoHeight*scale/2)*2;
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const ctx=c.getContext("2d");
+  const stream=c.captureStream(30);
+  const out=new MediaStream(stream.getVideoTracks());
+  try{
+    const src=v.captureStream?v.captureStream():(v.mozCaptureStream?v.mozCaptureStream():null);
+    if(src)src.getAudioTracks().forEach(t=>out.addTrack(t));
+  }catch(e){}
+  const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]
+    .find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}});
+  const rec=new MediaRecorder(out,{mimeType:mime,videoBitsPerSecond:8000000,audioBitsPerSecond:160000});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);
+  v.playbackRate=/slow|slowmo|lambat|pelan/.test(s)?0.5:/cepat|speed|ngebut|2x/.test(s)?1.75:1;
+  v.volume=0.0001;
+  const quote=text.match(/["“]([^"”]{2,60})["”]/);
+  const filter=editFilterFromText(text);
+  typing.innerHTML="KRYZEN AI sedang mengedit videomu… 🎬 (video diputar sekali, jangan tutup halaman)";
+  rec.start(200);
+  let raf;
+  const draw=()=>{
+    ctx.filter=filter;
+    ctx.drawImage(v,0,0,W,H);
+    ctx.filter="none";
+    if(quote){
+      ctx.font="800 "+Math.round(W*0.055)+"px Inter, sans-serif";
+      ctx.textAlign="center";
+      ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=12;
+      ctx.fillStyle="#fff";
+      ctx.fillText(quote[1],W/2,H-Math.round(H*0.06));
+      ctx.shadowBlur=0;
+    }
+    if(!v.ended)raf=requestAnimationFrame(draw);
+  };
+  await v.play();draw();
+  await new Promise(r=>{v.onended=r});
+  cancelAnimationFrame(raf);
+  await new Promise(r=>setTimeout(r,200));
+  rec.stop();await done;
+  URL.revokeObjectURL(v.src);
+  const blob=new Blob(chunks,{type:mime||"video/webm"});
+  return {url:URL.createObjectURL(blob),ext:(mime||"").includes("mp4")?"mp4":"webm"};
+}
 async function sendChat(){
   const input=$("#chatInput");let text=input.value.trim();
   if(!text&&!chatImage)return;
@@ -335,6 +422,35 @@ async function sendChat(){
   }
   chatVideoFrames=[];
   const typing=addMsg("ai",image?"KRYZEN AI sedang membaca kirimanmu… 👀":"KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
+  const editKind=image&&chatFileObj&&/\b(edit|ubah|jadikan|filter|efek|slow|slowmo|cepat|cerah|gelap|hitam|vintage|neon|sinematik|cinematic|tajam|hd|jernih|hangat|dingin|blur|tambah|kasih|beri|tulis|teks)\b/i.test(text)
+    ?(chatFileObj.type.startsWith("video/")?"editVideo":"editPhoto"):null;
+  if(editKind){
+    const file=chatFileObj;chatFileObj=null;chatVideoFrames=[];
+    try{
+      if(editKind==="editPhoto"){
+        typing.innerHTML="KRYZEN AI sedang mengedit fotomu… 🎨";
+        const url=await chatEditPhoto(file,text);
+        typing.remove();
+        const div=addMsg("ai","","","");
+        div.innerHTML='<img class="chatPhoto" src="'+url+'" alt="Foto hasil edit">'+
+          'Sudah kuedit sesuai perintahmu ✨<div style="margin-top:10px"><a class="btn primary" style="text-decoration:none;padding:10px 18px" href="'+url+'" download="kryzen-edit.jpg">Unduh Hasil Edit</a></div>';
+        chatHistory.push({role:"assistant",content:"[Foto diedit: "+text.slice(0,80)+"]"});
+      }else{
+        const vid=await chatEditVideo(file,text,typing);
+        typing.remove();
+        const div=addMsg("ai","","","");
+        div.innerHTML='<video class="chatPhoto" src="'+vid.url+'" controls playsinline style="width:100%;border-radius:14px;background:#000"></video>'+
+          'Sudah kuedit videomu sesuai perintahmu 🎬<div style="margin-top:10px"><a class="btn primary" style="text-decoration:none;padding:10px 18px" href="'+vid.url+'" download="kryzen-edit-video.'+vid.ext+'">Unduh Hasil Edit</a></div>';
+        chatHistory.push({role:"assistant",content:"[Video diedit: "+text.slice(0,80)+"]"});
+      }
+    }catch(e){
+      typing.remove();addMsg("ai","Gagal mengedit file ini. Coba file lain atau format MP4/JPG ya.");
+      chatHistory.push({role:"assistant",content:"Gagal mengedit"});
+    }
+    try{localStorage.setItem("kryzen-chat",JSON.stringify(chatHistory.slice(-60)))}catch{}
+    $("#sendBtn").disabled=false;input.focus();
+    return;
+  }
   const mediaKind=!image?chatMediaIntent(text):null;
   if(mediaKind){
     try{
