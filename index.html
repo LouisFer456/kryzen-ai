@@ -603,6 +603,66 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
   </div>
 </section>
 
+<!-- TOOLS AI -->
+<section id="tab-tools">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>Tools AI</h2>
+    <p class="sub">Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul — dibuatkan otomatis, tinggal salin.</p>
+    <label for="toolType">Jenis tool</label>
+    <select id="toolType">
+      <option value="caption">Caption foto</option>
+      <option value="hashtag">Hashtag</option>
+      <option value="idea">Ide konten</option>
+      <option value="judul">Judul konten</option>
+      <option value="pantun">Pantun</option>
+      <option value="username">Username</option>
+      <option value="bio">Bio profil</option>
+      <option value="quote">Quote / motivasi</option>
+    </select>
+    <label for="toolInput">Tema / kata kunci</label>
+    <input type="text" id="toolInput" placeholder="Contoh: sunset di pantai" maxlength="120">
+    <label for="toolMood">Suasana</label>
+    <select id="toolMood">
+      <option value="">Natural</option>
+      <option value="ceria">Ceria</option>
+      <option value="lucu">Lucu</option>
+      <option value="elegan">Elegan</option>
+    </select>
+    <div class="row"><button class="btn primary" id="toolBtn">Buat Sekarang</button></div>
+    <div id="toolResults" style="margin-top:18px;display:grid;gap:12px"></div>
+  </div>
+</section>
+
+<!-- GALERI -->
+<section id="tab-gallery">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>Galeri Kreasi</h2>
+    <p class="sub">Semua foto dan gambar yang kamu simpan, tersimpan aman di browser ini.</p>
+    <div class="gallery" id="galleryGrid"></div>
+    <div class="row"><button class="btn" id="clearGallery">🗑️ Kosongkan Galeri</button></div>
+  </div>
+</section>
+
+<!-- OSINT QRIS -->
+<section id="tab-osint">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>OSINT Lacak QRIS</h2>
+    <p class="sub">Unggah foto/screenshot kode QRIS atau tempel payload-nya. KRYZEN membaca data yang tertanam di dalam kode: nama merchant, kota, acquirer/penerbit, MPAN, ID merchant, nominal, dan memvalidasi checksum CRC untuk cek keaslian kode. Semua dibaca di browsermu — gambar tidak diunggah ke server.</p>
+    <div class="drop" id="qrisDrop"><b>Unggah gambar QRIS</b><br>Klik atau seret screenshot/foto kode QRIS ke sini<input type="file" id="qrisFile" accept="image/*" hidden></div>
+    <label for="qrisPayload">Atau tempel payload QRIS (teks diawali 000201…)</label>
+    <textarea id="qrisPayload" placeholder="00020101021126610018ID.CO.QRIS.WWW0118936009153…"></textarea>
+    <div class="row">
+      <button class="btn primary" id="qrisBtn">🕵️ Lacak QRIS</button>
+      <button class="btn" id="qrisSample">Coba contoh payload</button>
+    </div>
+    <div class="qrisResult" id="qrisResult"></div>
+    <div class="qrisWarn">⚠️ <b>Catatan jujur:</b> alat ini membaca informasi yang memang tertanam di kode QRIS (standar EMVCo). Ia tidak bisa melacak lokasi, nomor HP, atau identitas pribadi pemilik — data itu tidak ada di dalam kode dan hanya dimiliki bank/e-wallet penerbit. Gunakan untuk verifikasi sebelum membayar: pastikan nama merchant &amp; nominal sesuai dengan toko tujuan.</div>
+  </div>
+</section>
+
 <!-- DEVELOPER -->
 <section id="tab-developer">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
