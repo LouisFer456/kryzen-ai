@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
     for (const raw of blocks.slice(0, 24)) {
       const block = raw.split(/<\/item>/i)[0];
       const title = tag(block, "title");
-      const link = tag(block, "link");
+      const link = tag(block, "link") || tag(block, "guid");
       if (!title || !link) continue;
       let image = "";
       const enc = block.match(/<enclosure[^>]*url="([^"]+)"/i) ||
