@@ -302,7 +302,7 @@ function openTab(name){document.querySelector(`nav button[data-tab="${name}"]`).
 /* ---------- API status ---------- */
 fetch("/api/health").then(r=>r.json()).then(d=>{
   if(d.aiConfigured){$("#apiDot").classList.add("on");$("#apiStatus").textContent="API AI terhubung — mode AI penuh aktif"}
-  else $("#apiStatus").textContent="API aktif — mode demo (pasang AI_API_KEY di Vercel untuk AI penuh)";
+  else $("#apiStatus").textContent="Chat pintar aktif — pasang GROQ_API_KEY gratis untuk AI penuh";
 }).catch(()=>{$("#apiStatus").textContent="Mode lokal — API tidak terjangkau, fitur tetap berfungsi"});
 
 /* ---------- Studio Foto ---------- */
@@ -482,7 +482,7 @@ async function sendChat(){
     const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({mode:chatMode,messages:chatHistory.slice(-12)})});
     const d=await r.json();reply=d.reply||localReply(text);
-    note=d.provider==="demo"?"Mode demo — pasang AI_API_KEY di Vercel untuk AI penuh":"";
+    note=d.provider==="demo"?"Mode pintar bawaan — pasang GROQ_API_KEY gratis untuk AI penuh":d.provider==="wikipedia"?"Sumber: Wikipedia":"";
   }catch{reply=localReply(text);note="Mode lokal (API tidak terjangkau)"}
   typing.remove();addMsg("ai",reply,note);
   chatHistory.push({role:"assistant",content:reply});

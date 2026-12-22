@@ -40,7 +40,7 @@ Chat AI bisa jadi AI penuh secara gratis memakai Groq:
    - `GROQ_API_KEY` = API key Groq kamu
 3. Redeploy. KRYZEN otomatis memakai base URL `https://api.groq.com/openai/v1` dan model `openai/gpt-oss-20b` (bisa diganti lewat `AI_MODEL`).
 
-Tanpa API key apa pun, chat tetap menjawab dengan otak demo bawaan: hitung matematika, tanggal/jam, ide konten, caption, tips bisnis, dasar coding, pantun, motivasi, dan panduan fitur.
+Tanpa API key apa pun, chat tetap menjawab dengan otak pintar bawaan: hitung matematika bahasa santai ("1-1 brpa", "5x5"), konversi satuan, diskon & patungan, tanggal/jam, pengetahuan umum (basis lokal + Wikipedia Bahasa Indonesia/Inggris dengan sumber), ide konten, caption, tips bisnis, dasar coding, pantun, motivasi, dan panduan fitur. Buat gambar tanpa key akan mencoba layanan gambar AI gratis (Pollinations) dan jatuh ke karya prosedural bila kena rate-limit.
 
 > ⚠️ Jangan pernah menulis API key di kode / repo. Selalu lewat Environment Variables.
 
