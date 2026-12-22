@@ -342,6 +342,27 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   body.chat-active .musicBtn{width:36px;height:36px;font-size:14px}
   #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
+
+/* Fitur utilitas */
+.resultBox{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface2);line-height:1.7;display:none}
+.resultBox h3{font-size:21px;margin-bottom:8px}
+.plateBig{display:inline-block;padding:14px 26px;border-radius:14px;background:#0a0a0f;border:3px solid #fff;color:#fff;font-family:Sora,sans-serif;font-size:clamp(28px,7vw,44px);font-weight:800;letter-spacing:.12em;margin:8px 0 14px}
+.infoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.infoItem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.infoItem small{display:block;color:var(--faint);font-size:12px;font-weight:600;margin-bottom:5px}
+.infoItem b{font-size:16px;line-height:1.5;word-break:break-word}
+.verdict{display:inline-block;padding:9px 20px;border-radius:999px;font-weight:800;font-size:17px;margin:6px 0 12px}
+.verdict.aman{background:rgba(61,220,151,.16);color:#3ddc97;border:1px solid rgba(61,220,151,.5)}
+.verdict.hati{background:rgba(245,181,68,.14);color:#f5b544;border:1px solid rgba(245,181,68,.5)}
+.verdict.bahaya{background:rgba(255,92,92,.14);color:#ff5c5c;border:1px solid rgba(255,92,92,.55)}
+.checkRow{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.checkRow:last-child{border-bottom:0}
+.checkRow .ic{flex:none;font-size:17px}
+.checkRow b{display:block}
+.checkRow span{color:var(--muted);font-size:14px}
+.scoreBar{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.scoreBar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.gempaMag{font-family:Sora,sans-serif;font-size:52px;font-weight:800;line-height:1;color:#ff8a5c}
 </style>
 </head>
 <body>
@@ -374,6 +395,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   <button data-tab="downloader">⬇️ Downloader</button>
   <button data-tab="tourl">🔗 ToURL</button>
   <button data-tab="music">🎵 Musik</button>
+  <button data-tab="plat">🚗 Cek Plat</button>
+  <button data-tab="bmkg">🌦️ BMKG</button>
+  <button data-tab="gps">📍 GPS</button>
+  <button data-tab="phishing">🛡️ Cek Phishing</button>
   <button data-tab="developer">👨‍💻 Developer</button>
 </nav>
 
@@ -404,6 +429,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     <button class="menu-card" onclick="openTab('downloader')"><span class="ic">⬇️</span><b>Downloader TikTok &amp; IG</b><span>Tempel link, unduh video tanpa watermark, foto, dan audio MP3.</span><span class="go">Buka Downloader →</span></button>
     <button class="menu-card" onclick="openTab('tourl')"><span class="ic">🔗</span><b>ToURL</b><span>Unggah foto/file, langsung jadi link publik siap dibagikan.</span><span class="go">Buat Link →</span></button>
     <button class="menu-card" onclick="openTab('music')"><span class="ic">🎵</span><b>Musik &amp; Spotify</b><span>Putar lagu langsung di web, cari lagu favorit, dan sematkan playlist Spotify.</span><span class="go">Putar Musik →</span></button>
+    <button class="menu-card" onclick="openTab('plat')"><span class="ic">🚗</span><b>Cek Plat Nomor</b><span>Kenali asal daerah kendaraan dari kode plat nomor Indonesia.</span><span class="go">Cek Plat →</span></button>
+    <button class="menu-card" onclick="openTab('bmkg')"><span class="ic">🌦️</span><b>BMKG: Cuaca &amp; Gempa</b><span>Prakiraan cuaca kota-kota besar dan info gempa terkini resmi BMKG.</span><span class="go">Lihat BMKG →</span></button>
+    <button class="menu-card" onclick="openTab('gps')"><span class="ic">📍</span><b>GPS Lokasiku</b><span>Lihat koordinat, alamat, kecepatan, dan bagikan lokasimu.</span><span class="go">Cek GPS →</span></button>
+    <button class="menu-card" onclick="openTab('phishing')"><span class="ic">🛡️</span><b>Cek Link Phishing</b><span>Periksa link mencurigakan sebelum diklik — umur domain, tiruan merek, dan lainnya.</span><span class="go">Cek Link →</span></button>
     <button class="menu-card" onclick="openTab('developer')"><span class="ic">👨‍💻</span><b>Developer</b><span>Kenalan dengan pembuat KRYZEN AI dan hubungi langsung lewat WhatsApp.</span><span class="go">Lihat Developer →</span></button>
     <button class="menu-card" onclick="openTab('tools')"><span class="ic">⚡</span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
     <button class="menu-card" onclick="openTab('gallery')"><span class="ic">🗂️</span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
@@ -692,6 +721,79 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
       <button class="btn" id="spotifyEmbedBtn">▶️ Putar Embed Spotify</button>
     </div>
     <iframe class="spotifyEmbed" id="spotifyEmbed" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify Embed"></iframe>
+  </div>
+</section>
+
+
+<!-- CEK PLAT -->
+<section id="tab-plat">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>🚗 Cek Plat Nomor</h2>
+    <p class="sub">Masukkan plat nomor kendaraan Indonesia untuk mengetahui daerah asal registrasinya dari kode wilayah.</p>
+    <label for="platInput">Plat nomor</label>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <input type="text" id="platInput" placeholder="Contoh: B 1234 ABC" style="flex:1;text-transform:uppercase" autocomplete="off">
+      <button class="btn primary" id="platBtn">🔍 Cek Plat</button>
+    </div>
+    <div class="resultBox" id="platResult"></div>
+    <p class="sub" style="margin-top:16px">Catatan: alat ini membaca kode wilayah resmi pada plat. Data pemilik, pajak, dan status kendaraan hanya ada di Samsat/Korlantas dan tidak bisa diakses publik dari plat saja.</p>
+  </div>
+</section>
+
+<!-- BMKG -->
+<section id="tab-bmkg">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>🌦️ BMKG: Cuaca &amp; Gempa</h2>
+    <p class="sub">Data resmi dari BMKG (Badan Meteorologi, Klimatologi, dan Geofisika), diperbarui langsung saat kamu membuka halaman ini.</p>
+    <label for="bmkgCity">Prakiraan cuaca kota</label>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <select id="bmkgCity" style="flex:1">
+        <option value="31.71.01.1001">Jakarta</option>
+        <option value="32.73.17.1001">Bandung</option>
+        <option value="35.78.17.1001">Surabaya</option>
+        <option value="33.74.01.1001">Semarang</option>
+        <option value="34.71.01.1001">Yogyakarta</option>
+        <option value="12.71.01.1001">Medan</option>
+        <option value="16.71.01.1001">Palembang</option>
+        <option value="73.71.01.1001">Makassar</option>
+        <option value="51.71.01.1001">Denpasar</option>
+      </select>
+      <button class="btn primary" id="bmkgBtn">🔄 Muat Data</button>
+    </div>
+    <div class="resultBox" id="bmkgCuaca"></div>
+    <div class="resultBox" id="bmkgGempa"></div>
+  </div>
+</section>
+
+<!-- GPS -->
+<section id="tab-gps">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>📍 GPS Lokasiku</h2>
+    <p class="sub">Tekan tombol di bawah, izinkan akses lokasi di browser, dan KRYZEN AI menampilkan koordinat serta alamatmu. Lokasi hanya dibaca di perangkatmu.</p>
+    <div class="row">
+      <button class="btn primary" id="gpsBtn">📍 Deteksi Lokasiku</button>
+      <button class="btn" id="gpsWatchBtn">🧭 Lacak Terus (Live)</button>
+      <button class="btn" id="gpsStopBtn" style="display:none">⏹️ Berhenti</button>
+    </div>
+    <div class="resultBox" id="gpsResult"></div>
+  </div>
+</section>
+
+<!-- CEK PHISHING -->
+<section id="tab-phishing">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>🛡️ Cek Link Phishing</h2>
+    <p class="sub">Tempel link mencurigakan dari SMS/WA/email sebelum diklik. Kami periksa HTTPS, umur domain, tiruan nama merek, pemendek link, pengalihan, dan tanda penipuan lainnya.</p>
+    <label for="phishInput">Link yang mau dicek</label>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <input type="text" id="phishInput" placeholder="Contoh: https://bca-login-aman.xyz/..." style="flex:1" autocomplete="off">
+      <button class="btn primary" id="phishBtn">🛡️ Cek Link</button>
+    </div>
+    <div class="resultBox" id="phishResult"></div>
   </div>
 </section>
 
@@ -1674,6 +1776,169 @@ $("#spotifyEmbedBtn").onclick=()=>{
   frame.style.display="block";
   toast("Spotify dimuat 🟢 tekan play di player-nya");
 };
+
+
+/* ---------- Cek Plat ---------- */
+const PLAT={
+A:"Banten (Serang, Cilegon, Tangerang Raya, Lebak, Pandeglang)",B:"DKI Jakarta & sekitarnya (Depok, Bekasi, Tangerang Kota)",
+D:"Kota Bandung & Kota Cimahi",E:"Cirebon, Indramayu, Majalengka, Kuningan",F:"Bogor, Sukabumi, Cianjur",
+G:"Pekalongan, Tegal, Brebes, Batang, Pemalang",H:"Semarang, Salatiga, Kendal, Demak",K:"Pati, Kudus, Jepara, Rembang, Blora, Grobogan",
+L:"Kota Surabaya",M:"Madura (Bangkalan, Sampang, Pamekasan, Sumenep)",N:"Malang, Pasuruan, Probolinggo, Lumajang, Batu",
+P:"Besuki (Jember, Banyuwangi, Bondowoso, Situbondo)",R:"Banyumas (Purwokerto, Cilacap, Purbalingga, Banjarnegara)",
+S:"Bojonegoro, Tuban, Lamongan, Mojokerto, Jombang",T:"Karawang, Purwakarta, Subang",
+W:"Sidoarjo & Gresik",Z:"Priangan Timur (Garut, Tasikmalaya, Ciamis, Banjar, Sumedang)",
+AA:"Kedu (Magelang, Purworejo, Kebumen, Wonosobo, Temanggung)",AB:"DI Yogyakarta",AD:"Surakarta (Solo, Boyolali, Klaten, Sukoharjo, Wonogiri, Karanganyar, Sragen)",
+AE:"Madiun, Ngawi, Magetan, Ponorogo, Pacitan",AG:"Kediri, Blitar, Tulungagung, Trenggalek, Nganjuk",
+BA:"Sumatera Barat",BB:"Tapanuli (Sumatera Utara bagian selatan)",BD:"Bengkulu",BE:"Lampung",
+BG:"Sumatera Selatan",BH:"Jambi",BK:"Sumatera Utara (Medan & sekitarnya)",BL:"Aceh",BM:"Riau",
+BN:"Kepulauan Bangka Belitung",BP:"Kepulauan Riau (Batam, Tanjungpinang)",
+DA:"Kalimantan Selatan",DB:"Sulawesi Utara (Manado, Bitung)",DC:"Sulawesi Barat",DD:"Sulawesi Selatan (Makassar)",
+DE:"Maluku",DG:"Maluku Utara",DH:"Kupang & Timor (NTT)",DK:"Bali",DL:"Kepulauan Sangihe & Talaud",
+DM:"Gorontalo",DN:"Sulawesi Tengah",DR:"Lombok (NTB)",DS:"Papua",DT:"Sulawesi Tenggara",
+EA:"Sumbawa (NTB)",EB:"Flores (NTT)",ED:"Sumba (NTT)",KB:"Kalimantan Barat",KH:"Kalimantan Tengah",
+KT:"Kalimantan Timur",KU:"Kalimantan Utara",PA:"Papua (wilayah baru)",PB:"Papua Barat"};
+function cekPlat(){
+  const raw=$("#platInput").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const box=$("#platResult");box.style.display="block";
+  const m=raw.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/);
+  if(!m){box.innerHTML="<h3>Format plat tidak dikenali</h3><p>Contoh format yang benar: <b>B 1234 ABC</b> atau <b>DK 5678 XY</b>.</p>";return}
+  const kode=m[1],nomor=m[2],seri=m[3]||"—";
+  const daerah=PLAT[kode];
+  const platFmt=kode+" "+nomor+(m[3]?" "+m[3]:"");
+  box.innerHTML='<div class="plateBig">'+platFmt+'</div>'+
+    (daerah?'<h3>📍 '+daerah+'</h3>':'<h3>⚠️ Kode wilayah "'+kode+'" tidak ditemukan</h3><p>Kode ini bukan kode wilayah plat Indonesia yang umum — periksa lagi penulisan platnya.</p>')+
+    '<div class="infoGrid">'+
+    '<div class="infoItem"><small>Kode wilayah</small><b>'+kode+'</b></div>'+
+    '<div class="infoItem"><small>Nomor registrasi</small><b>'+nomor+'</b></div>'+
+    '<div class="infoItem"><small>Seri belakang</small><b>'+seri+'</b></div>'+
+    '<div class="infoItem"><small>Negara</small><b>Indonesia 🇮🇩</b></div></div>';
+}
+$("#platBtn").onclick=cekPlat;
+$("#platInput").addEventListener("keydown",e=>{if(e.key==="Enter")cekPlat()});
+
+/* ---------- BMKG ---------- */
+async function loadBMKG(){
+  const cuacaBox=$("#bmkgCuaca"),gempaBox=$("#bmkgGempa");
+  cuacaBox.style.display="block";gempaBox.style.display="block";
+  cuacaBox.innerHTML="<p>Memuat prakiraan cuaca BMKG…</p>";
+  gempaBox.innerHTML="<p>Memuat info gempa BMKG…</p>";
+  const adm4=$("#bmkgCity").value;
+  try{
+    const r=await fetch("https://www.bmkg.go.id/publik/cuaca/"+adm4);
+    const d=await r.json();
+    const lok=d.lokasi||{};
+    const slots=((d.data&&d.data[0]&&d.data[0].cuaca)||[]).flat().slice(0,8);
+    const now=Date.now();
+    const upcoming=slots.filter(s=>new Date(s.datetime).getTime()>=now-3*3600*1000).slice(0,6);
+    const list=(upcoming.length?upcoming:slots.slice(0,6));
+    cuacaBox.innerHTML="<h3>🌦️ Cuaca "+(lok.kotkab||"")+"</h3><p>"+(lok.kecamatan||"")+", "+(lok.provinsi||"")+" · sumber BMKG</p>"+
+      '<div class="infoGrid">'+list.map(s=>{
+        const dt=new Date(s.datetime);
+        const jam=dt.toLocaleString("id-ID",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:lok.timezone&&lok.timezone.startsWith("Asia")?lok.timezone:"Asia/Jakarta"});
+        return '<div class="infoItem"><small>'+jam+'</small><b>'+s.weather_desc+'</b><br>🌡️ '+s.t+'°C · 💧 '+s.hu+'%<br>💨 '+s.ws+' km/j</div>';
+      }).join("")+"</div>";
+  }catch{cuacaBox.innerHTML="<h3>Cuaca BMKG belum bisa dimuat</h3><p>Server BMKG sedang sibuk — tekan Muat Data lagi ya.</p>"}
+  try{
+    const r=await fetch("https://www.bmkg.go.id/publik/gempa");
+    const d=await r.json();
+    const g=d.Infogempa&&d.Infogempa.gempa;
+    if(!g)throw new Error("kosong");
+    gempaBox.innerHTML="<h3>🌍 Gempa Terkini (BMKG)</h3>"+
+      '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div class="gempaMag">M '+g.Magnitude+'</div>'+
+      "<div><b>"+g.Wilayah+"</b><br>"+g.Tanggal+" · "+g.Jam+"<br>Kedalaman "+g.Kedalaman+" · "+g.Lintang+", "+g.Bujur+"</div></div>"+
+      '<div class="infoGrid">'+
+      '<div class="infoItem"><small>Potensi</small><b>'+g.Potensi+'</b></div>'+
+      '<div class="infoItem"><small>Dirasakan di</small><b>'+(g.Dirasakan||"—")+'</b></div>'+
+      '<div class="infoItem"><small>Koordinat</small><b>'+g.Coordinates+'</b></div></div>'+
+      '<div class="row" style="margin-top:14px"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+g.Coordinates+'">🗺️ Lihat di Peta</a></div>';
+  }catch{gempaBox.innerHTML="<h3>Info gempa BMKG belum bisa dimuat</h3><p>Tekan Muat Data lagi ya.</p>"}
+}
+$("#bmkgBtn").onclick=loadBMKG;
+$("#bmkgCity").onchange=loadBMKG;
+let bmkgLoaded=false;
+document.querySelector('nav button[data-tab="bmkg"]').addEventListener("click",()=>{
+  if(!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
+});
+
+/* ---------- GPS ---------- */
+let gpsWatchId=null;
+async function showGPS(pos){
+  const c=pos.coords,box=$("#gpsResult");box.style.display="block";
+  const lat=c.latitude,lng=c.longitude;
+  let alamat="Mencari alamat…";
+  box.innerHTML="<h3>📍 Lokasimu terdeteksi</h3><p>"+alamat+"</p>";
+  try{
+    const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lng+"&localityLanguage=id");
+    const d=await r.json();
+    alamat=[d.locality,d.city,d.principalSubdivision,d.countryName].filter(Boolean).join(", ")||"Alamat tidak diketahui";
+  }catch{alamat="Alamat tidak bisa dimuat (koordinat tetap akurat)"}
+  const maps="https://www.google.com/maps?q="+lat+","+lng;
+  box.innerHTML="<h3>📍 "+alamat+"</h3>"+
+    '<div class="infoGrid">'+
+    '<div class="infoItem"><small>Latitude</small><b>'+lat.toFixed(6)+'</b></div>'+
+    '<div class="infoItem"><small>Longitude</small><b>'+lng.toFixed(6)+'</b></div>'+
+    '<div class="infoItem"><small>Akurasi</small><b>± '+Math.round(c.accuracy)+' meter</b></div>'+
+    '<div class="infoItem"><small>Kecepatan</small><b>'+(c.speed!=null?Math.round(c.speed*3.6)+" km/jam":"—")+'</b></div>'+
+    '<div class="infoItem"><small>Ketinggian</small><b>'+(c.altitude!=null?Math.round(c.altitude)+" m":"—")+'</b></div>'+
+    '<div class="infoItem"><small>Arah hadap</small><b>'+(c.heading!=null&&!isNaN(c.heading)?Math.round(c.heading)+"°":"—")+'</b></div></div>'+
+    '<div class="row" style="margin-top:16px">'+
+    '<a class="btn primary" style="text-decoration:none" target="_blank" rel="noopener" href="'+maps+'">🗺️ Buka di Google Maps</a>'+
+    '<button class="btn" id="gpsCopy">📋 Salin Koordinat</button>'+
+    '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Lokasiku: "+maps)+"">💬 Bagikan via WA</a></div>';
+  $("#gpsCopy").onclick=async()=>{
+    try{await navigator.clipboard.writeText(lat.toFixed(6)+", "+lng.toFixed(6));toast("Koordinat tersalin 📋")}
+    catch{toast("Gagal menyalin, catat manual ya")}
+  };
+}
+function gpsError(err){
+  const box=$("#gpsResult");box.style.display="block";
+  const msg=err.code===1?"Izin lokasi ditolak. Aktifkan izin lokasi untuk browser ini di pengaturan HP, lalu coba lagi."
+    :err.code===2?"Lokasi tidak tersedia — nyalakan GPS/layanan lokasi HP kamu."
+    :"Deteksi lokasi terlalu lama — coba lagi di tempat terbuka.";
+  box.innerHTML="<h3>📍 GPS belum bisa dibaca</h3><p>"+msg+"</p>";
+}
+$("#gpsBtn").onclick=()=>{
+  if(!navigator.geolocation){gpsError({code:2});return}
+  const box=$("#gpsResult");box.style.display="block";box.innerHTML="<p>Mendeteksi lokasimu… izinkan akses lokasi bila diminta 📍</p>";
+  navigator.geolocation.getCurrentPosition(showGPS,gpsError,{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+$("#gpsWatchBtn").onclick=()=>{
+  if(!navigator.geolocation){gpsError({code:2});return}
+  $("#gpsWatchBtn").style.display="none";$("#gpsStopBtn").style.display="";
+  toast("Mode lacak live aktif 🧭 lokasi diperbarui terus");
+  gpsWatchId=navigator.geolocation.watchPosition(showGPS,gpsError,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
+$("#gpsStopBtn").onclick=()=>{
+  if(gpsWatchId!==null)navigator.geolocation.clearWatch(gpsWatchId);
+  gpsWatchId=null;$("#gpsWatchBtn").style.display="";$("#gpsStopBtn").style.display="none";
+  toast("Lacak live berhenti ⏹️");
+};
+
+/* ---------- Cek Phishing ---------- */
+async function cekPhishing(){
+  const url=$("#phishInput").value.trim();
+  const box=$("#phishResult");box.style.display="block";
+  if(!url){box.innerHTML="<p>Tempel link-nya dulu ya 🛡️</p>";return}
+  box.innerHTML="<p>Menganalisis link… memeriksa domain, umur situs, dan tanda penipuan 🔍</p>";
+  $("#phishBtn").disabled=true;
+  try{
+    const r=await fetch("/api/phishing",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
+    const d=await r.json();
+    if(!d.ok){box.innerHTML="<h3>⚠️ "+(d.error||"Gagal mengecek")+"</h3>";return}
+    const cls=d.verdict==="AMAN"?"aman":d.verdict==="BAHAYA"?"bahaya":"hati";
+    const icon=d.verdict==="AMAN"?"✅":d.verdict==="BAHAYA"?"🚨":"⚠️";
+    const barColor=d.score>=55?"#ff5c5c":d.score>=28?"#f5b544":"#3ddc97";
+    box.innerHTML="<h3>"+icon+" Hasil Cek Link</h3>"+
+      '<span class="verdict '+cls+'">'+d.verdict+" · skor risiko "+d.score+"/100</span>"+
+      '<div class="scoreBar"><i style="width:'+d.score+'%;background:'+barColor+'"></i></div>'+
+      "<p style='word-break:break-all'><b>"+d.host+"</b></p>"+
+      d.checks.map(c=>'<div class="checkRow"><span class="ic">'+(c.ok?"✅":"❌")+'</span><div><b>'+c.label+'</b><span>'+c.detail+"</span></div></div>").join("")+
+      '<p class="sub" style="margin-top:14px">'+d.note+"</p>";
+  }catch{box.innerHTML="<h3>⚠️ Gagal mengecek link</h3><p>Periksa koneksi lalu coba lagi ya.</p>"}
+  $("#phishBtn").disabled=false;
+}
+$("#phishBtn").onclick=cekPhishing;
+$("#phishInput").addEventListener("keydown",e=>{if(e.key==="Enter")cekPhishing()});
 
 </script>
 </body>
