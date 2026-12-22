@@ -206,7 +206,7 @@ function addMsg(role,text,note,image){
   box.appendChild(div);box.scrollTop=box.scrollHeight;return div;
 }
 if(chatHistory.length)chatHistory.forEach(m=>addMsg(m.role==="user"?"user":"ai",m.content));
-else addMsg("ai","Halo! Aku KRYZEN AI ✨ Tanya apa saja — ide konten, bantuan coding, strategi bisnis, atau sekadar ngobrol. Mau mulai dari mana?");
+else addMsg("ai","Halo! Aku KRYZEN AI ✨ Tanya apa saja, kirim foto untuk kubaca, atau suruh aku membuat foto/video — contoh: "buatkan foto kucing oranye di pantai" atau "bikin video kota neon saat hujan". Mau mulai dari mana?");
 function localReply(q){
   const s=q.toLowerCase();
   if(/halo|hai|hello|hi\b/.test(s))return"Halo juga! 👋 Aku KRYZEN AI. Mau kubantu apa hari ini — edit foto, ide kreatif, coding, atau bisnis?";
@@ -235,6 +235,60 @@ $("#chatFile").onchange=()=>{
   };
   img.src=URL.createObjectURL(file);
 };
+
+/* ---------- Chat AI: buat foto & video dari perintah chat ---------- */
+function chatMediaIntent(text){
+  const s=text.toLowerCase();
+  const ask=/\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan)\b/.test(s);
+  if(!ask)return null;
+  if(/\b(video|vidio|klip|animasi)\b/.test(s))return "video";
+  if(/\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan)\b/.test(s))return "image";
+  return null;
+}
+async function chatGenerateImage(prompt,typing){
+  const orient=/portrait|vertikal|story|9:16|hp/.test(prompt.toLowerCase())?"portrait"
+    :/landscape|horizontal|16:9|lebar/.test(prompt.toLowerCase())?"landscape":"square";
+  const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt,style:"Fotorealistik",orientation:orient})});
+  const d=await r.json();
+  if(!d.image)throw new Error("Server gambar sedang sibuk, coba perintah yang sama sekali lagi ya");
+  return d.image;
+}
+async function chatMakeVideo(prompt,typing){
+  typing.innerHTML="KRYZEN AI sedang membuat adegan videomu… 🎬";
+  const imageUrl=await chatGenerateImage(prompt,typing);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=imageUrl});
+  const W=720,H=1280,c=document.createElement("canvas");c.width=W;c.height=H;
+  const ctx=c.getContext("2d");
+  const stream=c.captureStream(30);
+  const mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"]
+    .find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}});
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);
+  typing.innerHTML="Menganimasikan videomu… 🎥";
+  rec.start(200);
+  const start=performance.now(),dur=5000;
+  await new Promise(resolve=>{
+    function frame(now){
+      const t=Math.min(1,(now-start)/dur);
+      const scale=Math.max(W/img.width,H/img.height)*(1.02+t*0.14);
+      const w=img.width*scale,h=img.height*scale;
+      ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+      ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+      const grad=ctx.createLinearGradient(0,H*0.72,0,H);
+      grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(1,"rgba(0,0,0,.55)");
+      ctx.fillStyle=grad;ctx.fillRect(0,H*0.72,W,H*0.28);
+      ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="700 26px Inter, sans-serif";ctx.textAlign="center";
+      ctx.fillText("Made with KRYZEN AI · @kryzensz/LouisOffc",W/2,H-42);
+      if(t<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+  rec.stop();await done;
+  const blob=new Blob(chunks,{type:mime||"video/webm"});
+  return {url:URL.createObjectURL(blob),ext:(mime||"").includes("mp4")?"mp4":"webm"};
+}
 async function sendChat(){
   const input=$("#chatInput");let text=input.value.trim();
   if(!text&&!chatImage)return;
@@ -246,6 +300,33 @@ async function sendChat(){
   const payloadMessages=chatHistory.slice(-12).map((m,i,arr)=>
     image&&i===arr.length-1?{...m,image}:m);
   const typing=addMsg("ai",image?"KRYZEN AI sedang membaca fotomu… 👀":"KRYZEN AI sedang berpikir… 💭");$("#sendBtn").disabled=true;
+  const mediaKind=!image?chatMediaIntent(text):null;
+  if(mediaKind){
+    try{
+      if(mediaKind==="image"){
+        typing.innerHTML="KRYZEN AI sedang membuat fotomu… 🎨";
+        const imgUrl=await chatGenerateImage(text,typing);
+        typing.remove();
+        const div=addMsg("ai","Ini fotomu, sesuai perintahmu ✨","","");
+        div.innerHTML='<img class="chatPhoto" src="'+imgUrl+'" alt="Foto buatan KRYZEN AI">'+
+          'Ini fotomu, sesuai perintahmu ✨<div style="margin-top:10px"><a class="btn primary" style="text-decoration:none;padding:10px 18px" href="'+imgUrl+'" download="kryzen-foto.png">Unduh Foto</a></div>';
+        chatHistory.push({role:"assistant",content:"[Foto dibuat: "+text.slice(0,80)+"]"});
+      }else{
+        const vid=await chatMakeVideo(text,typing);
+        typing.remove();
+        const div=addMsg("ai","","","");
+        div.innerHTML='<video class="chatPhoto" src="'+vid.url+'" controls playsinline style="width:100%;border-radius:14px;background:#000"></video>'+
+          'Ini videomu, sesuai perintahmu 🎬<div style="margin-top:10px"><a class="btn primary" style="text-decoration:none;padding:10px 18px" href="'+vid.url+'" download="kryzen-video.'+vid.ext+'">Unduh Video</a></div>';
+        chatHistory.push({role:"assistant",content:"[Video dibuat: "+text.slice(0,80)+"]"});
+      }
+    }catch(e){
+      typing.remove();addMsg("ai",e.message||"Gagal membuat media, coba lagi ya");
+      chatHistory.push({role:"assistant",content:"Gagal membuat media"});
+    }
+    try{localStorage.setItem("kryzen-chat",JSON.stringify(chatHistory.slice(-60)))}catch{}
+    $("#sendBtn").disabled=false;input.focus();
+    return;
+  }
   let reply,note="";
   try{
     const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
