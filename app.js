@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",generate:"Create Foto",video:"Create Video",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",fps:"FPS Booster",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",generate:"Create Foto",video:"Create Video",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1145,158 +1145,145 @@ async function cekPhishing(){
 $("#phishBtn").onclick=cekPhishing;
 $("#phishInput").addEventListener("keydown",e=>{if(e.key==="Enter")cekPhishing()});
 
-/* ---------- FPS Booster ---------- */
-let fpsTarget=60,fpsFileObj=null,fpsOutUrl=null,fpsOutBlob=null;
-$$("#fpsTargets .chip").forEach(c=>{
-  if(c.dataset.fps==="60")c.classList.add("active");
-  c.onclick=()=>{
-    $$("#fpsTargets .chip").forEach(x=>x.classList.toggle("active",x===c));
-    fpsTarget=Number(c.dataset.fps);
-    $("#fpsBtn").textContent="Boost ke "+fpsTarget+" FPS";
-  };
+/* ---------- Clean Story HD WhatsApp ---------- */
+let waFileObj=null,waMode="cover",waOutUrl=null,waOutBlob=null,waOutName="story-hd-wa.jpg";
+$$("#waModes .chip").forEach(c=>c.onclick=()=>{
+  $$("#waModes .chip").forEach(x=>x.classList.toggle("active",x===c));
+  waMode=c.dataset.mode;
 });
-$("#fpsDrop").onclick=()=>$("#fpsFile").click();
-$("#fpsFile").onchange=()=>{
-  const f=$("#fpsFile").files[0];if(!f)return;
-  fpsFileObj=f;
-  const v=$("#fpsSrc");
-  v.preload="metadata";v.src=URL.createObjectURL(f);v.style.display="block";v.controls=true;
-  v.onloadedmetadata=()=>{
-    const info=$("#fpsInfo");info.style.display="block";
-    info.innerHTML="<h3>Video siap di-boost</h3>"+
-      '<div class="infoGrid">'+
-      '<div class="infoItem"><small>File</small><b>'+esc(f.name)+'</b></div>'+
-      '<div class="infoItem"><small>Resolusi</small><b>'+v.videoWidth+"×"+v.videoHeight+'</b></div>'+
-      '<div class="infoItem"><small>Durasi</small><b>'+v.duration.toFixed(1)+' detik</b></div>'+
-      '<div class="infoItem"><small>Ukuran</small><b>'+(f.size/1048576).toFixed(1)+' MB</b></div></div>';
-    $("#fpsStatus").textContent="Pilih target FPS lalu tekan Boost.";
-  };
+$("#waDrop").onclick=()=>$("#waFile").click();
+$("#waFile").onchange=()=>{
+  const f=$("#waFile").files[0];if(!f)return;
+  waFileObj=f;
+  const info=$("#waInfo");info.style.display="block";
+  const isVideo=f.type.startsWith("video/");
+  info.innerHTML="<h3>"+(isVideo?"Video":"Foto")+" siap dibuat HD</h3>"+
+    '<div class="infoGrid">'+
+    '<div class="infoItem"><small>File</small><b>'+esc(f.name)+'</b></div>'+
+    '<div class="infoItem"><small>Ukuran</small><b>'+(f.size/1048576).toFixed(1)+' MB</b></div>'+
+    '<div class="infoItem"><small>Target</small><b>1080×1920 (9:16)</b></div></div>';
+  $("#waStatus").textContent="Pilih mode tampilan lalu tekan Buat Story HD.";
 };
-async function fpsSeek(v,t){
-  return new Promise(resolve=>{
-    let done=false;
-    const finish=()=>{if(!done){done=true;resolve()}};
-    v.onseeked=finish;
-    v.currentTime=Math.min(t,Math.max(0,v.duration-0.001));
-    setTimeout(finish,900);
-  });
+function waDraw(ctx,src,sw,sh){
+  const W=1080,H=1920;
+  ctx.filter="contrast(1.06) saturate(1.12) brightness(1.02)";
+  if(waMode==="blur"){
+    // latar blur memenuhi layar
+    const bs=Math.max(W/sw,H/sh);
+    ctx.save();
+    ctx.filter="blur(38px) brightness(.72) saturate(1.2)";
+    ctx.drawImage(src,(W-sw*bs)/2,(H-sh*bs)/2,sw*bs,sh*bs);
+    ctx.restore();
+    ctx.filter="contrast(1.06) saturate(1.12) brightness(1.02)";
+    const s=Math.min(W/sw,H/sh);
+    ctx.drawImage(src,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s);
+  }else{
+    const s=Math.max(W/sw,H/sh);
+    ctx.drawImage(src,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s);
+  }
+  ctx.filter="none";
 }
-$("#fpsBtn").onclick=async()=>{
-  const v=$("#fpsSrc");
-  if(!fpsFileObj||!v.videoWidth){toast("Upload video dulu ya");return}
-  const btn=$("#fpsBtn");btn.disabled=true;
-  pauseMusic();
-  $("#fpsActions").style.display="none";$("#fpsOut").style.display="none";
-  $("#fpsProgressWrap").style.display="block";$("#fpsProgress").style.width="0%";
-  const status=$("#fpsStatus");
+function waSharpen(ctx,W,H,amount){
   try{
-    if(!window.VideoEncoder)throw new Error("no-webcodecs");
-    status.textContent="Menyiapkan encoder offline (tanpa playback, jadi tidak lag)…";
-    const {Muxer,ArrayBufferTarget}=await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm");
-    const maxSide=fpsTarget>120?854:fpsTarget>60?960:1280;
-    const scale=Math.min(1,maxSide/Math.max(v.videoWidth,v.videoHeight));
-    const W=Math.max(2,Math.round(v.videoWidth*scale/2)*2),H=Math.max(2,Math.round(v.videoHeight*scale/2)*2);
-    const canvas=$("#fpsCanvas");canvas.width=W;canvas.height=H;canvas.style.display="block";
-    const ctx=canvas.getContext("2d",{alpha:false});
-    const frameA=document.createElement("canvas");frameA.width=W;frameA.height=H;
-    const frameB=document.createElement("canvas");frameB.width=W;frameB.height=H;
-    const actx=frameA.getContext("2d",{alpha:false}),bctx=frameB.getContext("2d",{alpha:false});
-    // Dekode audio asli
-    let audioBuffer=null;
-    try{
-      const ab=await fpsFileObj.arrayBuffer();
-      const tmpCtx=new (window.AudioContext||window.webkitAudioContext)();
-      audioBuffer=await tmpCtx.decodeAudioData(ab.slice(0));
-      await tmpCtx.close();
-    }catch(e){audioBuffer=null}
-    const muxer=new Muxer({
-      target:new ArrayBufferTarget(),
-      video:{codec:"avc",width:W,height:H},
-      audio:audioBuffer?{codec:"aac",numberOfChannels:Math.min(2,audioBuffer.numberOfChannels),sampleRate:audioBuffer.sampleRate}:undefined,
-      fastStart:"in-memory",
-    });
-    const venc=new VideoEncoder({
-      output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),
-      error:e=>{throw e},
-    });
-    venc.configure({codec:"avc1.640028",width:W,height:H,bitrate:fpsTarget>120?6000000:9000000,framerate:fpsTarget});
-    let aenc=null;
-    if(audioBuffer&&window.AudioEncoder){
-      aenc=new AudioEncoder({
-        output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),
-        error:()=>{},
-      });
-      aenc.configure({codec:"mp4a.40.2",numberOfChannels:Math.min(2,audioBuffer.numberOfChannels),sampleRate:audioBuffer.sampleRate,bitrate:128000});
-    }
-    const duration=v.duration;
-    const srcFps=30;
-    const totalOut=Math.max(1,Math.round(duration*fpsTarget));
-    v.pause();v.muted=true;
-    let idxA=-1,idxB=-1;
-    const grab=async(idx,targetCtx)=>{
-      await fpsSeek(v,idx/srcFps);
-      targetCtx.drawImage(v,0,0,W,H);
-    };
-    for(let i=0;i<totalOut;i++){
-      const t=i/fpsTarget;
-      const pos=t*srcFps;
-      const a=Math.floor(pos),b=Math.min(a+1,Math.floor(duration*srcFps));
-      const frac=pos-a;
-      if(a!==idxA){await grab(a,actx);idxA=a;idxB=-1}
-      if(frac>0.02&&b!==a){
-        if(b!==idxB){await grab(b,bctx);idxB=b}
-        ctx.globalAlpha=1;ctx.drawImage(frameA,0,0);
-        ctx.globalAlpha=frac;ctx.drawImage(frameB,0,0);
-        ctx.globalAlpha=1;
-      }else{
-        ctx.drawImage(frameA,0,0);
-      }
-      const frame=new VideoFrame(canvas,{timestamp:Math.round(t*1e6),duration:Math.round(1e6/fpsTarget)});
-      venc.encode(frame,{keyFrame:i% (fpsTarget*2)===0});
-      frame.close();
-      if(i%5===0||i===totalOut-1){
-        $("#fpsProgress").style.width=Math.round(i/totalOut*100)+"%";
-        status.textContent="Memproses offline "+fpsTarget+" FPS — frame "+(i+1)+"/"+totalOut+" ("+Math.round(i/totalOut*100)+"%). Layar pratinjau memang diam, itu normal.";
-        await new Promise(r=>setTimeout(r,0));
-        while(venc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,30));
-      }
-    }
-    await venc.flush();venc.close();
-    if(aenc&&audioBuffer){
-      status.textContent="Menambahkan suara asli…";
-      const ch=Math.min(2,audioBuffer.numberOfChannels);
-      const sr=audioBuffer.sampleRate;
-      const chunkFrames=1024;
-      for(let off=0;off<audioBuffer.length;off+=chunkFrames){
-        const n=Math.min(chunkFrames,audioBuffer.length-off);
-        const data=new Float32Array(n*ch);
-        for(let c=0;c<ch;c++){
-          const src=audioBuffer.getChannelData(c);
-          for(let s=0;s<n;s++)data[s*ch+c]=src[off+s];
+    const img=ctx.getImageData(0,0,W,H);
+    const src=new Uint8ClampedArray(img.data);
+    const d=img.data;
+    const k=[0,-amount,0,-amount,1+4*amount,-amount,0,-amount,0];
+    for(let y=1;y<H-1;y++){
+      for(let x=1;x<W-1;x++){
+        const i=(y*W+x)*4;
+        for(let c=0;c<3;c++){
+          let v=0,ki=0;
+          for(let ky=-1;ky<=1;ky++)for(let kx=-1;kx<=1;kx++){
+            v+=src[((y+ky)*W+(x+kx))*4+c]*k[ki++];
+          }
+          d[i+c]=v;
         }
-        const ad=new AudioData({format:"f32",sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(off/sr*1e6),data});
-        aenc.encode(ad);ad.close();
       }
-      await aenc.flush();aenc.close();
     }
-    muxer.finalize();
-    fpsOutBlob=new Blob([muxer.target.buffer],{type:"video/mp4"});
-    if(fpsOutUrl)URL.revokeObjectURL(fpsOutUrl);
-    fpsOutUrl=URL.createObjectURL(fpsOutBlob);
-    const out=$("#fpsOut");out.src=fpsOutUrl;out.style.display="block";
-    const dl=$("#fpsDownload");
-    dl.href=fpsOutUrl;dl.download="kryzen-"+fpsTarget+"fps.mp4";
-    $("#fpsActions").style.display="flex";
-    $("#fpsProgress").style.width="100%";
-    status.textContent="Selesai — video "+fpsTarget+" FPS ("+totalOut+" frame, "+W+"×"+H+")"+(audioBuffer?", suara asli dipertahankan":"")+". Ukuran "+(fpsOutBlob.size/1048576).toFixed(1)+" MB (MP4).";
-    toast("Video "+fpsTarget+" FPS selesai");
+    ctx.putImageData(img,0,0);
+  }catch(e){}
+}
+$("#waBtn").onclick=async()=>{
+  if(!waFileObj){toast("Upload foto/video dulu ya");return}
+  const btn=$("#waBtn");btn.disabled=true;
+  pauseMusic();
+  const canvas=$("#waCanvas"),ctx=canvas.getContext("2d",{alpha:false});
+  const status=$("#waStatus");
+  $("#waActions").style.display="none";
+  $("#waOutImg").style.display="none";$("#waOutVideo").style.display="none";
+  try{
+    if(waFileObj.type.startsWith("image/")){
+      status.textContent="Membersihkan & menajamkan foto ke 1080×1920…";
+      const bmp=await createImageBitmap(waFileObj);
+      canvas.style.display="block";
+      waDraw(ctx,bmp,bmp.width,bmp.height);
+      waSharpen(ctx,1080,1920,0.55);
+      waOutBlob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",0.94));
+      waOutName="story-hd-wa.jpg";
+      if(waOutUrl)URL.revokeObjectURL(waOutUrl);
+      waOutUrl=URL.createObjectURL(waOutBlob);
+      const img=$("#waOutImg");img.src=waOutUrl;img.style.display="block";
+      canvas.style.display="none";
+      status.textContent="Selesai — foto Story HD 1080×1920 ("+(waOutBlob.size/1048576).toFixed(1)+" MB), jernih dan siap upload ke WhatsApp.";
+    }else{
+      status.textContent="Menyiapkan video Story HD 1080×1920…";
+      const v=document.createElement("video");
+      v.playsInline=true;v.muted=false;v.volume=0.0001;v.preload="auto";
+      v.src=URL.createObjectURL(waFileObj);
+      await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej});
+      canvas.style.display="block";
+      const stream=canvas.captureStream(0);
+      const vTrack=stream.getVideoTracks()[0];
+      const outStream=new MediaStream([vTrack]);
+      try{
+        const srcStream=v.captureStream?v.captureStream():(v.mozCaptureStream?v.mozCaptureStream():null);
+        if(srcStream)srcStream.getAudioTracks().forEach(t=>outStream.addTrack(t));
+      }catch(e){}
+      const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]
+        .find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}});
+      const rec=new MediaRecorder(outStream,{mimeType:mime,videoBitsPerSecond:10000000,audioBitsPerSecond:160000});
+      const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      const done=new Promise(r=>rec.onstop=r);
+      $("#waProgressWrap").style.display="block";
+      rec.start(250);
+      const timer=setInterval(()=>{
+        if(v.ended)return;
+        waDraw(ctx,v,v.videoWidth,v.videoHeight);
+        if(vTrack.requestFrame)vTrack.requestFrame();
+        const pct=v.duration?Math.min(100,v.currentTime/v.duration*100):0;
+        $("#waProgress").style.width=pct+"%";
+        status.textContent="Memproses video Story HD… "+Math.round(pct)+"% (video diputar sekali, jangan tutup halaman)";
+      },1000/30);
+      await v.play();
+      await new Promise(r=>{v.onended=r});
+      clearInterval(timer);
+      await new Promise(r=>setTimeout(r,200));
+      rec.stop();await done;
+      waOutBlob=new Blob(chunks,{type:mime||"video/webm"});
+      waOutName="story-hd-wa."+((mime||"").includes("mp4")?"mp4":"webm");
+      if(waOutUrl)URL.revokeObjectURL(waOutUrl);
+      waOutUrl=URL.createObjectURL(waOutBlob);
+      const out=$("#waOutVideo");out.src=waOutUrl;out.style.display="block";
+      canvas.style.display="none";
+      $("#waProgress").style.width="100%";
+      status.textContent="Selesai — video Story HD 1080×1920 ("+(waOutBlob.size/1048576).toFixed(1)+" MB), suara asli dipertahankan, siap upload ke WhatsApp.";
+    }
+    const dl=$("#waDownload");dl.href=waOutUrl;dl.download=waOutName;
+    $("#waActions").style.display="flex";
+    toast("Story HD selesai");
   }catch(err){
-    status.textContent="Mode offline tidak didukung browser ini. Coba pakai Chrome terbaru, atau turunkan target ke 60 FPS dan video yang lebih pendek.";
-    toast("Gagal memproses — coba Chrome terbaru / target 60 FPS");
+    status.textContent="Gagal memproses file ini. Coba file lain atau format JPG/MP4 ya.";
+    toast("Gagal memproses");
   }
   btn.disabled=false;
 };
-$("#fpsSaveGallery").onclick=()=>{
-  if(!fpsOutUrl){toast("Boost videonya dulu ya");return}
-  toast("Video hasil bisa diunduh lewat tombol Unduh — Galeri khusus foto");
+$("#waShare").onclick=async()=>{
+  if(!waOutBlob){toast("Buat Story HD dulu ya");return}
+  const file=new File([waOutBlob],waOutName,{type:waOutBlob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Story HD KRYZEN AI"})}catch(e){}
+  }else{
+    toast("Browser ini tidak bisa bagikan file — pakai tombol Unduh ya");
+  }
 };
