@@ -430,6 +430,23 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .authCredit{margin-top:20px;font-size:12.5px;color:#66667e;letter-spacing:.04em}
 
 .heroPhoto{width:min(430px,88vw);aspect-ratio:1;object-fit:cover;border-radius:28px;display:block;margin:6px auto 26px;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.03),0 18px 50px rgba(139,92,246,.22)}
+
+/* Pencarian menu */
+.menuSearch{position:relative;max-width:1180px;margin:14px auto 0;padding:0 18px;box-sizing:border-box}
+.menuSearchBox{display:flex;align-items:center;gap:11px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:0 16px;transition:border-color .2s,box-shadow .2s}
+.menuSearchBox:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(139,92,246,.16)}
+.menuSearchBox svg{flex:none;color:var(--faint)}
+#menuSearchInput{flex:1;background:none;border:0;outline:none;color:var(--text);font-family:Inter,sans-serif;font-size:16px;padding:15px 0}
+#menuSearchInput::placeholder{color:var(--faint)}
+#menuSearchClear{display:none;border:0;background:var(--surface2);color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;flex:none}
+#menuSearchResults{display:none;position:absolute;left:18px;right:18px;top:calc(100% + 8px);z-index:60;background:#15151f;border:1px solid var(--line);border-radius:18px;box-shadow:0 26px 60px rgba(0,0,0,.6);overflow:hidden;max-height:62vh;overflow-y:auto}
+#menuSearchResults.show{display:block}
+.menuSearchItem{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:14px 17px;cursor:pointer;font-family:Inter,sans-serif}
+.menuSearchItem:last-child{border-bottom:0}
+.menuSearchItem:hover,.menuSearchItem:active{background:rgba(139,92,246,.12)}
+.menuSearchItem b{font-size:15.5px;display:block}
+.menuSearchItem span{font-size:13px;color:var(--muted);display:block;margin-top:2px;line-height:1.4}
+.menuSearchEmpty{padding:18px;color:var(--muted);font-size:14.5px;text-align:center}
 </style>
 </head>
 <body>
@@ -450,6 +467,15 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
     <div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Memeriksa API&hellip;</span></div>
 </div></div>
 
+
+<div class="menuSearch">
+  <div class="menuSearchBox">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <input type="text" id="menuSearchInput" placeholder="Cari menu… contoh: resi, stalk, berita, musik" autocomplete="off">
+    <button id="menuSearchClear" aria-label="Hapus pencarian">✕</button>
+  </div>
+  <div id="menuSearchResults"></div>
+</div>
 
 <nav>
   <button data-tab="home" class="active"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Beranda</button>

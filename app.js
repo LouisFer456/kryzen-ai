@@ -1174,3 +1174,55 @@ $$("#beritaSources .chip").forEach(c=>c.onclick=()=>{
   $$("#beritaSources .chip").forEach(x=>x.classList.toggle("active",x===c));
   loadBerita(c.dataset.source);
 });
+
+/* ---------- Pencarian menu ---------- */
+const MENU_INDEX=[
+  ["home","Beranda","Halaman utama semua menu"],
+  ["studio","Studio Foto","Edit foto HD filter crop teks bingkai"],
+  ["chat","Chat AI","Ngobrol tanya AI kirim foto"],
+  ["igstalk","IG Stalk","Info profil Instagram followers"],
+  ["ttstalk","TT Stalk","Info profil TikTok followers likes"],
+  ["osint","OSINT QRIS","Baca data merchant dari kode QRIS"],
+  ["tools","Tools AI","Caption hashtag pantun bio username quote"],
+  ["gallery","Galeri","Foto hasil edit tersimpan"],
+  ["downloader","Downloader","Unduh video TikTok Instagram tanpa watermark"],
+  ["tourl","ToURL","Upload file jadi link"],
+  ["music","Musik & Spotify","Dengar lagu cari lagu Spotify"],
+  ["plat","Cek Plat","Daerah asal plat nomor kendaraan"],
+  ["bmkg","BMKG","Cuaca dan gempa terkini"],
+  ["gps","GPS","Deteksi lokasi koordinat"],
+  ["phishing","Cek Phishing","Periksa link aman atau penipuan"],
+  ["wahd","Clean Story HD WhatsApp","Foto video jernih story WA 1080x1920 link"],
+  ["resi","Cek Resi Paket","Lacak paket JNE J&T SiCepat AnterAja Lion"],
+  ["removebg","Hapus Background Foto","Foto transparan PNG AI"],
+  ["berita","Berita Terkini","Detik CNN ANTARA Tempo headline"],
+  ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
+];
+const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
+function renderMenuSearch(q){
+  q=q.trim().toLowerCase();
+  msClear.style.display=q?"block":"none";
+  if(!q){msBox.classList.remove("show");msBox.innerHTML="";return}
+  const hits=MENU_INDEX.filter(m=>(m[1]+" "+m[2]+" "+m[0]).toLowerCase().includes(q));
+  msBox.innerHTML=hits.length
+    ?hits.map(m=>'<button class="menuSearchItem" data-goto="'+m[0]+'"><div><b>'+esc(m[1])+'</b><span>'+esc(m[2])+'</span></div></button>').join("")
+    :'<div class="menuSearchEmpty">Menu "'+esc(q)+'" tidak ditemukan. Coba kata lain ya.</div>';
+  msBox.classList.add("show");
+  $$("#menuSearchResults .menuSearchItem").forEach(b=>b.onclick=()=>{
+    openTab(b.dataset.goto);
+    msInput.value="";renderMenuSearch("");msInput.blur();
+  });
+}
+msInput.addEventListener("input",()=>renderMenuSearch(msInput.value));
+msInput.addEventListener("focus",()=>renderMenuSearch(msInput.value));
+msInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    const first=$("#menuSearchResults .menuSearchItem");
+    if(first)first.click();
+  }
+  if(e.key==="Escape"){msInput.value="";renderMenuSearch("");msInput.blur()}
+});
+msClear.onclick=()=>{msInput.value="";renderMenuSearch("");msInput.focus()};
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".menuSearch"))msBox.classList.remove("show");
+});
