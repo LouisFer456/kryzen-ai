@@ -69,8 +69,12 @@ function evalMath(expr) {
 
 function tryMath(q) {
   let s = q.toLowerCase()
-    .replace(/^(apakah|berapa|hitung|hitunglah|tolong hitung|hasil dari|hasil)\s+/g, "")
-    .replace(/[?=]+$/g, "").trim()
+    .replace(/\b(apakah|berapa|brpa|berapakah|hitung|hitunglah|tolong|hasilnya|hasil dari|hasil|dong|ya|kak|bang|sama dengan|adalah|itu)\b/g, " ")
+    .replace(/[?=]+/g, " ").replace(/\s+/g, " ").trim();
+  // Ambil ekspresi matematika dari kalimat, mis. "1-1 brpa" atau "hasil 10/2 dong"
+  const exprMatch = s.match(/\(?[\d][\d\s.,+\-*/^%()x:]*[\d)]/);
+  if (exprMatch && /[+\-*/^%x:]/.test(exprMatch[0])) s = exprMatch[0].trim();
+  s = s.replace(/(\d)\s*x\s*(\d)/g, "$1*$2").replace(/(\d)\s*:\s*(\d)/g, "$1/$2")
     .replace(/\b(ditambah|tambah|plus)\b/g, "+")
     .replace(/\b(dikurang|kurang|minus)\b/g, "-")
     .replace(/\b(dikali|kali|x)\b/g, "*")

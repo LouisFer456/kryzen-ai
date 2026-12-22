@@ -24,7 +24,7 @@ a{color:var(--cyan)}
 /* ---- Top bar ---- */
 .topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(16px);background:rgba(9,9,14,.78);border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.14em;font-size:17px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em;font-size:17px}
 .brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-size:17px;letter-spacing:0;color:#fff}
 .brand em{font-style:normal;color:var(--accent)}
 .status{display:inline-flex;gap:8px;align-items:center;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12.5px;color:var(--muted);white-space:nowrap}
@@ -93,7 +93,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:6px}
 .msg.ai{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg small{display:block;color:var(--faint);margin-top:7px;font-size:11.5px}
-.chatForm{display:flex;gap:10px;margin-top:14px}
+.chatForm{display:flex;gap:10px;margin-top:14px;align-items:flex-end}
+.chatForm .btn{height:52px;padding:0 24px;flex:none;border-radius:14px}
 .chatForm textarea{min-height:52px;max-height:130px}
 
 /* ---- Gallery ---- */
@@ -114,7 +115,7 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
-  <div class="brand"><span class="brand-mark">K</span>KRYZEN&nbsp;<em>AI</em></div>
+  <div class="brand"><span class="brand-mark">K</span>KRYZEN <em>AI</em></div>
   <div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Memeriksa API&hellip;</span></div>
 </div></div>
 
