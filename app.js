@@ -1502,7 +1502,7 @@ $("#gcBtn").onclick=()=>{
   const tagBox=document.createElement("div");
   tagBox.innerHTML="<h3 style='margin:24px 0 12px;font-size:19px'>Nama yang Disimpan Orang Lain</h3><p class='sub'>Mencari nama tag…</p>";
   box.appendChild(tagBox);
-  fetch("/api/getcontact",{method:"POST",headers:{"Content-Type":"application/json"},
+  fetch("/api/stalk",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({action:"lookup",number:digits})})
     .then(r=>r.json()).then(d=>{
       if(!d.ok)throw new Error(d.error||"Gagal mengambil nama tag");
@@ -1524,7 +1524,7 @@ $("#gcVerifyStart").onclick=async()=>{
   const box=$("#gcVerifyResult");
   box.innerHTML="<p class='sub'>Menyiapkan verifikasi WhatsApp…</p>";
   try{
-    const r=await fetch("/api/getcontact",{method:"POST",headers:{"Content-Type":"application/json"},
+    const r=await fetch("/api/stalk",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({action:"verify-start",phone:$("#gcDevPhone").value.trim(),pin:$("#gcDevPin").value.trim()})});
     const d=await r.json();
     if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memulai verifikasi");
@@ -1536,7 +1536,7 @@ $("#gcVerifyCheck").onclick=async()=>{
   const box=$("#gcVerifyResult");
   box.innerHTML="<p class='sub'>Memeriksa verifikasi…</p>";
   try{
-    const r=await fetch("/api/getcontact",{method:"POST",headers:{"Content-Type":"application/json"},
+    const r=await fetch("/api/stalk",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({action:"verify-check",pin:$("#gcDevPin").value.trim()})});
     const d=await r.json();
     if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memeriksa");
