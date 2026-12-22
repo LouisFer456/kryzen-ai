@@ -384,6 +384,27 @@ nav button{flex:none;white-space:nowrap}
 }
 button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .qrisItem b{overflow-wrap:anywhere}
+
+/* Login gate & panel developer */
+#authGate{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:20px;background:rgba(8,8,13,.9);backdrop-filter:blur(14px)}
+#authGate.show{display:grid}
+.authCard{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:34px 30px;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center}
+.authCard .splash-mark{width:64px;height:64px;font-size:32px;border-radius:18px;margin-bottom:18px}
+.authCard h2{font-size:25px;margin-bottom:6px}
+.authCard .sub{font-size:14.5px;margin-bottom:20px}
+.authCard input{margin-bottom:12px;text-align:left}
+.authCard .btn{width:100%;padding:15px;font-size:16px}
+.authSwitch{margin-top:16px;color:var(--muted);font-size:14px}
+.authSwitch button{background:none;border:0;color:var(--cyan);font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
+#authError{display:none;margin-bottom:14px;padding:11px 14px;border-radius:12px;background:rgba(255,92,92,.12);border:1px solid rgba(255,92,92,.45);color:#ff9a9a;font-size:14px}
+#userChip{display:none;align-items:center;gap:9px;padding:7px 8px 7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13.5px;font-weight:600}
+#userChip button{border:0;background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:12.5px}
+#devPanel{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:18px;background:rgba(5,5,9,.94);backdrop-filter:blur(12px)}
+#devPanel.show{display:grid}
+.devCard{width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px}
+.devCard table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+.devCard th,.devCard td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.devCard th{color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head>
 <body>
@@ -873,6 +894,31 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 </div>
 <button id="musicFab" title="Tampilkan pemutar musik" style="display:none">♪</button>
 <audio id="musicAudio" preload="metadata"></audio>
+
+<div id="authGate" role="dialog" aria-label="Login KRYZEN AI">
+  <div class="authCard">
+    <div class="splash-mark">K</div>
+    <h2 id="authTitle">KRYZEN AI LOGIN</h2>
+    <p class="sub" id="authSub">Masuk untuk memakai semua fitur KRYZEN AI. Sekali login, kamu tidak perlu login lagi di perangkat ini.</p>
+    <div id="authError"></div>
+    <input type="text" id="authUser" placeholder="Username" autocomplete="username">
+    <input type="password" id="authPass" placeholder="Password" autocomplete="current-password">
+    <button class="btn primary" id="authBtn">Login</button>
+    <p class="authSwitch" id="authSwitch">Belum punya akun? <button id="authToggle">Sign Up</button></p>
+  </div>
+</div>
+<div id="devPanel" role="dialog" aria-label="Panel Developer">
+  <div class="devCard">
+    <h2>Panel Developer</h2>
+    <p class="sub">Khusus developer. Masukkan PIN untuk melihat siapa saja yang terdaftar, login, dan memakai KRYZEN AI.</p>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <input type="password" id="devPin" placeholder="PIN developer" style="flex:1" inputmode="numeric">
+      <button class="btn primary" id="devPinBtn">Lihat Data</button>
+      <button class="btn" id="devClose">Tutup</button>
+    </div>
+    <div id="devResult"></div>
+  </div>
+</div>
 <script src="/app.js" defer></script>
 </body>
 </html>

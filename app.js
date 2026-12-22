@@ -27,6 +27,7 @@ function showTab(name,push){
   window.scrollTo({top:0,behavior:"instant"});
   btn.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
   if(name==="gallery")renderGallery();
+  if(typeof pingActivity==="function")pingActivity(name);
   if(name==="bmkg"&&!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
 }
 $$("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -1303,4 +1304,111 @@ $("#waShare").onclick=async()=>{
   }else{
     toast("Browser ini tidak bisa bagikan file — pakai tombol Unduh ya");
   }
+};
+
+/* ---------- Login / Sign Up ---------- */
+let authMode="login";
+function authToken(){return localStorage.getItem("kryzen-token")||""}
+function showAuthGate(show){$("#authGate").classList.toggle("show",!!show)}
+function refreshUserChip(){
+  const name=localStorage.getItem("kryzen-user")||"";
+  const chip=$("#userChip");
+  if(chip){chip.style.display=name?"inline-flex":"none";$("#userChipName").textContent=name?"@"+name:""}
+}
+$("#authToggle").onclick=()=>{
+  authMode=authMode==="login"?"signup":"login";
+  $("#authTitle").textContent=authMode==="login"?"KRYZEN AI LOGIN":"KRYZEN AI SIGN UP";
+  $("#authBtn").textContent=authMode==="login"?"Login":"Buat Akun";
+  $("#authSwitch").innerHTML=authMode==="login"
+    ?'Belum punya akun? <button id="authToggle">Sign Up</button>'
+    :'Sudah punya akun? <button id="authToggle">Login</button>';
+  $("#authToggle").onclick=$("#authToggle").onclick||arguments.callee;
+  location.hash=location.hash; // no-op jaga fokus
+  bindAuthToggle();
+};
+function bindAuthToggle(){
+  const t=$("#authToggle");if(!t)return;
+  t.onclick=()=>{
+    authMode=authMode==="login"?"signup":"login";
+    $("#authTitle").textContent=authMode==="login"?"KRYZEN AI LOGIN":"KRYZEN AI SIGN UP";
+    $("#authBtn").textContent=authMode==="login"?"Login":"Buat Akun";
+    $("#authSwitch").innerHTML=authMode==="login"
+      ?'Belum punya akun? <button id="authToggle">Sign Up</button>'
+      :'Sudah punya akun? <button id="authToggle">Login</button>';
+    bindAuthToggle();
+  };
+}
+bindAuthToggle();
+async function doAuth(){
+  const username=$("#authUser").value.trim(),password=$("#authPass").value;
+  const err=$("#authError");err.style.display="none";
+  if(!username||!password){err.textContent="Isi username dan password dulu ya";err.style.display="block";return}
+  $("#authBtn").disabled=true;
+  try{
+    const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:authMode,username,password})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Gagal, coba lagi ya");
+    localStorage.setItem("kryzen-token",d.token);
+    localStorage.setItem("kryzen-user",d.username);
+    showAuthGate(false);refreshUserChip();
+    toast("Selamat datang, @"+d.username);
+    pingActivity("login");
+  }catch(e){
+    err.textContent=e.message;err.style.display="block";
+  }
+  $("#authBtn").disabled=false;
+}
+$("#authBtn").onclick=doAuth;
+$("#authPass").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()});
+const logoutBtn=$("#logoutBtn");
+if(logoutBtn)logoutBtn.onclick=()=>{
+  localStorage.removeItem("kryzen-token");localStorage.removeItem("kryzen-user");
+  refreshUserChip();showAuthGate(true);
+};
+async function pingActivity(feature){
+  const token=authToken();if(!token)return;
+  try{
+    await fetch("/api/auth",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify({action:"activity",feature})});
+  }catch(e){}
+}
+(function initAuth(){
+  refreshUserChip();
+  if(!authToken()){showAuthGate(true);return}
+  fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+authToken()},
+    body:JSON.stringify({action:"me"})})
+    .then(r=>{if(!r.ok){localStorage.removeItem("kryzen-token");localStorage.removeItem("kryzen-user");refreshUserChip();showAuthGate(true)}})
+    .catch(()=>{});
+})();
+
+/* ---------- Panel Developer (tersembunyi) ---------- */
+let logoTaps=0,logoTapTimer=null;
+document.querySelector(".brand")?.addEventListener("click",()=>{
+  logoTaps++;clearTimeout(logoTapTimer);
+  logoTapTimer=setTimeout(()=>logoTaps=0,1600);
+  if(logoTaps>=7){logoTaps=0;$("#devPanel").classList.add("show");$("#devPin").focus()}
+});
+if(location.hash==="#devpanel")$("#devPanel").classList.add("show");
+$("#devClose").onclick=()=>$("#devPanel").classList.remove("show");
+$("#devPinBtn").onclick=async()=>{
+  const box=$("#devResult");
+  box.innerHTML="<p class='sub'>Memuat data pengguna…</p>";
+  try{
+    const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"admin",pin:$("#devPin").value.trim()})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memuat");
+    const fmt=ts=>ts?new Date(ts).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"-";
+    box.innerHTML="<h3 style='margin-top:18px'>"+d.users.length+" pengguna terdaftar</h3>"+
+      (d.users.length?
+      "<table><tr><th>Username</th><th>Daftar</th><th>Login terakhir</th><th>Terakhir aktif</th><th>Fitur terakhir</th><th>Login</th><th>IP</th></tr>"+
+      d.users.map(u=>"<tr><td><b>@"+esc(u.username)+"</b></td><td>"+fmt(u.createdAt)+"</td><td>"+fmt(u.lastLoginAt)+"</td><td>"+fmt(u.lastSeenAt)+"</td><td>"+esc(u.lastFeature||"-")+"</td><td>"+u.loginCount+"x</td><td>"+esc(u.lastIp||"-")+"</td></tr>").join("")+"</table>"
+      :"<p class='sub'>Belum ada pengguna terdaftar.</p>")+
+      "<h3 style='margin-top:22px'>Aktivitas terakhir</h3>"+
+      (d.activity.length?"<table><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th></tr>"+
+      d.activity.slice(0,30).map(a=>"<tr><td>"+fmt(a.at)+"</td><td>@"+esc(a.u)+"</td><td>"+esc(a.f)+"</td></tr>").join("")+"</table>"
+      :"<p class='sub'>Belum ada aktivitas.</p>");
+  }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
 };
