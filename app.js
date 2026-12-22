@@ -1412,3 +1412,8 @@ $("#devPinBtn").onclick=async()=>{
       :"<p class='sub'>Belum ada aktivitas.</p>");
   }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
 };
+$("#authEye").onclick=()=>{
+  const f=$("#authPass");
+  f.type=f.type==="password"?"text":"password";
+  f.focus();
+};

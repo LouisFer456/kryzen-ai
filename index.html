@@ -405,6 +405,29 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .devCard table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
 .devCard th,.devCard td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .devCard th{color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+
+/* Auth premium */
+#authGate{background:radial-gradient(600px 400px at 20% 0%,rgba(139,92,246,.28),transparent 60%),radial-gradient(600px 400px at 85% 100%,rgba(34,211,238,.18),transparent 60%),rgba(6,6,11,.94)}
+.authCard{position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 45%),#12121c;border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:40px 32px 34px}
+.authCard::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,.9),rgba(34,211,238,.9),transparent)}
+.authCard .splash-mark{width:72px;height:72px;font-size:36px;border-radius:20px;box-shadow:0 18px 44px rgba(139,92,246,.5)}
+.authCard h2{font-family:Sora,Inter,sans-serif;font-size:27px;font-weight:800;letter-spacing:.01em;background:linear-gradient(90deg,#fff,#c4b5fd 55%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.authCard .sub{font-size:14.5px;line-height:1.6;color:#a7a7bd}
+.authField{position:relative;margin-bottom:14px}
+.authCard input[type=text],.authCard input[type=password]{
+  width:100%;box-sizing:border-box;padding:17px 52px 17px 18px;border-radius:16px;
+  background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.14);
+  color:#fff;font-family:Inter,sans-serif;font-size:16.5px;font-weight:500;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.authCard input::placeholder{color:#7c7c93;font-weight:500}
+.authCard input:focus{border-color:#8b5cf6;background:rgba(139,92,246,.07);box-shadow:0 0 0 4px rgba(139,92,246,.18),0 10px 30px rgba(0,0,0,.35)}
+#authEye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#9a9ab2;cursor:pointer;display:grid;place-items:center}
+#authEye:hover{color:#fff;background:rgba(255,255,255,.07)}
+#authBtn{padding:17px;font-size:16.5px;font-weight:700;border-radius:16px;background:linear-gradient(90deg,#8b5cf6,#d946ef);box-shadow:0 14px 34px rgba(168,85,247,.4);letter-spacing:.01em}
+#authBtn:active{transform:scale(.985)}
+.authSwitch{font-size:14.5px;color:#9a9ab2}
+.authSwitch button{color:#67e8f9}
+.authCredit{margin-top:20px;font-size:12.5px;color:#66667e;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -902,10 +925,14 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
     <h2 id="authTitle">KRYZEN AI LOGIN</h2>
     <p class="sub" id="authSub">Masuk untuk memakai semua fitur KRYZEN AI. Sekali login, kamu tidak perlu login lagi di perangkat ini.</p>
     <div id="authError"></div>
-    <input type="text" id="authUser" placeholder="Username" autocomplete="username">
-    <input type="password" id="authPass" placeholder="Password" autocomplete="current-password">
+    <div class="authField"><input type="text" id="authUser" placeholder="Username" autocomplete="username"></div>
+    <div class="authField">
+      <input type="password" id="authPass" placeholder="Password" autocomplete="current-password">
+      <button id="authEye" type="button" aria-label="Lihat password"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
     <button class="btn primary" id="authBtn">Login</button>
     <p class="authSwitch" id="authSwitch">Belum punya akun? <button id="authToggle">Sign Up</button></p>
+    <p class="authCredit">MADE BY @kryzensz/LouisOffc</p>
   </div>
 </div>
 <div id="devPanel" role="dialog" aria-label="Panel Developer">
