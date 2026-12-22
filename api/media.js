@@ -28,9 +28,32 @@ module.exports = async (req, res) => {
       });
     } finally { clearTimeout(t); }
     if (!upstream.ok) return res.status(502).json({ error: "Link tidak bisa diakses (HTTP " + upstream.status + ")" });
-    const type = upstream.headers.get("content-type") || "";
+    let type = upstream.headers.get("content-type") || "";
     if (!/^(image|video)\//i.test(type)) {
-      return res.status(415).json({ error: "Link ini bukan file foto/video langsung (tipe: " + (type || "tidak diketahui") + "). Pakai link file .jpg/.png/.mp4 ya." });
+      // Halaman unduhan (mis. tmpfiles.org): cari link file aslinya di dalam halaman
+      const html = await upstream.text().catch(() => "");
+      const candidates = [
+        ...html.matchAll(/href="(https:\/\/tmpfiles\.org\/dl\/[^"]+)"/gi),
+        ...html.matchAll(/property="og:(?:image|video)"[^>]*content="([^"]+)"/gi),
+        ...html.matchAll(/href="([^"]+\.(?:jpe?g|png|webp|mp4|webm)(?:\?[^"]*)?)"/gi),
+      ].map((m) => m[1].replace(/&amp;/g, "&"));
+      let found = null;
+      for (const cand of candidates) {
+        try {
+          const abs = new URL(cand, u.href);
+          if (isPrivateHost(abs.hostname.toLowerCase())) continue;
+          const r2 = await fetch(abs.href, {
+            redirect: "follow",
+            headers: { "User-Agent": "Mozilla/5.0 (compatible; KRYZEN-AI/1.0)", Referer: u.href },
+          });
+          const t2 = r2.headers.get("content-type") || "";
+          if (r2.ok && /^(image|video)\//i.test(t2)) { found = r2; type = t2; break; }
+        } catch (e) { /* coba kandidat berikutnya */ }
+      }
+      if (!found) {
+        return res.status(415).json({ error: "Link ini bukan file foto/video langsung (tipe: " + (type || "tidak diketahui") + "). Pakai link file .jpg/.png/.mp4 ya." });
+      }
+      upstream = found;
     }
     const len = Number(upstream.headers.get("content-length") || 0);
     if (len > 60 * 1024 * 1024) return res.status(413).json({ error: "File terlalu besar (maks 60 MB)" });
