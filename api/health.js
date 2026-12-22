@@ -1,7 +1,7 @@
 // KRYZEN AI — health check API
 // GET /api/health -> { ok, aiConfigured, model }
 module.exports = (req, res) => {
-  const key = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || "";
+  const key = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || "";
   res.status(200).json({
     ok: true,
     service: "KRYZEN AI API",

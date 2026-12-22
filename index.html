@@ -426,7 +426,7 @@ MODES.forEach((m,i)=>{const c=document.createElement("button");c.className="chip
   $("#modes").appendChild(c)});
 function addMsg(role,text,note){
   const box=$("#chatBox"),div=document.createElement("div");div.className="msg "+role;
-  div.innerHTML=esc(text)+(note?`<small>${esc(note)}</small>`:"");
+  div.innerHTML=esc(text).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")+(note?`<small>${esc(note)}</small>`:"");
   box.appendChild(div);box.scrollTop=box.scrollHeight;return div;
 }
 if(chatHistory.length)chatHistory.forEach(m=>addMsg(m.role==="user"?"user":"ai",m.content));

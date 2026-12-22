@@ -29,6 +29,17 @@ Tanpa API key, API tetap menjawab dalam **mode demo** (chat memberi jawaban bant
    - `AI_API_BASE_URL` *(opsional)* — base URL API kompatibel OpenAI, default `https://api.openai.com/v1`.
 3. **Redeploy** project (Deployments → ⋯ → Redeploy). Indikator di halaman utama berubah menjadi “API AI terhubung”.
 
+### Opsi gratis: Groq (tanpa kartu kredit)
+
+Chat AI bisa jadi AI penuh secara gratis memakai Groq:
+
+1. Daftar di [console.groq.com](https://console.groq.com), buka **API Keys** → **Create API Key**.
+2. Di Vercel → Settings → Environment Variables, tambahkan satu variabel saja:
+   - `GROQ_API_KEY` = API key Groq kamu
+3. Redeploy. KRYZEN otomatis memakai base URL `https://api.groq.com/openai/v1` dan model `openai/gpt-oss-20b` (bisa diganti lewat `AI_MODEL`).
+
+Tanpa API key apa pun, chat tetap menjawab dengan otak demo bawaan: hitung matematika, tanggal/jam, ide konten, caption, tips bisnis, dasar coding, pantun, motivasi, dan panduan fitur.
+
 > ⚠️ Jangan pernah menulis API key di kode / repo. Selalu lewat Environment Variables.
 
 ## Deploy
