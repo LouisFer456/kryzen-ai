@@ -218,6 +218,28 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
 .dlMedia{display:grid;gap:10px;margin-top:16px}
 .dlItem{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .urlBox{margin-top:16px;padding:16px;border-radius:14px;background:rgba(61,220,151,.07);border:1px solid rgba(61,220,151,.35);word-break:break-all;line-height:1.7}
+
+/* Musik / Spotify */
+#musicBar{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;max-width:min(420px,calc(100vw - 28px));padding:10px 14px 10px 10px;border-radius:999px;background:rgba(16,16,23,.92);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#musicBar img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:var(--surface2)}
+#musicBar.playing img{animation:spinDisc 7s linear infinite}
+@keyframes spinDisc{to{transform:rotate(360deg)}}
+#musicMeta{min-width:0;flex:1}
+#musicTitle{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicArtist{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.musicBtn{width:42px;height:42px;flex:none;border-radius:50%;border:0;cursor:pointer;font-size:16px;color:#fff;background:linear-gradient(120deg,#1db954,#128c4a);box-shadow:0 8px 22px rgba(29,185,84,.45)}
+.musicBtn.ghost{background:var(--surface2);border:1px solid var(--line);box-shadow:none}
+#musicProgress{position:absolute;left:18px;right:18px;bottom:4px;height:3px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+#musicProgress i{display:block;height:100%;width:0;background:#1db954}
+@media(max-width:760px){#musicBar{bottom:calc(92px + env(safe-area-inset-bottom))}}
+.songGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+.songCard{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:13px;align-items:center}
+.songCard img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.songCard b{display:block;line-height:1.4}
+.songCard span{color:var(--muted);font-size:13px;line-height:1.5;display:block}
+.songCard .row{margin-top:9px}
+.songCard .btn{padding:8px 13px;font-size:13px}
+.spotifyEmbed{width:100%;height:352px;border:0;border-radius:18px;margin-top:16px;display:none}
 </style>
 </head>
 <body>
@@ -248,6 +270,7 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
   <button data-tab="gallery">🗂️ Galeri</button>
   <button data-tab="downloader">⬇️ Downloader</button>
   <button data-tab="tourl">🔗 ToURL</button>
+  <button data-tab="music">🎵 Musik</button>
   <button data-tab="developer">👨‍💻 Developer</button>
 </nav>
 
@@ -277,6 +300,7 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
     <button class="menu-card" onclick="openTab('osint')"><span class="ic">🕵️</span><b>OSINT Lacak QRIS</b><span>Baca isi kode QRIS: nama merchant, kota, acquirer, nominal, dan cek keaslian CRC.</span><span class="go">Lacak QRIS →</span></button>
     <button class="menu-card" onclick="openTab('downloader')"><span class="ic">⬇️</span><b>Downloader TikTok &amp; IG</b><span>Tempel link, unduh video tanpa watermark, foto, dan audio MP3.</span><span class="go">Buka Downloader →</span></button>
     <button class="menu-card" onclick="openTab('tourl')"><span class="ic">🔗</span><b>ToURL</b><span>Unggah foto/file, langsung jadi link publik siap dibagikan.</span><span class="go">Buat Link →</span></button>
+    <button class="menu-card" onclick="openTab('music')"><span class="ic">🎵</span><b>Musik &amp; Spotify</b><span>Putar lagu langsung di web, cari lagu favorit, dan sematkan playlist Spotify.</span><span class="go">Putar Musik →</span></button>
     <button class="menu-card" onclick="openTab('developer')"><span class="ic">👨‍💻</span><b>Developer</b><span>Kenalan dengan pembuat KRYZEN AI dan hubungi langsung lewat WhatsApp.</span><span class="go">Lihat Developer →</span></button>
     <button class="menu-card" onclick="openTab('tools')"><span class="ic">⚡</span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
     <button class="menu-card" onclick="openTab('gallery')"><span class="ic">🗂️</span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
@@ -542,12 +566,45 @@ canvas#vidCanvas{width:100%;height:auto;display:block;border-radius:14px;backgro
   </div>
 </section>
 
+
+<!-- MUSIK -->
+<section id="tab-music">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>🎵 Musik &amp; Spotify</h2>
+    <p class="sub">Cari lagu dan putar preview-nya langsung di KRYZEN AI, buka lagu yang sama di Spotify, atau tempel link Spotify untuk memutar embed resminya di sini. Musik juga bisa menyala saat kamu masuk dari layar welcome.</p>
+    <label for="musicQuery">Cari lagu / artis</label>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <input type="text" id="musicQuery" placeholder="Contoh: Hindia, Tulus, lofi chill, dangdut koplo…" style="flex:1">
+      <button class="btn primary" id="musicSearchBtn">🔍 Cari Lagu</button>
+    </div>
+    <div class="chips" id="musicChips" style="margin-top:14px"></div>
+    <div class="songGrid" id="songResults"></div>
+    <label for="spotifyLink">Tempel link Spotify (track / album / playlist)</label>
+    <div class="chatForm" style="position:static;background:none;border:0;padding:0">
+      <input type="text" id="spotifyLink" placeholder="https://open.spotify.com/playlist/…" style="flex:1">
+      <button class="btn" id="spotifyEmbedBtn">▶️ Putar Embed Spotify</button>
+    </div>
+    <iframe class="spotifyEmbed" id="spotifyEmbed" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify Embed"></iframe>
+  </div>
+</section>
+
 </main>
 
 <footer><b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc — edit foto berjalan 100% di browsermu, fotomu tidak diunggah ke server.<br>
 Chat &amp; gambar AI memakai API di <code>/api/chat</code> dan <code>/api/generate</code>. Pasang <code>AI_API_KEY</code> di Environment Variables Vercel untuk mode AI penuh. Desain diperbarui dengan Taste Skill.</footer>
 <div id="toast"></div>
 
+
+<div id="musicBar" aria-label="Pemutar musik KRYZEN AI">
+  <img id="musicCover" alt="Cover lagu">
+  <div id="musicMeta"><div id="musicTitle">Musik KRYZEN AI</div><div id="musicArtist">Ketuk ▶ untuk menyalakan lagu</div></div>
+  <button class="musicBtn ghost" id="musicPrev" title="Sebelumnya">⏮</button>
+  <button class="musicBtn" id="musicPlay" title="Putar / Jeda">▶️</button>
+  <button class="musicBtn ghost" id="musicNext" title="Berikutnya">⏭</button>
+  <div id="musicProgress"><i></i></div>
+</div>
+<audio id="musicAudio" preload="metadata"></audio>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1393,6 +1450,97 @@ async function uploadToUrl(file){
     toast("ToURL berhasil 🔗");
   }catch{box.innerHTML='<div class="qrisWarn">❌ Gagal mengunggah, coba lagi ya</div>'}
 }
+
+
+/* ---------- Musik & Spotify ---------- */
+const music={list:[],idx:0,started:false};
+const mAudio=$("#musicAudio");
+async function searchMusic(q,limit){
+  const url="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&entity=song&limit="+(limit||24)+"&country=ID";
+  const r=await fetch(url);const d=await r.json();
+  return (d.results||[]).filter(x=>x.previewUrl).map(x=>({
+    title:x.trackName,artist:x.artistName,cover:(x.artworkUrl100||"").replace("100x100","300x300"),
+    preview:x.previewUrl,album:x.collectionName||""}));
+}
+function setMusicUI(song){
+  if(!song)return;
+  $("#musicTitle").textContent=song.title;
+  $("#musicArtist").textContent=song.artist;
+  $("#musicCover").src=song.cover;
+}
+async function playSong(i){
+  if(!music.list.length)return;
+  music.idx=(i+music.list.length)%music.list.length;
+  const song=music.list[music.idx];
+  setMusicUI(song);
+  if(mAudio.src!==song.preview)mAudio.src=song.preview;
+  try{await mAudio.play();music.started=true;
+    $("#musicPlay").textContent="⏸️";$("#musicBar").classList.add("playing");
+  }catch{$("#musicArtist").textContent="Ketuk ▶ untuk menyalakan lagu"}
+}
+function pauseMusic(){mAudio.pause();$("#musicPlay").textContent="▶️";$("#musicBar").classList.remove("playing")}
+$("#musicPlay").onclick=async()=>{
+  if(!music.list.length){await loadDefaultMusic()}
+  if(mAudio.paused)playSong(music.idx);else pauseMusic();
+};
+$("#musicNext").onclick=()=>playSong(music.idx+1);
+$("#musicPrev").onclick=()=>playSong(music.idx-1);
+mAudio.addEventListener("ended",()=>playSong(music.idx+1));
+mAudio.addEventListener("timeupdate",()=>{
+  if(mAudio.duration)$("#musicProgress").firstElementChild.style.width=(mAudio.currentTime/mAudio.duration*100)+"%";
+});
+async function loadDefaultMusic(){
+  try{
+    music.list=await searchMusic("lofi chill beats instrumental",20);
+    if(music.list.length)setMusicUI(music.list[0]);
+  }catch{}
+}
+loadDefaultMusic();
+// Musik menyala saat user mengetuk layar welcome (aturan browser: audio butuh interaksi)
+document.addEventListener("click",function welcomeMusic(e){
+  if(e.target.closest("#splash")){
+    document.removeEventListener("click",welcomeMusic);
+    setTimeout(async()=>{if(!music.list.length)await loadDefaultMusic();playSong(0)},350);
+  }
+});
+async function renderMusicSearch(q){
+  const box=$("#songResults");
+  box.innerHTML='<p class="sub">Mencari lagu…</p>';
+  try{
+    const songs=await searchMusic(q,24);
+    if(!songs.length){box.innerHTML='<p class="sub">Lagu tidak ditemukan, coba kata kunci lain ya.</p>';return}
+    music.list=songs;music.idx=0;setMusicUI(songs[0]);
+    box.innerHTML=songs.map((s,i)=>
+      '<div class="songCard"><img src="'+s.cover+'" alt="">'+
+      '<div style="min-width:0"><b>'+s.title.replace(/</g,"&lt;")+'</b><span>'+s.artist.replace(/</g,"&lt;")+'</span>'+
+      '<div class="row"><button class="btn primary" data-play="'+i+'">▶️ Putar</button>'+
+      '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://open.spotify.com/search/'+encodeURIComponent(s.title+" "+s.artist)+'">🟢 Spotify</a>'+
+      '</div></div></div>').join("");
+    box.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playSong(Number(b.dataset.play)));
+  }catch{box.innerHTML='<p class="sub">Gagal mencari lagu, periksa koneksi lalu coba lagi.</p>'}
+}
+$("#musicSearchBtn").onclick=()=>{
+  const q=$("#musicQuery").value.trim();
+  if(!q){toast("Tulis nama lagu/artis dulu 🎵");return}
+  renderMusicSearch(q);
+};
+$("#musicQuery").addEventListener("keydown",e=>{if(e.key==="Enter")$("#musicSearchBtn").click()});
+["Lofi Chill","Hindia","Tulus","Dangdut Koplo","Pop Indonesia","Jazz Santai"].forEach(q=>{
+  const c=document.createElement("button");c.className="chip";c.textContent=q;
+  c.onclick=()=>{$("#musicQuery").value=q;renderMusicSearch(q)};
+  $("#musicChips").appendChild(c);
+});
+renderMusicSearch("lofi chill");
+$("#spotifyEmbedBtn").onclick=()=>{
+  const link=$("#spotifyLink").value.trim();
+  const m=link.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
+  const frame=$("#spotifyEmbed");
+  if(!m){toast("Link Spotify tidak valid — tempel link track/album/playlist ya");return}
+  pauseMusic();
+  frame.src="https://open.spotify.com/embed/"+m[1]+"/"+m[2]+"?utm_source=generator&theme=0";
+  frame.style.display="block";
+  toast("Spotify dimuat 🟢 tekan play di player-nya");
+};
 
 </script>
 </body>
