@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -27,6 +27,7 @@ function showTab(name,push){
   window.scrollTo({top:0,behavior:"instant"});
   btn.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
   if(name==="gallery")renderGallery();
+  if(name==="berita"&&!beritaLoaded.detik&&typeof loadBerita==="function")loadBerita("detik");
   if(typeof pingActivity==="function")pingActivity(name);
   if(name==="bmkg"&&!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
 }
@@ -1034,3 +1035,107 @@ $("#igstalkBtn").onclick=()=>doStalk("ig");
 $("#ttstalkBtn").onclick=()=>doStalk("tt");
 $("#igstalkUser").addEventListener("keydown",e=>{if(e.key==="Enter")doStalk("ig")});
 $("#ttstalkUser").addEventListener("keydown",e=>{if(e.key==="Enter")doStalk("tt")});
+
+/* ---------- Cek Resi ---------- */
+$("#resiBtn").onclick=async()=>{
+  const courier=$("#resiCourier").value,resi=$("#resiNumber").value.trim();
+  const box=$("#resiResult"),btn=$("#resiBtn");
+  if(!resi){toast("Isi nomor resinya dulu ya");return}
+  btn.disabled=true;btn.textContent="Melacak…";
+  box.innerHTML="<p class='sub'>Melacak paket "+esc(resi)+"…</p>";
+  try{
+    const r=await fetch("/api/resi",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({courier,resi})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Resi tidak ditemukan");
+    const x=d.data||{};
+    const history=x.history||x.histories||x.tracking||[];
+    box.innerHTML=
+      '<div class="infoGrid">'+
+      '<div class="infoItem"><small>Status</small><b>'+esc(x.status||x.currentStatus||"-")+'</b></div>'+
+      '<div class="infoItem"><small>Ekspedisi</small><b>'+esc(x.courier||$("#resiCourier").selectedOptions[0].textContent)+'</b></div>'+
+      '<div class="infoItem"><small>Pengirim</small><b>'+esc(x.sender||x.shipper||"-")+'</b></div>'+
+      '<div class="infoItem"><small>Tujuan</small><b>'+esc(x.destination||x.receiver||x.recipient||"-")+'</b></div>'+
+      '</div>'+
+      (history.length?'<h3 style="margin:20px 0 10px">Riwayat Perjalanan</h3>'+
+        history.map(hh=>{
+          const when=hh.date||hh.datetime||hh.time||hh.timestamp||"";
+          const what=hh.description||hh.desc||hh.status||hh.note||"";
+          const where=hh.location||hh.city||"";
+          return '<div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)">'+
+            '<span style="color:var(--accent)">●</span><div><b>'+esc(what)+'</b>'+
+            '<div class="sub" style="margin:2px 0 0">'+esc(when)+(where?" · "+esc(where):"")+'</div></div></div>';
+        }).join("")
+      :'<p class="sub" style="margin-top:14px">Riwayat perjalanan belum tersedia dari ekspedisi.</p>');
+  }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
+  btn.disabled=false;btn.textContent="Lacak";
+};
+$("#resiNumber").addEventListener("keydown",e=>{if(e.key==="Enter")$("#resiBtn").click()});
+
+/* ---------- Hapus Background ---------- */
+let bgFileObj=null,bgOutBlob=null,bgOutUrl=null;
+$("#bgDrop").onclick=()=>$("#bgFile").click();
+$("#bgFile").onchange=()=>{
+  const f=$("#bgFile").files[0];if(!f)return;
+  bgFileObj=f;
+  const img=$("#bgBefore");img.src=URL.createObjectURL(f);img.style.display="block";
+  $("#bgAfter").style.display="none";$("#bgActions").style.display="none";
+  $("#bgStatus").textContent="Foto siap. Tekan Hapus Background.";
+};
+$("#bgBtn").onclick=async()=>{
+  if(!bgFileObj){toast("Upload foto dulu ya");return}
+  const btn=$("#bgBtn");btn.disabled=true;
+  const status=$("#bgStatus");
+  status.textContent="Menyiapkan AI penghapus background… (unduhan model pertama bisa 1-2 menit, jangan tutup halaman)";
+  try{
+    const mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
+    const removeBackground=mod.removeBackground||mod.default;
+    status.textContent="AI sedang menghapus background fotomu…";
+    bgOutBlob=await removeBackground(bgFileObj,{
+      progress:(key,current,total)=>{
+        if(total)status.textContent="Menyiapkan AI… "+Math.round(current/total*100)+"%";
+      }
+    });
+    if(bgOutUrl)URL.revokeObjectURL(bgOutUrl);
+    bgOutUrl=URL.createObjectURL(bgOutBlob);
+    const img=$("#bgAfter");img.src=bgOutUrl;img.style.display="block";
+    $("#bgDownload").href=bgOutUrl;
+    $("#bgActions").style.display="flex";
+    status.textContent="Selesai — background terhapus, hasil PNG transparan siap diunduh.";
+    toast("Background terhapus");
+  }catch(e){
+    status.textContent="Gagal memproses foto ini. Coba foto lain atau periksa koneksi internetmu ya.";
+  }
+  btn.disabled=false;
+};
+$("#bgShare").onclick=async()=>{
+  if(!bgOutBlob){toast("Hapus background dulu ya");return}
+  const file=new File([bgOutBlob],"kryzen-tanpa-background.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Tanpa Background KRYZEN AI"})}catch(e){}
+  }else toast("Browser ini tidak bisa bagikan file — pakai tombol Unduh ya");
+};
+
+/* ---------- Berita Terkini ---------- */
+let beritaLoaded={};
+async function loadBerita(source){
+  const box=$("#beritaList");
+  box.innerHTML="<p class='sub'>Memuat berita terbaru…</p>";
+  try{
+    const r=await fetch("/api/berita?source="+encodeURIComponent(source));
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memuat berita");
+    beritaLoaded[source]=true;
+    box.innerHTML=d.items.map(it=>{
+      const when=it.date?new Date(it.date).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+      return '<a href="'+esc(it.link)+'" target="_blank" rel="noopener" style="display:flex;gap:14px;text-decoration:none;color:inherit;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px">'+
+        (it.image?'<img src="'+esc(it.image)+'" alt="" loading="lazy" style="width:104px;height:78px;object-fit:cover;border-radius:12px;flex:none">':"")+
+        '<div><b style="line-height:1.4">'+esc(it.title)+'</b>'+
+        '<div class="sub" style="margin:5px 0 0;font-size:13px">'+esc(d.source)+(when?" · "+esc(when):"")+'</div></div></a>';
+    }).join("");
+  }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
+}
+$$("#beritaSources .chip").forEach(c=>c.onclick=()=>{
+  $$("#beritaSources .chip").forEach(x=>x.classList.toggle("active",x===c));
+  loadBerita(c.dataset.source);
+});
