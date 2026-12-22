@@ -206,7 +206,7 @@ function addMsg(role,text,note,image){
   box.appendChild(div);box.scrollTop=box.scrollHeight;return div;
 }
 if(chatHistory.length)chatHistory.forEach(m=>addMsg(m.role==="user"?"user":"ai",m.content));
-else addMsg("ai","Halo! Aku KRYZEN AI ✨ Tanya apa saja, kirim foto untuk kubaca, atau suruh aku membuat foto/video — contoh: "buatkan foto kucing oranye di pantai" atau "bikin video kota neon saat hujan". Mau mulai dari mana?");
+else addMsg("ai","Halo! Aku KRYZEN AI ✨ Tanya apa saja, kirim foto untuk kubaca, atau suruh aku membuat foto/video — contoh: buatkan foto kucing oranye di pantai, atau bikin video kota neon saat hujan. Mau mulai dari mana?");
 function localReply(q){
   const s=q.toLowerCase();
   if(/halo|hai|hello|hi\b/.test(s))return"Halo juga! 👋 Aku KRYZEN AI. Mau kubantu apa hari ini — edit foto, ide kreatif, coding, atau bisnis?";
