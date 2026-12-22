@@ -340,19 +340,34 @@ module.exports = async (req, res) => {
           { type: "image_url", image_url: { url: m.image } },
         ] }
       : { role: m.role, content: m.content });
-    const upstream = await fetch(`${base}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...upstreamMessages],
-        temperature: 0.8,
-      }),
-    });
-    const data = await upstream.json().catch(() => ({}));
+    const visionModels = process.env.AI_VISION_MODEL
+      ? [process.env.AI_VISION_MODEL]
+      : groq
+        ? ["meta-llama/llama-4-scout-17b-16e-instruct",
+           "meta-llama/llama-4-maverick-17b-128e-instruct",
+           "llama-3.2-11b-vision-preview",
+           "llama-3.2-90b-vision-preview"]
+        : [model];
+    const modelsToTry = hasImage ? visionModels : [model];
+    let upstream = null, data = {}, usedModel = model;
+    for (const tryModel of modelsToTry) {
+      usedModel = tryModel;
+      upstream = await fetch(`${base}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: tryModel,
+          messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...upstreamMessages],
+          temperature: 0.8,
+        }),
+      });
+      data = await upstream.json().catch(() => ({}));
+      if (upstream.ok) break;
+      if (![400, 404, 422].includes(upstream.status)) break;
+    }
     if (!upstream.ok) {
       // Jangan tampilkan error mentah ke pengguna; tetap beri jawaban demo.
       return res.status(200).json({
@@ -367,7 +382,7 @@ module.exports = async (req, res) => {
       data.choices && data.choices[0] && data.choices[0].message
         ? data.choices[0].message.content
         : demoReply(messages, mode) || fallbackReply("", mode);
-    return res.status(200).json({ reply, provider: "api", model });
+    return res.status(200).json({ reply, provider: "api", model: usedModel });
   } catch (err) {
     return res.status(200).json({
       reply: "Maaf, ada gangguan sesaat di server. Coba kirim lagi ya 🙏",
