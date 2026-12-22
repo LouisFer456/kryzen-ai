@@ -60,4 +60,6 @@ api/generate.js   # POST /api/generate
 vercel.json       # konfigurasi Vercel
 ```
 
+Desain antarmuka diperbarui mengikuti [Taste Skill](https://www.tasteskill.dev) (`design-taste-frontend`, MIT) — skill desain untuk AI coding agent yang terpasang di Muse, bukan plugin website, jadi tidak ada file skill besar yang ikut ter-deploy.
+
 Dibuat dengan ❤️ oleh KRYZEN AI.
