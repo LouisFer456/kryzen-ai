@@ -332,7 +332,7 @@ module.exports = async (req, res) => {
     const base = (process.env.AI_API_BASE_URL || (groq ? "https://api.groq.com/openai/v1" : "https://api.openai.com/v1")).replace(/\/$/, "");
     const hasImage = messages.some((m) => m.image);
     const model = hasImage
-      ? process.env.AI_VISION_MODEL || (groq ? "meta-llama/llama-4-scout-17b-16e-instruct" : "gpt-4o-mini")
+      ? process.env.AI_VISION_MODEL || (groq ? "qwen/qwen3.8-27b" : "gpt-4o-mini")
       : process.env.AI_MODEL || (groq ? "openai/gpt-oss-20b" : "gpt-4o-mini");
     const upstreamMessages = messages.map((m) => m.image
       ? { role: m.role, content: [
@@ -343,10 +343,7 @@ module.exports = async (req, res) => {
     const visionModels = process.env.AI_VISION_MODEL
       ? [process.env.AI_VISION_MODEL]
       : groq
-        ? ["meta-llama/llama-4-scout-17b-16e-instruct",
-           "meta-llama/llama-4-maverick-17b-128e-instruct",
-           "llama-3.2-11b-vision-preview",
-           "llama-3.2-90b-vision-preview"]
+        ? ["qwen/qwen3.8-27b", "qwen/qwen3.6-27b"]
         : [model];
     const modelsToTry = hasImage ? visionModels : [model];
     let upstream = null, data = {}, usedModel = model;
