@@ -1082,29 +1082,64 @@ $("#bgFile").onchange=()=>{
   $("#bgAfter").style.display="none";$("#bgActions").style.display="none";
   $("#bgStatus").textContent="Foto siap. Tekan Hapus Background.";
 };
+let bgSegmenter=null;
+async function bgDownscale(file,maxSide){
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
+  if(scale>=1)return file;
+  const c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
+}
 $("#bgBtn").onclick=async()=>{
   if(!bgFileObj){toast("Upload foto dulu ya");return}
   const btn=$("#bgBtn");btn.disabled=true;
   const status=$("#bgStatus");
-  status.textContent="Menyiapkan AI penghapus background… (unduhan model pertama bisa 1-2 menit, jangan tutup halaman)";
   try{
-    const mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
-    const removeBackground=mod.removeBackground||mod.default;
-    status.textContent="AI sedang menghapus background fotomu…";
-    bgOutBlob=await removeBackground(bgFileObj,{
-      progress:(key,current,total)=>{
-        if(total)status.textContent="Menyiapkan AI… "+Math.round(current/total*100)+"%";
+    status.textContent="Menyiapkan foto…";
+    const small=await bgDownscale(bgFileObj,1280);
+    if(!bgSegmenter){
+      status.textContent="Mengunduh model AI ringan (sekali saja, sekitar 25 MB)…";
+      const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm");
+      env.allowLocalModels=false;
+      bgSegmenter=await pipeline("background-removal","Xenova/modnet",{
+        dtype:"q8",
+        progress_callback:(p)=>{
+          if(p.status==="progress"&&p.total){
+            status.textContent="Mengunduh model AI… "+Math.round(p.loaded/p.total*100)+"%";
+          }
+        }
+      });
+    }
+    status.textContent="AI sedang menghapus background…";
+    await new Promise(r=>setTimeout(r,60));
+    const url=URL.createObjectURL(small);
+    const output=await bgSegmenter(url);
+    URL.revokeObjectURL(url);
+    const img=Array.isArray(output)?output[0]:output;
+    if(img.toBlob){
+      bgOutBlob=await img.toBlob();
+    }else{
+      const c=img.toCanvas?img.toCanvas():document.createElement("canvas");
+      if(!img.toCanvas){
+        c.width=img.width;c.height=img.height;
+        const ctx=c.getContext("2d");
+        const data=new ImageData(new Uint8ClampedArray(img.data),img.width,img.height);
+        ctx.putImageData(data,0,0);
       }
-    });
+      bgOutBlob=await new Promise(r=>c.toBlob(r,"image/png"));
+    }
     if(bgOutUrl)URL.revokeObjectURL(bgOutUrl);
     bgOutUrl=URL.createObjectURL(bgOutBlob);
-    const img=$("#bgAfter");img.src=bgOutUrl;img.style.display="block";
+    const el=$("#bgAfter");el.src=bgOutUrl;el.style.display="block";
     $("#bgDownload").href=bgOutUrl;
     $("#bgActions").style.display="flex";
     status.textContent="Selesai — background terhapus, hasil PNG transparan siap diunduh.";
     toast("Background terhapus");
   }catch(e){
-    status.textContent="Gagal memproses foto ini. Coba foto lain atau periksa koneksi internetmu ya.";
+    bgSegmenter=null;
+    status.textContent="Gagal memproses foto ini. Periksa koneksi internetmu lalu coba lagi ya — model AI perlu diunduh sekali.";
   }
   btn.disabled=false;
 };
