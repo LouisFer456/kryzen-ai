@@ -757,13 +757,13 @@ function proceduralArt(prompt,style,orient){
   for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(sunX,sunY,sunR*(1.25+i*.22),rand()*3,rand()*3+2.4);ctx.stroke()}
   ctx.textAlign="center";ctx.fillStyle="rgba(255,255,255,.92)";ctx.font=`900 ${Math.round(w*.045)}px system-ui`;
   ctx.fillText("KRYZEN AI",w/2,h-w*.045);
-  $("#genInfo").textContent=`Karya prosedural KRYZEN dari: “${prompt}” (${style}). Pasang AI_API_KEY di Vercel untuk gambar dari model AI.`;
+  $("#genInfo").textContent=`⚠️ Server gambar AI sedang sibuk, ini karya cadangan (bukan hasil promptmu). Tekan Create Foto lagi untuk mencoba ulang: “${prompt}”`;
 }
 $("#genBtn").onclick=async()=>{
   const prompt=$("#genPrompt").value.trim();
   if(!prompt){toast("Tulis deskripsi gambarnya dulu ya ✨");return}
   const style=$("#genStyle").value,orient=$("#genOrient").value,btn=$("#genBtn");
-  btn.disabled=true;btn.textContent="⏳ Membuat gambar…";
+  btn.disabled=true;btn.textContent="⏳ AI sedang membuat foto sesuai promptmu…";
   try{
     const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({prompt,style,orientation:orient})});
@@ -771,12 +771,12 @@ $("#genBtn").onclick=async()=>{
     if(d.image){
       const img=new Image();img.crossOrigin="anonymous";
       img.onload=()=>{const cv=$("#genCanvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;
-        cv.getContext("2d").drawImage(img,0,0);$("#genInfo").textContent="Gambar AI dari: “"+prompt+"” ("+style+")";toast("Gambar AI selesai ✨")};
+        cv.getContext("2d").drawImage(img,0,0);$("#genInfo").textContent="✅ Foto AI sesuai promptmu: “"+prompt+"” ("+style+")";toast("Foto AI selesai ✨")};
       img.onerror=()=>proceduralArt(prompt,style,orient);
       img.src=d.image;
     }else{proceduralArt(prompt,style,orient);toast("Gambar selesai ✨ (mode demo)")}
   }catch{proceduralArt(prompt,style,orient);toast("Gambar selesai ✨ (mode lokal)")}
-  btn.disabled=false;btn.textContent="✨ Buat Gambar";
+  btn.disabled=false;btn.textContent="✨ Create Foto";
 };
 $("#genDownload").onclick=()=>download($("#genCanvas"),"kryzen-ai-gambar.png","image/png");
 $("#genSave").onclick=()=>{const cv=$("#genCanvas"),t=document.createElement("canvas");
@@ -946,7 +946,7 @@ vidDrop.ondrop=e=>{e.preventDefault();vidDrop.classList.remove("over");if(e.data
 vidFile.onchange=()=>{if(vidFile.files[0])loadVidImage(vidFile.files[0])};
 function loadVidImage(file){
   const img=new Image();
-  img.onload=()=>{vid.img=img;toast("Foto video dimuat 🎬");drawVidFrame(0)};
+  img.onload=()=>{vid.img=img;vid.fromUpload=true;toast("Foto video dimuat 🎬");drawVidFrame(0)};
   img.src=URL.createObjectURL(file);
 }
 function vidSize(){
@@ -983,6 +983,7 @@ function drawVidFrame(t){ // t 0..1
     const shade=vctx.createLinearGradient(0,H*.55,0,H);
     shade.addColorStop(0,"transparent");shade.addColorStop(1,"rgba(0,0,0,.72)");
     vctx.fillStyle=shade;vctx.fillRect(0,0,W,H);
+    if(prompt)drawOverlay(W,H,t,prompt);
   }
   const text=($("#vidText").value||"").trim()||(prompt?prompt.split(/[,.]/)[0].slice(0,42):"KRYZEN AI");
   const appear=Math.min(1,t*3);
@@ -1003,7 +1004,7 @@ function drawVidFrame(t){ // t 0..1
   vctx.fillText("MADE WITH KRYZEN AI · @kryzensz/LouisOffc",W/2,H*0.955);
   vctx.restore();
 }
-function playVidPreview(){
+async function playVidPreview(){ await ensureVidImage();
   cancelAnimationFrame(vid.anim);
   const dur=Number($("#vidDur").value)*1000,start=performance.now();
   const step=now=>{const t=Math.min(1,(now-start)/dur);drawVidFrame(t);
@@ -1019,7 +1020,7 @@ $("#vidRecordBtn").onclick=async()=>{
   if(!("MediaRecorder" in window)||!vidCanvas.captureStream){
     info.textContent="Browser ini belum mendukung perekaman video. Coba Chrome/Edge terbaru ya.";return;
   }
-  btn.disabled=true;bar.style.display="block";
+  btn.disabled=true;await ensureVidImage();bar.style.display="block";
   const dur=Number($("#vidDur").value);
   info.textContent="Merekam video "+dur+" detik… jangan pindah tab ya 🎬";
   const stream=vidCanvas.captureStream(30);
@@ -1233,7 +1234,7 @@ $("#vidEnhance").onclick=async()=>{
   }catch{toast("Gagal menghubungi AI, coba lagi ya")}
   btn.disabled=false;btn.textContent="🪄 Perbagus Prompt pakai AI";
 };
-$("#vidPrompt").addEventListener("input",()=>drawVidFrame(0.35));
+$("#vidPrompt").addEventListener("input",()=>{if(!vid.fromUpload)vid.img=null;drawVidFrame(0.35)});
 
 
 /* ---------- Developer ---------- */
@@ -1241,6 +1242,57 @@ $("#copyWa").onclick=async()=>{try{await navigator.clipboard.writeText("62899098
 fetch("/api/health").then(r=>r.json()).then(d=>{
   $("#devApiStatus").textContent=d.aiConfigured?("AI penuh aktif · "+d.model):"Mode pintar bawaan";
 }).catch(()=>{$("#devApiStatus").textContent="API tidak terjangkau"});
+
+
+/* Video dari prompt: buat foto AI sesuai prompt, lalu animasikan */
+vid.promptCache={prompt:"",img:null};
+async function ensureVidImage(){
+  const prompt=($("#vidPrompt").value||"").trim();
+  if(!prompt||vid.img&&vid.fromUpload) return true;
+  if(vid.promptCache.prompt===prompt&&vid.promptCache.img){vid.img=vid.promptCache.img;return true}
+  $("#vidInfo").textContent="AI sedang membuat adegan sesuai promptmu: “"+prompt+"”…";
+  try{
+    const orient=$("#vidRatio").value==="landscape"?"landscape":$("#vidRatio").value==="square"?"square":"portrait";
+    const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,style:"Sinematik",orientation:orient})});
+    const d=await r.json();
+    if(d.image){
+      await new Promise((res,rej)=>{const img=new Image();
+        img.onload=()=>{vid.img=img;vid.fromUpload=false;vid.promptCache={prompt,img};res()};
+        img.onerror=rej;img.src=d.image});
+      $("#vidInfo").textContent="Adegan AI siap sesuai promptmu. Menganimasikan…";
+      return true;
+    }
+  }catch{}
+  $("#vidInfo").textContent="Server gambar AI sibuk — memakai adegan animasi bawaan dari promptmu.";
+  vid.img=null;return false;
+}
+function drawOverlay(W,H,t,prompt){
+  const sc=sceneFromPrompt(prompt);const R=rng(hashSeed(prompt||"kryzen"));
+  const particle=(n,fn)=>{for(let i=0;i<n;i++)fn(R(),R(),R())};
+  if(sc.rain)particle(150,(a,b,c)=>{const x=((a+t*.25)%1)*W,y=((b+t*1.6)%1)*H;
+    vctx.strokeStyle="rgba(170,215,255,.6)";vctx.lineWidth=1.7;
+    vctx.beginPath();vctx.moveTo(x,y);vctx.lineTo(x-7,y+26+c*16);vctx.stroke()});
+  if(sc.snow)particle(130,(a,b,c)=>{const x=((a+Math.sin(t*3+b*9)*.02)%1)*W,y=((b+t*.35)%1)*H;
+    vctx.globalAlpha=.5+c*.5;vctx.fillStyle="#fff";vctx.beginPath();vctx.arc(x,y,2+c*4,0,7);vctx.fill();vctx.globalAlpha=1});
+  if(sc.fire)particle(120,(a,b,c)=>{const x=a*W+Math.sin(t*5+b*9)*18,y=H-((b+t*.8)%1)*H*.85;
+    vctx.globalAlpha=.35+c*.6;vctx.fillStyle=c>.6?"#ffb347":"#ff7b2f";
+    vctx.beginPath();vctx.arc(x,y,2+c*6,0,7);vctx.fill();vctx.globalAlpha=1});
+  if(sc.sakura||sc.forest)particle(70,(a,b,c)=>{const x=((a+t*.18)%1)*W,y=((b+t*.42)%1)*H;
+    vctx.save();vctx.translate(x,y);vctx.rotate(t*4+b*9);vctx.globalAlpha=.55+c*.45;
+    vctx.fillStyle=sc.sakura?"#ffb7d5":"#7dd87d";vctx.beginPath();vctx.ellipse(0,0,7+c*6,4+c*3,0,0,7);vctx.fill();vctx.restore();vctx.globalAlpha=1});
+  if(sc.hearts)particle(40,(a,b,c)=>{const x=a*W+Math.sin(t*3+b*8)*22,y=H-((b+t*.5)%1)*H*.9,s=8+c*16;
+    vctx.save();vctx.translate(x,y);vctx.globalAlpha=.5+c*.5;vctx.fillStyle="#ff4d8d";
+    vctx.beginPath();vctx.moveTo(0,s*.9);vctx.bezierCurveTo(-s*1.3,0,-s*.6,-s,0,-s*.35);
+    vctx.bezierCurveTo(s*.6,-s,s*1.3,0,0,s*.9);vctx.fill();vctx.restore();vctx.globalAlpha=1});
+  if(sc.bubbles)particle(80,(a,b,c)=>{const x=a*W+Math.sin(t*4+b*8)*14,y=H-((b+t*.45)%1)*H;
+    vctx.strokeStyle="rgba(170,230,255,.65)";vctx.lineWidth=1.6;
+    vctx.beginPath();vctx.arc(x,y,3+c*11,0,7);vctx.stroke()});
+  if(sc.stars||sc.city||sc.gold)particle(90,(a,b,c)=>{const x=a*W,y=((b+t*.22)%1)*H;
+    vctx.globalAlpha=.25+.75*Math.abs(Math.sin(t*5+b*10));
+    vctx.fillStyle=sc.gold?"#ffd76a":"#cfe6ff";vctx.beginPath();vctx.arc(x,y,1.5+c*3.5,0,7);vctx.fill();vctx.globalAlpha=1});
+  if(sc.lightning&&Math.sin(t*22)>0.86){vctx.fillStyle="rgba(220,230,255,.25)";vctx.fillRect(0,0,W,H)}
+}
 
 </script>
 </body>
