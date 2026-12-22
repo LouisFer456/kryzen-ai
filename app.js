@@ -291,11 +291,6 @@ $("#toolBtn").onclick=async()=>{
   toast("Selesai — "+results.length+" hasil dibuat ✨");
 };
 
-/* Gambar contoh awal di kanvas generate */
-proceduralArt("kristal ungu cyan premium di langit malam","Cyberpunk Neon","square");
-$("#genInfo").textContent="Contoh karya KRYZEN AI — tulis deskripsimu lalu tekan Buat Gambar.";
-draw();
-
 /* ---------- OSINT QRIS (parser EMVCo) ---------- */
 function parseTLV(s){
   const out={}; let i=0;
@@ -402,57 +397,6 @@ $("#copyWa").onclick=async()=>{try{await navigator.clipboard.writeText("62899098
 fetch("/api/health").then(r=>r.json()).then(d=>{
   $("#devApiStatus").textContent=d.aiConfigured?("AI penuh aktif · "+d.model):"Mode pintar bawaan";
 }).catch(()=>{$("#devApiStatus").textContent="API tidak terjangkau"});
-
-
-/* Video dari prompt: buat foto AI sesuai prompt, lalu animasikan */
-vid.promptCache={prompt:"",img:null};
-async function ensureVidImage(){
-  const prompt=($("#vidPrompt").value||"").trim();
-  if(!prompt||vid.img&&vid.fromUpload) return true;
-  if(vid.promptCache.prompt===prompt&&vid.promptCache.img){vid.img=vid.promptCache.img;return true}
-  $("#vidInfo").textContent="AI sedang membuat adegan sesuai promptmu: “"+prompt+"”…";
-  try{
-    const orient=$("#vidRatio").value==="landscape"?"landscape":$("#vidRatio").value==="square"?"square":"portrait";
-    const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({prompt,style:"Sinematik",orientation:orient})});
-    const d=await r.json();
-    if(d.image){
-      await new Promise((res,rej)=>{const img=new Image();
-        img.onload=()=>{vid.img=img;vid.fromUpload=false;vid.promptCache={prompt,img};res()};
-        img.onerror=rej;img.src=d.image});
-      $("#vidInfo").textContent="Adegan AI siap sesuai promptmu. Menganimasikan…";
-      return true;
-    }
-  }catch{}
-  $("#vidInfo").textContent="Server gambar AI sibuk — memakai adegan animasi bawaan dari promptmu.";
-  vid.img=null;return false;
-}
-function drawOverlay(W,H,t,prompt){
-  const sc=sceneFromPrompt(prompt);const R=rng(hashSeed(prompt||"kryzen"));
-  const particle=(n,fn)=>{for(let i=0;i<n;i++)fn(R(),R(),R())};
-  if(sc.rain)particle(150,(a,b,c)=>{const x=((a+t*.25)%1)*W,y=((b+t*1.6)%1)*H;
-    vctx.strokeStyle="rgba(170,215,255,.6)";vctx.lineWidth=1.7;
-    vctx.beginPath();vctx.moveTo(x,y);vctx.lineTo(x-7,y+26+c*16);vctx.stroke()});
-  if(sc.snow)particle(130,(a,b,c)=>{const x=((a+Math.sin(t*3+b*9)*.02)%1)*W,y=((b+t*.35)%1)*H;
-    vctx.globalAlpha=.5+c*.5;vctx.fillStyle="#fff";vctx.beginPath();vctx.arc(x,y,2+c*4,0,7);vctx.fill();vctx.globalAlpha=1});
-  if(sc.fire)particle(120,(a,b,c)=>{const x=a*W+Math.sin(t*5+b*9)*18,y=H-((b+t*.8)%1)*H*.85;
-    vctx.globalAlpha=.35+c*.6;vctx.fillStyle=c>.6?"#ffb347":"#ff7b2f";
-    vctx.beginPath();vctx.arc(x,y,2+c*6,0,7);vctx.fill();vctx.globalAlpha=1});
-  if(sc.sakura||sc.forest)particle(70,(a,b,c)=>{const x=((a+t*.18)%1)*W,y=((b+t*.42)%1)*H;
-    vctx.save();vctx.translate(x,y);vctx.rotate(t*4+b*9);vctx.globalAlpha=.55+c*.45;
-    vctx.fillStyle=sc.sakura?"#ffb7d5":"#7dd87d";vctx.beginPath();vctx.ellipse(0,0,7+c*6,4+c*3,0,0,7);vctx.fill();vctx.restore();vctx.globalAlpha=1});
-  if(sc.hearts)particle(40,(a,b,c)=>{const x=a*W+Math.sin(t*3+b*8)*22,y=H-((b+t*.5)%1)*H*.9,s=8+c*16;
-    vctx.save();vctx.translate(x,y);vctx.globalAlpha=.5+c*.5;vctx.fillStyle="#ff4d8d";
-    vctx.beginPath();vctx.moveTo(0,s*.9);vctx.bezierCurveTo(-s*1.3,0,-s*.6,-s,0,-s*.35);
-    vctx.bezierCurveTo(s*.6,-s,s*1.3,0,0,s*.9);vctx.fill();vctx.restore();vctx.globalAlpha=1});
-  if(sc.bubbles)particle(80,(a,b,c)=>{const x=a*W+Math.sin(t*4+b*8)*14,y=H-((b+t*.45)%1)*H;
-    vctx.strokeStyle="rgba(170,230,255,.65)";vctx.lineWidth=1.6;
-    vctx.beginPath();vctx.arc(x,y,3+c*11,0,7);vctx.stroke()});
-  if(sc.stars||sc.city||sc.gold)particle(90,(a,b,c)=>{const x=a*W,y=((b+t*.22)%1)*H;
-    vctx.globalAlpha=.25+.75*Math.abs(Math.sin(t*5+b*10));
-    vctx.fillStyle=sc.gold?"#ffd76a":"#cfe6ff";vctx.beginPath();vctx.arc(x,y,1.5+c*3.5,0,7);vctx.fill();vctx.globalAlpha=1});
-  if(sc.lightning&&Math.sin(t*22)>0.86){vctx.fillStyle="rgba(220,230,255,.25)";vctx.fillRect(0,0,W,H)}
-}
 
 
 /* ---------- Downloader TikTok & Instagram ---------- */
