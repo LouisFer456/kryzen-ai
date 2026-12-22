@@ -9,12 +9,12 @@ function unescapeHtml(s) {
     .replace(/\\u0026/g, "&").replace(/\\\//g, "/");
 }
 
-async function fetchText(url, ms) {
+async function fetchText(url, ms, ua) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms || 20000);
   try {
     const r = await fetch(url, { signal: ctrl.signal, redirect: "follow",
-      headers: { "User-Agent": UA, "Accept-Language": "id-ID,id;q=0.9,en;q=0.8" } });
+      headers: { "User-Agent": ua || UA, "Accept-Language": "id-ID,id;q=0.9,en;q=0.8" } });
     return { ok: r.ok, status: r.status, text: await r.text().catch(() => ""), url: r.url };
   } catch { return { ok: false, status: 0, text: "", url }; }
   finally { clearTimeout(timer); }
@@ -57,8 +57,17 @@ function metaContent(html, prop) {
 async function instagram(url) {
   const media = [];
   let title = "Postingan Instagram", cover = "";
-  // 1) Halaman publik Instagram: og:image + pola video di HTML
-  const page = await fetchText(url, 25000);
+  // 1) Halaman publik Instagram: og:image + pola video di HTML.
+  //    Coba beberapa User-Agent; bot crawler biasanya dapat og tags.
+  let page = await fetchText(url, 20000, "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)");
+  if (!page.text.includes("og:image")) {
+    const alt = await fetchText(url, 20000);
+    if (alt.text.includes("og:image") || alt.text.length > page.text.length) page = alt;
+  }
+  if (!page.text.includes("og:image")) {
+    const embed = await fetchText(url.replace(/\/?$/, "/embed/"), 20000, "Twitterbot/1.0");
+    if (embed.text.includes("og:image")) page = embed;
+  }
   if (page.text) {
     cover = metaContent(page.text, "og:image");
     title = metaContent(page.text, "og:title") || title;
