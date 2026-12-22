@@ -1172,95 +1172,128 @@ $("#fpsFile").onchange=()=>{
     $("#fpsStatus").textContent="Pilih target FPS lalu tekan Boost.";
   };
 };
+async function fpsSeek(v,t){
+  return new Promise(resolve=>{
+    let done=false;
+    const finish=()=>{if(!done){done=true;resolve()}};
+    v.onseeked=finish;
+    v.currentTime=Math.min(t,Math.max(0,v.duration-0.001));
+    setTimeout(finish,900);
+  });
+}
 $("#fpsBtn").onclick=async()=>{
   const v=$("#fpsSrc");
   if(!fpsFileObj||!v.videoWidth){toast("Upload video dulu ya");return}
-  if(!window.MediaRecorder){toast("Browser ini tidak mendukung perekaman video");return}
   const btn=$("#fpsBtn");btn.disabled=true;
   pauseMusic();
   $("#fpsActions").style.display="none";$("#fpsOut").style.display="none";
-  // Resolusi proses dibatasi supaya tidak lag: target FPS tinggi = resolusi lebih ringan
-  const maxSide=fpsTarget>120?854:fpsTarget>60?960:1280;
-  const scale=Math.min(1,maxSide/Math.max(v.videoWidth,v.videoHeight));
-  const W=Math.max(2,Math.round(v.videoWidth*scale/2)*2),H=Math.max(2,Math.round(v.videoHeight*scale/2)*2);
-  const canvas=$("#fpsCanvas");canvas.width=W;canvas.height=H;canvas.style.display="block";
-  const ctx=canvas.getContext("2d",{alpha:false});
-  const prev=document.createElement("canvas");prev.width=W;prev.height=H;
-  const pctx=prev.getContext("2d",{alpha:false});
-  let hasPrev=false,lastSrcTime=-1,framesDrawn=0;
-  // Stream manual: kita yang menentukan kapan frame dikirim (requestFrame)
-  const canvasStream=canvas.captureStream(0);
-  const videoTrack=canvasStream.getVideoTracks()[0];
-  const outStream=new MediaStream([videoTrack]);
-  // Suara asli ikut direkam
-  let audioCtx=null;
+  $("#fpsProgressWrap").style.display="block";$("#fpsProgress").style.width="0%";
+  const status=$("#fpsStatus");
   try{
-    const srcStream=v.captureStream?v.captureStream():(v.mozCaptureStream?v.mozCaptureStream():null);
-    if(srcStream){
-      srcStream.getAudioTracks().forEach(t=>outStream.addTrack(t));
-    }
-  }catch(e){}
-  if(outStream.getAudioTracks().length===0){
+    if(!window.VideoEncoder)throw new Error("no-webcodecs");
+    status.textContent="Menyiapkan encoder offline (tanpa playback, jadi tidak lag)…";
+    const {Muxer,ArrayBufferTarget}=await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm");
+    const maxSide=fpsTarget>120?854:fpsTarget>60?960:1280;
+    const scale=Math.min(1,maxSide/Math.max(v.videoWidth,v.videoHeight));
+    const W=Math.max(2,Math.round(v.videoWidth*scale/2)*2),H=Math.max(2,Math.round(v.videoHeight*scale/2)*2);
+    const canvas=$("#fpsCanvas");canvas.width=W;canvas.height=H;canvas.style.display="block";
+    const ctx=canvas.getContext("2d",{alpha:false});
+    const frameA=document.createElement("canvas");frameA.width=W;frameA.height=H;
+    const frameB=document.createElement("canvas");frameB.width=W;frameB.height=H;
+    const actx=frameA.getContext("2d",{alpha:false}),bctx=frameB.getContext("2d",{alpha:false});
+    // Dekode audio asli
+    let audioBuffer=null;
     try{
-      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      const dest=audioCtx.createMediaStreamDestination();
-      const source=audioCtx.createMediaElementSource(v);
-      source.connect(dest);source.connect(audioCtx.destination);
-      dest.stream.getAudioTracks().forEach(t=>outStream.addTrack(t));
-    }catch(e){}
-  }
-  const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]
-    .find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}});
-  const bitrate=fpsTarget>120?6000000:8000000;
-  const rec=new MediaRecorder(outStream,{mimeType:mime,videoBitsPerSecond:bitrate,audioBitsPerSecond:128000});
-  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  const done=new Promise(r=>rec.onstop=r);
-  $("#fpsProgressWrap").style.display="block";
-  $("#fpsStatus").textContent="Memproses ke "+fpsTarget+" FPS ("+W+"×"+H+")… suara asli ikut direkam. Jangan tutup halaman ini.";
-  v.pause();v.muted=false;v.volume=0.0001;v.currentTime=0;
-  await new Promise(r=>{v.onseeked=r;setTimeout(r,700)});
-  rec.start(250);
-  const intervalMs=1000/fpsTarget;
-  let phase=0;
-  const timer=setInterval(()=>{
-    if(v.ended)return;
-    phase=(phase+1)%2;
-    if(hasPrev&&v.currentTime===lastSrcTime){
-      // frame sumber belum berganti: buat frame antara (blend) agar FPS benar-benar bertambah
-      ctx.globalAlpha=1;ctx.drawImage(prev,0,0);
-      ctx.globalAlpha=0.5;ctx.drawImage(v,0,0,W,H);
-      ctx.globalAlpha=1;
-    }else{
-      ctx.drawImage(v,0,0,W,H);
-      pctx.drawImage(v,0,0,W,H);hasPrev=true;lastSrcTime=v.currentTime;
+      const ab=await fpsFileObj.arrayBuffer();
+      const tmpCtx=new (window.AudioContext||window.webkitAudioContext)();
+      audioBuffer=await tmpCtx.decodeAudioData(ab.slice(0));
+      await tmpCtx.close();
+    }catch(e){audioBuffer=null}
+    const muxer=new Muxer({
+      target:new ArrayBufferTarget(),
+      video:{codec:"avc",width:W,height:H},
+      audio:audioBuffer?{codec:"aac",numberOfChannels:Math.min(2,audioBuffer.numberOfChannels),sampleRate:audioBuffer.sampleRate}:undefined,
+      fastStart:"in-memory",
+    });
+    const venc=new VideoEncoder({
+      output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),
+      error:e=>{throw e},
+    });
+    venc.configure({codec:"avc1.640028",width:W,height:H,bitrate:fpsTarget>120?6000000:9000000,framerate:fpsTarget});
+    let aenc=null;
+    if(audioBuffer&&window.AudioEncoder){
+      aenc=new AudioEncoder({
+        output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),
+        error:()=>{},
+      });
+      aenc.configure({codec:"mp4a.40.2",numberOfChannels:Math.min(2,audioBuffer.numberOfChannels),sampleRate:audioBuffer.sampleRate,bitrate:128000});
     }
-    if(videoTrack.requestFrame)videoTrack.requestFrame();
-    framesDrawn++;
-    const pct=v.duration?Math.min(100,v.currentTime/v.duration*100):0;
-    $("#fpsProgress").style.width=pct+"%";
-  },intervalMs);
-  const t0=performance.now();
-  try{await v.play()}catch(e){}
-  await new Promise(r=>{v.onended=r});
-  clearInterval(timer);
-  ctx.drawImage(v,0,0,W,H);
-  if(videoTrack.requestFrame)videoTrack.requestFrame();
-  await new Promise(r=>setTimeout(r,200));
-  rec.stop();await done;
-  if(audioCtx)try{await audioCtx.close()}catch(e){}
-  const elapsed=(performance.now()-t0)/1000;
-  const actualFps=elapsed>0?Math.round(framesDrawn/elapsed):fpsTarget;
-  fpsOutBlob=new Blob(chunks,{type:mime||"video/webm"});
-  if(fpsOutUrl)URL.revokeObjectURL(fpsOutUrl);
-  fpsOutUrl=URL.createObjectURL(fpsOutBlob);
-  const out=$("#fpsOut");out.src=fpsOutUrl;out.style.display="block";
-  const ext=(mime||"").includes("mp4")?"mp4":"webm";
-  const dl=$("#fpsDownload");
-  dl.href=fpsOutUrl;dl.download="kryzen-"+fpsTarget+"fps."+ext;
-  $("#fpsActions").style.display="flex";
-  $("#fpsProgress").style.width="100%";
-  $("#fpsStatus").textContent="Selesai — target "+fpsTarget+" FPS, frame terkirim ±"+actualFps+" FPS ("+framesDrawn+" frame), suara asli dipertahankan. Ukuran "+(fpsOutBlob.size/1048576).toFixed(1)+" MB ("+ext.toUpperCase()+").";
-  toast("Video "+fpsTarget+" FPS selesai, suara tetap ada");
+    const duration=v.duration;
+    const srcFps=30;
+    const totalOut=Math.max(1,Math.round(duration*fpsTarget));
+    v.pause();v.muted=true;
+    let idxA=-1,idxB=-1;
+    const grab=async(idx,targetCtx)=>{
+      await fpsSeek(v,idx/srcFps);
+      targetCtx.drawImage(v,0,0,W,H);
+    };
+    for(let i=0;i<totalOut;i++){
+      const t=i/fpsTarget;
+      const pos=t*srcFps;
+      const a=Math.floor(pos),b=Math.min(a+1,Math.floor(duration*srcFps));
+      const frac=pos-a;
+      if(a!==idxA){await grab(a,actx);idxA=a;idxB=-1}
+      if(frac>0.02&&b!==a){
+        if(b!==idxB){await grab(b,bctx);idxB=b}
+        ctx.globalAlpha=1;ctx.drawImage(frameA,0,0);
+        ctx.globalAlpha=frac;ctx.drawImage(frameB,0,0);
+        ctx.globalAlpha=1;
+      }else{
+        ctx.drawImage(frameA,0,0);
+      }
+      const frame=new VideoFrame(canvas,{timestamp:Math.round(t*1e6),duration:Math.round(1e6/fpsTarget)});
+      venc.encode(frame,{keyFrame:i% (fpsTarget*2)===0});
+      frame.close();
+      if(i%5===0||i===totalOut-1){
+        $("#fpsProgress").style.width=Math.round(i/totalOut*100)+"%";
+        status.textContent="Memproses offline "+fpsTarget+" FPS — frame "+(i+1)+"/"+totalOut+" ("+Math.round(i/totalOut*100)+"%). Layar pratinjau memang diam, itu normal.";
+        await new Promise(r=>setTimeout(r,0));
+        while(venc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,30));
+      }
+    }
+    await venc.flush();venc.close();
+    if(aenc&&audioBuffer){
+      status.textContent="Menambahkan suara asli…";
+      const ch=Math.min(2,audioBuffer.numberOfChannels);
+      const sr=audioBuffer.sampleRate;
+      const chunkFrames=1024;
+      for(let off=0;off<audioBuffer.length;off+=chunkFrames){
+        const n=Math.min(chunkFrames,audioBuffer.length-off);
+        const data=new Float32Array(n*ch);
+        for(let c=0;c<ch;c++){
+          const src=audioBuffer.getChannelData(c);
+          for(let s=0;s<n;s++)data[s*ch+c]=src[off+s];
+        }
+        const ad=new AudioData({format:"f32",sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(off/sr*1e6),data});
+        aenc.encode(ad);ad.close();
+      }
+      await aenc.flush();aenc.close();
+    }
+    muxer.finalize();
+    fpsOutBlob=new Blob([muxer.target.buffer],{type:"video/mp4"});
+    if(fpsOutUrl)URL.revokeObjectURL(fpsOutUrl);
+    fpsOutUrl=URL.createObjectURL(fpsOutBlob);
+    const out=$("#fpsOut");out.src=fpsOutUrl;out.style.display="block";
+    const dl=$("#fpsDownload");
+    dl.href=fpsOutUrl;dl.download="kryzen-"+fpsTarget+"fps.mp4";
+    $("#fpsActions").style.display="flex";
+    $("#fpsProgress").style.width="100%";
+    status.textContent="Selesai — video "+fpsTarget+" FPS ("+totalOut+" frame, "+W+"×"+H+")"+(audioBuffer?", suara asli dipertahankan":"")+". Ukuran "+(fpsOutBlob.size/1048576).toFixed(1)+" MB (MP4).";
+    toast("Video "+fpsTarget+" FPS selesai");
+  }catch(err){
+    status.textContent="Mode offline tidak didukung browser ini. Coba pakai Chrome terbaru, atau turunkan target ke 60 FPS dan video yang lebih pendek.";
+    toast("Gagal memproses — coba Chrome terbaru / target 60 FPS");
+  }
   btn.disabled=false;
 };
 $("#fpsSaveGallery").onclick=()=>{
