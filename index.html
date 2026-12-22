@@ -363,6 +363,27 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .scoreBar{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
 .scoreBar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
 .gempaMag{font-family:Sora,sans-serif;font-size:52px;font-weight:800;line-height:1;color:#ff8a5c}
+
+/* Perapian anti-slop & bugfix */
+body{padding-bottom:104px}
+body.chat-active{padding-bottom:0}
+.icSvg{width:17px;height:17px;flex:none;vertical-align:-3px;margin-right:7px}
+.cardSvg{width:26px;height:26px;color:var(--accent)}
+.menu-card .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.28);margin-bottom:16px;font-size:0}
+.btn.primary,nav button.active{background:var(--accent);border-color:transparent;box-shadow:none}
+header{max-width:1240px;margin:0 auto}
+nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;white-space:nowrap}
+#toast{pointer-events:none;max-width:min(92vw,480px)}
+#musicFab{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(16,16,23,.94);color:#1db954;font-size:22px;cursor:pointer;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+@media(max-width:760px){
+  #musicFab{bottom:calc(92px + env(safe-area-inset-bottom))}
+  body{padding-bottom:168px}
+  body.chat-active{padding-bottom:0}
+}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.qrisItem b{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -384,22 +405,22 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 
 
 <nav>
-  <button data-tab="home" class="active">🏠 Beranda</button>
-  <button data-tab="studio">🖼️ Studio Foto</button>
-  <button data-tab="chat">💬 Chat AI</button>
-  <button data-tab="generate">🎨 Create Foto</button>
-  <button data-tab="video">🎬 Create Video</button>
-  <button data-tab="osint">🕵️ OSINT QRIS</button>
-  <button data-tab="tools">⚡ Tools AI</button>
-  <button data-tab="gallery">🗂️ Galeri</button>
-  <button data-tab="downloader">⬇️ Downloader</button>
-  <button data-tab="tourl">🔗 ToURL</button>
-  <button data-tab="music">🎵 Musik</button>
-  <button data-tab="plat">🚗 Cek Plat</button>
-  <button data-tab="bmkg">🌦️ BMKG</button>
-  <button data-tab="gps">📍 GPS</button>
-  <button data-tab="phishing">🛡️ Cek Phishing</button>
-  <button data-tab="developer">👨‍💻 Developer</button>
+  <button data-tab="home" class="active"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Beranda</button>
+  <button data-tab="studio"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Studio Foto</button>
+  <button data-tab="chat"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>Chat AI</button>
+  <button data-tab="generate"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>Create Foto</button>
+  <button data-tab="video"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg>Create Video</button>
+  <button data-tab="osint"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg>OSINT QRIS</button>
+  <button data-tab="tools"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.6 5L3 17.4V21h3.6l5.9-5.9a4 4 0 0 0 5-5.6l-2.8 2.8-2.4-.7-.7-2.4Z"/></svg>Tools AI</button>
+  <button data-tab="gallery"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3"/></svg>Galeri</button>
+  <button data-tab="downloader"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>Downloader</button>
+  <button data-tab="tourl"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-5.7-5.7L12 6.6"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 5.7 5.7L12 17.4"/></svg>ToURL</button>
+  <button data-tab="music"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Musik</button>
+  <button data-tab="plat"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.5L19 16"/><rect x="4" y="16" width="16" height="3.5" rx="1"/><circle cx="7.5" cy="17.7" r=".6"/><circle cx="16.5" cy="17.7" r=".6"/></svg>Cek Plat</button>
+  <button data-tab="bmkg"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18Z"/><path d="M8 21l.7-2M12.5 21l.7-2M17 21l.7-2"/></svg>BMKG</button>
+  <button data-tab="gps"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>GPS</button>
+  <button data-tab="phishing"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg>Cek Phishing</button>
+  <button data-tab="developer"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16"/></svg>Developer</button>
 </nav>
 
 <main>
@@ -421,21 +442,21 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 </header>
 
   <div class="menu-grid">
-    <button class="menu-card" onclick="openTab('studio')"><span class="ic">🖼️</span><b>Studio Foto</b><span>Edit foto HD premium: filter, slider, crop, teks, bingkai, unduh resolusi penuh.</span><span class="go">Buka Studio →</span></button>
-    <button class="menu-card" onclick="openTab('chat')"><span class="ic">💬</span><b>Chat AI</b><span>Ngobrol dan tanya apa saja ke AI: umum, kreatif, coding, dan bisnis.</span><span class="go">Mulai Chat →</span></button>
-    <button class="menu-card" onclick="openTab('generate')"><span class="ic">🎨</span><b>Create Foto AI</b><span>Ubah teks jadi gambar AI dengan pilihan gaya dan orientasi.</span><span class="go">Create Foto →</span></button>
-    <button class="menu-card" onclick="openTab('video')"><span class="ic">🎬</span><b>Create Video</b><span>Ubah foto atau teks jadi video animasi sinematik, siap unduh untuk Reels/TikTok.</span><span class="go">Create Video →</span></button>
-    <button class="menu-card" onclick="openTab('osint')"><span class="ic">🕵️</span><b>OSINT Lacak QRIS</b><span>Baca isi kode QRIS: nama merchant, kota, acquirer, nominal, dan cek keaslian CRC.</span><span class="go">Lacak QRIS →</span></button>
-    <button class="menu-card" onclick="openTab('downloader')"><span class="ic">⬇️</span><b>Downloader TikTok &amp; IG</b><span>Tempel link, unduh video tanpa watermark, foto, dan audio MP3.</span><span class="go">Buka Downloader →</span></button>
-    <button class="menu-card" onclick="openTab('tourl')"><span class="ic">🔗</span><b>ToURL</b><span>Unggah foto/file, langsung jadi link publik siap dibagikan.</span><span class="go">Buat Link →</span></button>
-    <button class="menu-card" onclick="openTab('music')"><span class="ic">🎵</span><b>Musik &amp; Spotify</b><span>Putar lagu langsung di web, cari lagu favorit, dan sematkan playlist Spotify.</span><span class="go">Putar Musik →</span></button>
-    <button class="menu-card" onclick="openTab('plat')"><span class="ic">🚗</span><b>Cek Plat Nomor</b><span>Kenali asal daerah kendaraan dari kode plat nomor Indonesia.</span><span class="go">Cek Plat →</span></button>
-    <button class="menu-card" onclick="openTab('bmkg')"><span class="ic">🌦️</span><b>BMKG: Cuaca &amp; Gempa</b><span>Prakiraan cuaca kota-kota besar dan info gempa terkini resmi BMKG.</span><span class="go">Lihat BMKG →</span></button>
-    <button class="menu-card" onclick="openTab('gps')"><span class="ic">📍</span><b>GPS Lokasiku</b><span>Lihat koordinat, alamat, kecepatan, dan bagikan lokasimu.</span><span class="go">Cek GPS →</span></button>
-    <button class="menu-card" onclick="openTab('phishing')"><span class="ic">🛡️</span><b>Cek Link Phishing</b><span>Periksa link mencurigakan sebelum diklik — umur domain, tiruan merek, dan lainnya.</span><span class="go">Cek Link →</span></button>
-    <button class="menu-card" onclick="openTab('developer')"><span class="ic">👨‍💻</span><b>Developer</b><span>Kenalan dengan pembuat KRYZEN AI dan hubungi langsung lewat WhatsApp.</span><span class="go">Lihat Developer →</span></button>
-    <button class="menu-card" onclick="openTab('tools')"><span class="ic">⚡</span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
-    <button class="menu-card" onclick="openTab('gallery')"><span class="ic">🗂️</span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
+    <button class="menu-card" onclick="openTab('studio')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg></span><b>Studio Foto</b><span>Edit foto HD premium: filter, slider, crop, teks, bingkai, unduh resolusi penuh.</span><span class="go">Buka Studio →</span></button>
+    <button class="menu-card" onclick="openTab('chat')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></span><b>Chat AI</b><span>Ngobrol dan tanya apa saja ke AI: umum, kreatif, coding, dan bisnis.</span><span class="go">Mulai Chat →</span></button>
+    <button class="menu-card" onclick="openTab('generate')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg></span><b>Create Foto AI</b><span>Ubah teks jadi gambar AI dengan pilihan gaya dan orientasi.</span><span class="go">Create Foto →</span></button>
+    <button class="menu-card" onclick="openTab('video')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg></span><b>Create Video</b><span>Ubah foto atau teks jadi video animasi sinematik, siap unduh untuk Reels/TikTok.</span><span class="go">Create Video →</span></button>
+    <button class="menu-card" onclick="openTab('osint')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg></span><b>OSINT Lacak QRIS</b><span>Baca isi kode QRIS: nama merchant, kota, acquirer, nominal, dan cek keaslian CRC.</span><span class="go">Lacak QRIS →</span></button>
+    <button class="menu-card" onclick="openTab('downloader')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg></span><b>Downloader TikTok &amp; IG</b><span>Tempel link, unduh video tanpa watermark, foto, dan audio MP3.</span><span class="go">Buka Downloader →</span></button>
+    <button class="menu-card" onclick="openTab('tourl')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-5.7-5.7L12 6.6"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 5.7 5.7L12 17.4"/></svg></span><b>ToURL</b><span>Unggah foto/file, langsung jadi link publik siap dibagikan.</span><span class="go">Buat Link →</span></button>
+    <button class="menu-card" onclick="openTab('music')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></span><b>Musik &amp; Spotify</b><span>Putar lagu langsung di web, cari lagu favorit, dan sematkan playlist Spotify.</span><span class="go">Putar Musik →</span></button>
+    <button class="menu-card" onclick="openTab('plat')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.5L19 16"/><rect x="4" y="16" width="16" height="3.5" rx="1"/><circle cx="7.5" cy="17.7" r=".6"/><circle cx="16.5" cy="17.7" r=".6"/></svg></span><b>Cek Plat Nomor</b><span>Kenali asal daerah kendaraan dari kode plat nomor Indonesia.</span><span class="go">Cek Plat →</span></button>
+    <button class="menu-card" onclick="openTab('bmkg')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18Z"/><path d="M8 21l.7-2M12.5 21l.7-2M17 21l.7-2"/></svg></span><b>BMKG: Cuaca &amp; Gempa</b><span>Prakiraan cuaca kota-kota besar dan info gempa terkini resmi BMKG.</span><span class="go">Lihat BMKG →</span></button>
+    <button class="menu-card" onclick="openTab('gps')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><b>GPS Lokasiku</b><span>Lihat koordinat, alamat, kecepatan, dan bagikan lokasimu.</span><span class="go">Cek GPS →</span></button>
+    <button class="menu-card" onclick="openTab('phishing')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg></span><b>Cek Link Phishing</b><span>Periksa link mencurigakan sebelum diklik — umur domain, tiruan merek, dan lainnya.</span><span class="go">Cek Link →</span></button>
+    <button class="menu-card" onclick="openTab('developer')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16"/></svg></span><b>Developer</b><span>Kenalan dengan pembuat KRYZEN AI dan hubungi langsung lewat WhatsApp.</span><span class="go">Lihat Developer →</span></button>
+    <button class="menu-card" onclick="openTab('tools')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.6 5L3 17.4V21h3.6l5.9-5.9a4 4 0 0 0 5-5.6l-2.8 2.8-2.4-.7-.7-2.4Z"/></svg></span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
+    <button class="menu-card" onclick="openTab('gallery')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3"/></svg></span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
   </div>
 </section>
 
@@ -545,7 +566,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Tools AI</h2>
-    <p class="sub">Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul — dibuatkan otomatis lewat API <code>/api/tools</code>, tanpa perlu API key.</p>
+    <p class="sub">Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul — dibuatkan otomatis, tinggal salin.</p>
     <label for="toolType">Jenis tool</label>
     <select id="toolType">
       <option value="caption">Caption foto</option>
@@ -637,7 +658,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-osint">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>🕵️ OSINT Lacak QRIS</h2>
+    <h2>OSINT Lacak QRIS</h2>
     <p class="sub">Unggah foto/screenshot kode QRIS atau tempel payload-nya. KRYZEN membaca data yang tertanam di dalam kode: nama merchant, kota, acquirer/penerbit, MPAN, ID merchant, nominal, dan memvalidasi checksum CRC untuk cek keaslian kode. Semua dibaca di browsermu — gambar tidak diunggah ke server.</p>
     <div class="drop" id="qrisDrop"><b>Unggah gambar QRIS</b><br>Klik atau seret screenshot/foto kode QRIS ke sini<input type="file" id="qrisFile" accept="image/*" hidden></div>
     <label for="qrisPayload">Atau tempel payload QRIS (teks diawali 000201…)</label>
@@ -668,8 +689,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   <div class="qrisGrid" style="margin-top:16px">
     <div class="qrisItem"><small>Website</small><b>kryzen-ai.vercel.app</b></div>
     <div class="qrisItem"><small>WhatsApp</small><b>628990983660</b></div>
-    <div class="qrisItem"><small>Status API AI</small><b id="devApiStatus">Memeriksa…</b></div>
-    <div class="qrisItem"><small>Teknologi</small><b>HTML · CSS · JavaScript · Vercel · Groq AI</b></div>
+    <div class="qrisItem"><small>Status AI</small><b id="devApiStatus">Memeriksa…</b></div>
+    <div class="qrisItem"><small>Fitur</small><b>16 tools dalam satu website</b></div>
   </div>
 </section>
 
@@ -678,7 +699,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-downloader">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>⬇️ Downloader TikTok &amp; Instagram</h2>
+    <h2>Downloader TikTok &amp; Instagram</h2>
     <p class="sub">Tempel link video/foto TikTok atau Instagram publik, lalu unduh videonya (TikTok tanpa watermark), foto, atau audionya. Gunakan hanya untuk konten milikmu atau yang kamu punya izin mengunduhnya.</p>
     <label for="dlUrl">Link TikTok / Instagram</label>
     <input type="text" id="dlUrl" placeholder="https://www.tiktok.com/@user/video/… atau https://www.instagram.com/reel/…">
@@ -694,7 +715,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-tourl">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>🔗 ToURL — File Jadi Link</h2>
+    <h2>ToURL — File Jadi Link</h2>
     <p class="sub">Unggah foto atau file (maks ±3,5 MB), KRYZEN mengunggahnya ke host publik dan memberimu link siap salin &amp; bagikan. Jangan unggah file pribadi/rahasia — siapa pun yang punya link bisa membukanya.</p>
     <div class="drop" id="tourlDrop"><b>Unggah file</b><br>Klik atau seret foto/file ke sini<input type="file" id="tourlFile" hidden></div>
     <div id="tourlResult"></div>
@@ -706,7 +727,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-music">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>🎵 Musik &amp; Spotify</h2>
+    <h2>Musik &amp; Spotify</h2>
     <p class="sub">Cari lagu dan putar preview-nya langsung di KRYZEN AI, buka lagu yang sama di Spotify, atau tempel link Spotify untuk memutar embed resminya di sini. Musik juga bisa menyala saat kamu masuk dari layar welcome.</p>
     <label for="musicQuery">Cari lagu / artis</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
@@ -729,7 +750,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-plat">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>🚗 Cek Plat Nomor</h2>
+    <h2>Cek Plat Nomor</h2>
     <p class="sub">Masukkan plat nomor kendaraan Indonesia untuk mengetahui daerah asal registrasinya dari kode wilayah.</p>
     <label for="platInput">Plat nomor</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
@@ -745,7 +766,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-bmkg">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>🌦️ BMKG: Cuaca &amp; Gempa</h2>
+    <h2>BMKG: Cuaca &amp; Gempa</h2>
     <p class="sub">Data resmi dari BMKG (Badan Meteorologi, Klimatologi, dan Geofisika), diperbarui langsung saat kamu membuka halaman ini.</p>
     <label for="bmkgCity">Prakiraan cuaca kota</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
@@ -771,7 +792,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-gps">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>📍 GPS Lokasiku</h2>
+    <h2>GPS Lokasiku</h2>
     <p class="sub">Tekan tombol di bawah, izinkan akses lokasi di browser, dan KRYZEN AI menampilkan koordinat serta alamatmu. Lokasi hanya dibaca di perangkatmu.</p>
     <div class="row">
       <button class="btn primary" id="gpsBtn">📍 Deteksi Lokasiku</button>
@@ -786,7 +807,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 <section id="tab-phishing">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
-    <h2>🛡️ Cek Link Phishing</h2>
+    <h2>Cek Link Phishing</h2>
     <p class="sub">Tempel link mencurigakan dari SMS/WA/email sebelum diklik. Kami periksa HTTPS, umur domain, tiruan nama merek, pemendek link, pengalihan, dan tanda penipuan lainnya.</p>
     <label for="phishInput">Link yang mau dicek</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
@@ -799,8 +820,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 
 </main>
 
-<footer><b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc — edit foto berjalan 100% di browsermu, fotomu tidak diunggah ke server.<br>
-Chat &amp; gambar AI memakai API di <code>/api/chat</code> dan <code>/api/generate</code>. Pasang <code>AI_API_KEY</code> di Environment Variables Vercel untuk mode AI penuh. Desain diperbarui dengan Taste Skill.</footer>
+<footer><b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc<br>Foto yang kamu edit diproses di perangkatmu sendiri. Gunakan fitur unduhan hanya untuk konten milikmu atau yang ada izinnya.</footer>
 <div id="toast"></div>
 
 
@@ -810,8 +830,10 @@ Chat &amp; gambar AI memakai API di <code>/api/chat</code> dan <code>/api/genera
   <button class="musicBtn ghost" id="musicPrev" title="Sebelumnya">⏮</button>
   <button class="musicBtn" id="musicPlay" title="Putar / Jeda">▶️</button>
   <button class="musicBtn ghost" id="musicNext" title="Berikutnya">⏭</button>
+  <button class="musicBtn ghost" id="musicClose" title="Sembunyikan pemutar" style="width:30px;height:30px;font-size:13px">✕</button>
   <div id="musicProgress"><i></i></div>
 </div>
+<button id="musicFab" title="Tampilkan pemutar musik" style="display:none">♪</button>
 <audio id="musicAudio" preload="metadata"></audio>
 <script>
 "use strict";
@@ -830,12 +852,30 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   splash.addEventListener("click",hide);
   setTimeout(hide,2400);
 })();
-$$("nav button").forEach(b=>b.onclick=()=>{
-  $$("nav button").forEach(x=>x.classList.toggle("active",x===b));
-  $$("main section").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
-  document.body.classList.toggle("chat-active",b.dataset.tab==="chat");
-  if(b.dataset.tab==="gallery")renderGallery();
+let bmkgLoaded=false;
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",generate:"Create Foto",video:"Create Video",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",developer:"Developer"};
+function showTab(name,push){
+  const btn=document.querySelector('nav button[data-tab="'+name+'"]');
+  if(!btn)return;
+  $$("nav button").forEach(x=>x.classList.toggle("active",x===btn));
+  $$("main section").forEach(s=>s.classList.toggle("active",s.id==="tab-"+name));
+  document.body.classList.toggle("chat-active",name==="chat");
+  document.title=(name==="home"?"KRYZEN AI":TAB_TITLES[name]+" · KRYZEN AI");
+  if(push!==false&&location.hash!=="#"+name)history.pushState({tab:name},"","#"+name);
+  window.scrollTo({top:0,behavior:"instant"});
+  btn.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+  if(name==="gallery")renderGallery();
+  if(name==="bmkg"&&!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
+}
+$$("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+window.addEventListener("popstate",()=>{
+  const name=(location.hash||"#home").slice(1);
+  showTab(TAB_TITLES[name]?name:"home",false);
 });
+(function(){
+  const name=(location.hash||"").slice(1);
+  if(TAB_TITLES[name]&&name!=="home")showTab(name,false);
+})();
 function openTab(name){document.querySelector(`nav button[data-tab="${name}"]`).click()}
 
 /* ---------- API status ---------- */
@@ -1006,11 +1046,11 @@ else addMsg("ai","Halo! Aku KRYZEN AI ✨ Tanya apa saja — ide konten, bantuan
 function localReply(q){
   const s=q.toLowerCase();
   if(/halo|hai|hello|hi\b/.test(s))return"Halo juga! 👋 Aku KRYZEN AI. Mau kubantu apa hari ini — edit foto, ide kreatif, coding, atau bisnis?";
-  if(/siapa|namamu|kamu/.test(s))return"Aku KRYZEN AI, asisten premium untuk edit foto HD, buat gambar, dan chat AI. Pasang AI_API_KEY di Vercel supaya jawabanku jadi AI penuh ya!";
+  if(/siapa|namamu|kamu/.test(s))return"Aku KRYZEN AI, asisten premium untuk edit foto HD, buat gambar, dan chat AI. Tanya apa saja, aku siap membantu!";
   if(/foto|edit|filter/.test(s))return"Untuk edit foto: buka tab 🎨 Studio Foto, unggah fotomu, coba filter Sinematik atau HDR, atur slider, lalu unduh HD PNG. Tombol Analisis Foto juga memberi saran edit otomatis!";
   if(/gambar|generate|buat.*ai/.test(s))return"Buka tab ✨ Buat Gambar AI, tulis deskripsinya sedetail mungkin (subjek + suasana + gaya), pilih orientasi, lalu tekan Buat Gambar.";
   if(/terima kasih|makasih|thanks/.test(s))return"Sama-sama! Senang bisa membantu 💜 Ada lagi yang mau dibuat?";
-  return`Pertanyaan bagus tentang “${q.slice(0,80)}”! Saat ini aku berjalan dalam mode demo. Pasang AI_API_KEY di Environment Variables Vercel (lihat README repo) supaya aku bisa menjawab dengan model AI penuh. Sementara itu, coba tanya soal edit foto atau buat gambar — aku siap membantu!`;
+  return`Pertanyaan bagus tentang “${q.slice(0,80)}”! Coba tanya dengan kata lain, atau manfaatkan menu lain: edit foto, buat gambar, cek plat, BMKG, dan lainnya.`;
 }
 let chatImage=null;
 $("#attachBtn").onclick=()=>$("#chatFile").click();
@@ -1693,7 +1733,11 @@ const mAudio=$("#musicAudio");
 async function searchMusic(q,limit){
   const url="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&entity=song&limit="+(limit||24)+"&country=ID";
   const r=await fetch(url);const d=await r.json();
-  return (d.results||[]).filter(x=>x.previewUrl).map(x=>({
+  const seen=new Set();
+  return (d.results||[]).filter(x=>x.previewUrl).filter(x=>{
+    const key=(x.trackName+"|"+x.artistName).toLowerCase();
+    if(seen.has(key))return false;seen.add(key);return true;
+  }).map(x=>({
     title:x.trackName,artist:x.artistName,cover:(x.artworkUrl100||"").replace("100x100","300x300"),
     preview:x.previewUrl,album:x.collectionName||""}));
 }
@@ -1719,6 +1763,8 @@ $("#musicPlay").onclick=async()=>{
   if(mAudio.paused)playSong(music.idx);else pauseMusic();
 };
 $("#musicNext").onclick=()=>playSong(music.idx+1);
+$("#musicClose").onclick=()=>{$("#musicBar").style.display="none";$("#musicFab").style.display="grid"};
+$("#musicFab").onclick=()=>{$("#musicBar").style.display="flex";$("#musicFab").style.display="none"};
 $("#musicPrev").onclick=()=>playSong(music.idx-1);
 mAudio.addEventListener("ended",()=>playSong(music.idx+1));
 mAudio.addEventListener("timeupdate",()=>{
@@ -1855,10 +1901,7 @@ async function loadBMKG(){
 }
 $("#bmkgBtn").onclick=loadBMKG;
 $("#bmkgCity").onchange=loadBMKG;
-let bmkgLoaded=false;
-document.querySelector('nav button[data-tab="bmkg"]').addEventListener("click",()=>{
-  if(!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
-});
+
 
 /* ---------- GPS ---------- */
 let gpsWatchId=null;
