@@ -124,7 +124,7 @@ $("#apkBuild").onclick=()=>{
 let bmkgLoaded=false;
 let animeLoaded=false,animeItems=[];
 let nfLoaded=false,nfItems=[];
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",testfn:"Test Function",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1548,7 +1548,6 @@ const MENU_INDEX=[
   ["webapk","Web to APK","Website jadi aplikasi Android install PWA"],
   ["anime","Nonton Anime","Cari anime trailer streaming One Piece Naruto"],
   ["netflix","Netflix","Film serial nonton Stranger Things Wednesday"],
-  ["testfn","Test Function","Tes uji semua fitur API sehat"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -2042,43 +2041,3 @@ function showNetflix(s){
 }
 $("#nfBtn").onclick=()=>loadNetflix($("#nfQ").value.trim());
 $("#nfQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nfBtn").click()});
-
-/* ---------- Test Function ---------- */
-const TESTS=[
-  ["Halaman Utama",async()=>{const r=await fetch("/");if(!r.ok)throw new Error("HTTP "+r.status);return "Terbuka normal"}],
-  ["Chat AI (Groq)",async()=>{const r=await fetch("/api/health");const d=await r.json();if(!d.aiConfigured)throw new Error("AI belum terkonfigurasi");return "Model "+d.model}],
-  ["Chat AI Menjawab",async()=>{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"Umum",messages:[{role:"user",content:"halo"}]})});const d=await r.json();if(!d.reply)throw new Error("Tidak ada balasan");return "Balasan diterima"}],
-  ["Tools AI",async()=>{const r=await fetch("/api/tools?type=caption&topic=kopi");const d=await r.json();if(!d.result&&!d.results&&!d.text)throw new Error("Hasil kosong");return "Caption berhasil dibuat"}],
-  ["Berita Terkini",async()=>{const r=await fetch("/api/berita?source=detik");const d=await r.json();if(!d.items||!d.items.length)throw new Error("Berita kosong");return d.items.length+" berita termuat"}],
-  ["Nonton Anime",async()=>{const r=await fetch("/api/berita?source=anime&q=naruto");const d=await r.json();if(!d.ok||!d.items.length)throw new Error("Katalog kosong");return d.items.length+" anime ditemukan"}],
-  ["Get Contact",async()=>{const r=await fetch("/api/stalk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"status"})});const d=await r.json();if(!d.ok)throw new Error("Tidak merespons");return d.verified?"Nama tag aktif":"Siap, menunggu verifikasi developer"}],
-  ["Cek Phishing",async()=>{const r=await fetch("/api/phishing",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:"https://www.google.com"})});const d=await r.json();if(d.score===undefined&&!d.verdict)throw new Error("Tidak ada vonis");return "Vonis: "+(d.verdict||d.score)}],
-  ["Login / Akun",async()=>{const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"me"})});if(r.status>=500)throw new Error("Server error");return "Server akun merespons"}],
-  ["Manifest Aplikasi (PWA)",async()=>{const r=await fetch("/manifest.webmanifest");const d=await r.json();if(!d.name)throw new Error("Manifest rusak");return d.name+" siap diinstall"}],
-  ["Translate",async()=>{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=id&tl=en&dt=t&q=halo");const d=await r.json();if(!d[0]||!d[0][0][0])throw new Error("Gagal menerjemahkan");return "halo → "+d[0][0][0]}],
-  ["Netflix Katalog",async()=>{const r=await fetch("https://api.tvmaze.com/search/shows?q=wednesday");const d=await r.json();if(!d.length)throw new Error("Katalog kosong");return d[0].show.name+" ditemukan"}],
-];
-$("#testBtn").onclick=async()=>{
-  const box=$("#testResults"),sum=$("#testSummary"),btn=$("#testBtn");
-  btn.disabled=true;btn.textContent="Sedang menguji…";
-  box.innerHTML="";let pass=0;
-  for(const [name,fn] of TESTS){
-    const row=document.createElement("div");
-    row.className="gcTag";
-    row.innerHTML="<b>"+esc(name)+"</b><span style='color:var(--muted)'>menguji…</span>";
-    box.appendChild(row);
-    const t0=performance.now();
-    try{
-      const note=await fn();
-      pass++;
-      row.innerHTML="<b>✅ "+esc(name)+"</b><span>"+esc(note)+" · "+Math.round(performance.now()-t0)+"ms</span>";
-    }catch(e){
-      row.innerHTML="<b>❌ "+esc(name)+"</b><span style='color:#f87171'>"+esc(e.message)+"</span>";
-    }
-    sum.innerHTML="Hasil sementara: <b>"+pass+"/"+TESTS.length+"</b> berfungsi";
-  }
-  sum.innerHTML=pass===TESTS.length
-    ?"🎉 Semua <b>"+pass+"/"+TESTS.length+"</b> fungsi sehat tanpa kendala!"
-    :"Hasil akhir: <b>"+pass+"/"+TESTS.length+"</b> berfungsi. Yang ❌ perlu diperbaiki developer.";
-  btn.disabled=false;btn.textContent="Jalankan Ulang Semua Tes";
-};
