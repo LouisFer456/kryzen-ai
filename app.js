@@ -2157,3 +2157,19 @@ function showSchool(s){
     if(name==="home")renderRecent();
   };
 })();
+
+/* ---------- Jam live ---------- */
+(function(){
+  const el=$("#liveClock");
+  if(!el)return;
+  const days=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  function tick(){
+    const d=new Date();
+    const pad=n=>String(n).padStart(2,"0");
+    el.innerHTML=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+
+      "<small>"+days[d.getDay()]+", "+d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear()+"</small>";
+  }
+  tick();
+  setInterval(tick,1000);
+})();

@@ -511,6 +511,9 @@ nav button:active{transform:scale(.96)}
 .recentChips button{cursor:pointer;font:inherit;font-weight:700;color:var(--text);background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:999px;padding:11px 17px;transition:transform .15s ease,border-color .15s ease}
 .recentChips button:hover{border-color:rgba(167,139,250,.6)}
 .recentChips button:active{transform:scale(.96)}
+
+.liveClock{font-family:Sora,Inter,sans-serif;font-size:clamp(34px,9vw,52px);font-weight:800;letter-spacing:.04em;margin:2px 0 12px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#e9d5ff,#f9a8d4,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.liveClock small{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-top:2px}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -582,6 +585,7 @@ nav button:active{transform:scale(.96)}
 <header>
   <img class="heroPhoto" src="/hero.webp" alt="Welcome to the KRYZEN AI">
   <p class="greeting" id="greeting"></p>
+  <p class="liveClock" id="liveClock"></p>
   <p class="kicker">Studio Foto &middot; Chat AI &middot; Tools Premium</p>
   <div class="logo">KRYZEN <em>AI</em></div>
   <p class="tagline">Edit foto jadi HD premium, ngobrol dengan AI, dan buat gambar dari teks — semuanya dalam satu studio, langsung dari browsermu.</p>
@@ -1294,6 +1298,6 @@ nav button:active{transform:scale(.96)}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798010373" defer></script>
+<script src="/app.js?v=1798010590" defer></script>
 </body>
 </html>
