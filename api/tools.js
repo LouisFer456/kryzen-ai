@@ -180,7 +180,7 @@ async function tgMusic(token, chatId, query) {
       form.append("parse_mode", "HTML");
       form.append("reply_markup", JSON.stringify({ inline_keyboard: kb }));
       const safe = (t.artistName + " - " + t.trackName).replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
-      form.append("audio", new Blob([audioBuf], { type: "audio/mpeg" }), safe + ".mp3");
+      form.append("audio", new Blob([audioBuf], { type: "audio/mp4" }), safe + ".m4a");
       if (cover) {
         const thumb = await (await fetch(cover)).arrayBuffer();
         form.append("thumbnail", new Blob([thumb], { type: "image/jpeg" }), "cover.jpg");
