@@ -170,10 +170,25 @@ async function tgMusic(token, chatId, query) {
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
     if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover, caption, parse_mode: "HTML", reply_markup: { inline_keyboard: kb } });
-    await tgCall(token, "sendAudio", {
-      chat_id: chatId, audio: t.previewUrl, title: t.trackName, performer: t.artistName,
-      caption: "▶️ " + t.trackName + " — " + t.artistName + " (preview)",
-    });
+    try {
+      const audioBuf = await (await fetch(t.previewUrl)).arrayBuffer();
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("title", t.trackName);
+      form.append("performer", t.artistName);
+      form.append("duration", "30");
+      form.append("caption", "▶️ <b>" + tgEsc(t.trackName) + "</b> — " + tgEsc(t.artistName));
+      form.append("parse_mode", "HTML");
+      const safe = (t.artistName + " - " + t.trackName).replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
+      form.append("audio", new Blob([audioBuf], { type: "audio/mpeg" }), safe + ".mp3");
+      if (cover) {
+        const thumb = await (await fetch(t.artworkUrl100)).arrayBuffer();
+        form.append("thumbnail", new Blob([thumb], { type: "image/jpeg" }), "cover.jpg");
+      }
+      await fetch("https://api.telegram.org/bot" + token + "/sendAudio", { method: "POST", body: form });
+    } catch (e) {
+      await tgCall(token, "sendAudio", { chat_id: chatId, audio: t.previewUrl, title: t.trackName, performer: t.artistName });
+    }
   } catch (e) {
     if (loadId) await tgEdit(token, chatId, loadId, "🎧 Musik lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK);
   }
