@@ -29,6 +29,12 @@ module.exports = async (req, res) => {
     } finally { clearTimeout(t); }
     if (!upstream.ok) return res.status(502).json({ error: "Link tidak bisa diakses (HTTP " + upstream.status + ")" });
     let type = upstream.headers.get("content-type") || "";
+    if (String(req.query.mode||"")==="web") {
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.length > 8*1024*1024) return res.status(413).json({error:"File terlalu besar"});
+      res.setHeader("Content-Type", type || "application/octet-stream");
+      return res.status(200).send(buf);
+    }
     if (!/^(image|video)\//i.test(type)) {
       // Halaman unduhan (mis. tmpfiles.org): cari link file aslinya di dalam halaman
       const html = await upstream.text().catch(() => "");

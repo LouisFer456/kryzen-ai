@@ -124,7 +124,7 @@ $("#apkBuild").onclick=()=>{
 let bmkgLoaded=false;
 let animeLoaded=false,animeItems=[];
 let nfLoaded=false,nfItems=[];
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",sekolah:"Data Sekolah",emas:"Emas & Crypto",kereta:"Jadwal Kereta",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",sekolah:"Data Sekolah",emas:"Emas & Crypto",cv:"Pembuat CV",cicilan:"Kalkulator Cicilan",webzip:"Web to ZIP",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1572,7 +1572,9 @@ const MENU_INDEX=[
   ["netflix","Netflix","Film serial nonton Stranger Things Wednesday"],
   ["sekolah","Dump Data Sekolah","NPSN Dapodik alamat akreditasi sekolah"],
   ["emas","Harga Emas & Crypto","Emas Antam Bitcoin BTC Ethereum USDT harga"],
-  ["kereta","Jadwal Kereta","KAI stasiun tiket kereta api"],
+  ["cv","Pembuat CV","CV lamaran kerja PDF resume"],
+  ["cicilan","Kalkulator Cicilan","Kredit cicilan bunga tenor DP"],
+  ["webzip","Web to ZIP","Unduh website jadi zip html"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -2394,32 +2396,119 @@ async function loadEmas(){
 }
 $("#emasRefresh").onclick=loadEmas;
 
-/* ---------- Jadwal Kereta ---------- */
-const STATIONS=[
-["GMR","Gambir, Jakarta"],["PSE","Pasar Senen, Jakarta"],["JNG","Jatinegara, Jakarta"],
-["BD","Bandung"],["KAC","Kiaracondong, Bandung"],["CN","Cirebon"],["PWT","Purwokerto"],
-["YK","Yogyakarta"],["LPN","Lempuyangan, Yogyakarta"],["SLO","Solo Balapan"],["SMT","Semarang Tawang"],
-["SMC","Semarang Poncol"],["SGU","Surabaya Gubeng"],["SBI","Surabaya Pasarturi"],["ML","Malang"],
-["KTA","Kutoarjo"],["KT","Kertosono"],["MN","Madiun"],["CP","Cilacap"],["BB","Brebes"],
-["TG","Tegal"],["PK","Pekalongan"],["KUT","Kutoarjo"],["CNP","Cirebon Prujakan"],["BKS","Bekasi"],
-["BOO","Bogor"],["DP","Depok"],["TSM","Tasikmalaya"],["JR","Jember"],["BW","Banyuwangi Kota"],
-["MDN","Medan"],["PD","Padang"],["PLB","Palembang"],["TNK","Tanjung Karang, Lampung"]
-];
-(function(){
-  const from=$("#trainFrom"),to=$("#trainTo"),date=$("#trainDate");
-  if(!from)return;
-  const opts=STATIONS.map(([code,name])=>'<option value="'+code+'">'+esc(name)+' ('+code+')</option>').join("");
-  from.innerHTML=opts;to.innerHTML=opts;
-  from.value="PSE";to.value="YK";
-  date.value=new Date().toISOString().slice(0,10);
-  date.min=date.value;
-  $("#trainBtn").onclick=()=>{
-    if(from.value===to.value){toast("Stasiun asal dan tujuan sama");return}
-    const fromName=STATIONS.find(s=>s[0]===from.value)[1];
-    const toName=STATIONS.find(s=>s[0]===to.value)[1];
-    $("#trainInfo").innerHTML='<div class="infoItem"><small>Rute pilihanmu</small><b>'+esc(fromName)+' → '+esc(toName)+'</b>'+
-      '<span style="display:block;font-size:13px;color:var(--muted)">'+esc(date.value)+' · kode '+from.value+' → '+to.value+'</span></div>';
-    window.open("https://booking.kai.id/","_blank","noopener");
-    toast("Membuka booking resmi KAI 🚂");
-  };
-})();
+/* ---------- Pembuat CV ---------- */
+function cvHTML(){
+  const v=id=>esc($("#"+id).value.trim());
+  const lines=id=>$("#"+id).value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const skills=$("#cvSkills").value.split(",").map(s=>s.trim()).filter(Boolean);
+  return '<h1 style="margin:0;font-size:28px">'+(v("cvName")||"Nama Kamu")+'</h1>'+
+    '<p style="margin:2px 0;color:#555;font-weight:700">'+(v("cvRole")||"Posisi")+'</p>'+
+    '<p style="margin:0;color:#555;font-size:14px">'+[v("cvEmail"),v("cvPhone"),v("cvCity")].filter(Boolean).join(" · ")+'</p>'+
+    (v("cvAbout")?'<h3 style="margin:20px 0 6px;border-bottom:2px solid #8b5cf6;padding-bottom:4px">Tentang Saya</h3><p style="margin:0">'+v("cvAbout")+'</p>':"")+
+    (lines("cvExp").length?'<h3 style="margin:20px 0 6px;border-bottom:2px solid #8b5cf6;padding-bottom:4px">Pengalaman Kerja</h3><ul style="margin:0;padding-left:20px">'+lines("cvExp").map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"")+
+    (lines("cvEdu").length?'<h3 style="margin:20px 0 6px;border-bottom:2px solid #8b5cf6;padding-bottom:4px">Pendidikan</h3><ul style="margin:0;padding-left:20px">'+lines("cvEdu").map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"")+
+    (skills.length?'<h3 style="margin:20px 0 6px;border-bottom:2px solid #8b5cf6;padding-bottom:4px">Keahlian</h3><p style="margin:0">'+skills.map(esc).join(" · ")+"</p>":"");
+}
+function renderCV(){$("#cvPreview").innerHTML=cvHTML()}
+["cvName","cvRole","cvEmail","cvPhone","cvCity","cvAbout","cvExp","cvEdu","cvSkills"].forEach(id=>{
+  $("#"+id).addEventListener("input",renderCV);
+});
+renderCV();
+$("#cvDownload").onclick=()=>{
+  const doc="<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'><title>CV "+esc($("#cvName").value||"")+"</title></head>"+
+    "<body style='font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#111;line-height:1.6'>"+cvHTML()+"</body></html>";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([doc],{type:"text/html"}));
+  a.download="CV-"+($("#cvName").value.trim()||"KRYZEN").replace(/\s+/g,"-")+".html";
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("CV terunduh 📄");
+};
+$("#cvPrint").onclick=()=>{
+  const w=window.open("","_blank");
+  w.document.write("<!DOCTYPE html><html><head><title>CV</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#111;line-height:1.6'>"+cvHTML()+"</body></html>");
+  w.document.close();w.focus();setTimeout(()=>w.print(),350);
+};
+
+/* ---------- Kalkulator Cicilan ---------- */
+$("#loanBtn").onclick=()=>{
+  const price=+$("#loanPrice").value||0,dp=+$("#loanDp").value||0;
+  const rate=(+$("#loanRate").value||0)/100/12,months=Math.max(1,+$("#loanMonths").value||0);
+  const principal=Math.max(0,price-dp);
+  if(!price||!months){toast("Isi harga dan tenor dulu");return}
+  const monthly=rate>0?principal*rate/(1-Math.pow(1+rate,-months)):principal/months;
+  const total=monthly*months,interest=total-principal;
+  const item=(k,val)=>'<div class="infoItem"><small>'+k+'</small><b>'+val+'</b></div>';
+  $("#loanResult").innerHTML=
+    item("Cicilan per Bulan",rp(monthly))+
+    item("Jumlah Pinjaman",rp(principal))+
+    item("Total Bunga",rp(interest))+
+    item("Total Bayar",rp(total+dp))+
+    item("Tenor",months+" bulan")+
+    item("Uang Muka",rp(dp));
+};
+
+/* ---------- Web to ZIP ---------- */
+let zipLib=null;
+function loadZipLib(){
+  if(zipLib)return zipLib;
+  zipLib=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+    s.onload=resolve;s.onerror=reject;
+    document.head.appendChild(s);
+  });
+  return zipLib;
+}
+$("#zipBtn").onclick=async()=>{
+  const raw=$("#zipUrl").value.trim();
+  const msg=$("#zipMsg"),btn=$("#zipBtn");
+  if(!raw){msg.textContent="Tempel link website dulu ya.";return}
+  let base;
+  try{base=new URL(/^https?:\/\//i.test(raw)?raw:"https://"+raw)}
+  catch(e){msg.textContent="Link tidak valid.";return}
+  btn.disabled=true;btn.textContent="Mengambil website…";
+  try{
+    await loadZipLib();
+    const fetchWeb=async url=>{
+      const r=await fetch("/api/media?mode=web&url="+encodeURIComponent(url));
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r;
+    };
+    const html=await (await fetchWeb(base.href)).text();
+    const zip=new JSZip();
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const assets=new Map();
+    doc.querySelectorAll("link[href],script[src],img[src]").forEach(el=>{
+      const attr=el.tagName==="LINK"?"href":"src";
+      const val=el.getAttribute(attr);
+      if(!val||val.startsWith("data:")||val.startsWith("#"))return;
+      try{
+        const abs=new URL(val,base.href);
+        if(abs.origin!==base.origin)return;
+        const name=abs.pathname.replace(/^\//,"")||"index.html";
+        if(!assets.has(abs.href))assets.set(abs.href,name);
+        el.setAttribute(attr,name);
+      }catch(e){}
+    });
+    zip.file("index.html","<!DOCTYPE html>\n"+doc.documentElement.outerHTML);
+    let done=0;
+    for(const [url,name] of assets){
+      if(done>=40)break;
+      msg.textContent="Mengambil aset "+(done+1)+"/"+Math.min(assets.size,40)+"…";
+      try{
+        const buf=await (await fetchWeb(url)).arrayBuffer();
+        zip.file(name,buf);done++;
+      }catch(e){}
+    }
+    msg.textContent="Membungkus ZIP…";
+    const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=base.hostname.replace(/^www\./,"")+".zip";
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    msg.textContent="Selesai! ZIP berisi index.html + "+done+" aset ("+Math.round(blob.size/1024)+" KB). Website yang butuh login/server tidak bisa dibungkus utuh.";
+  }catch(e){
+    msg.textContent="Gagal mengambil website itu. Pastikan link-nya publik dan bisa dibuka tanpa login.";
+  }
+  btn.disabled=false;btn.textContent="Buat ZIP Website";
+};
