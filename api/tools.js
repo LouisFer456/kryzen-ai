@@ -169,25 +169,24 @@ async function tgMusic(token, chatId, query) {
       [{ text: "⬅️ Kembali", callback_data: "menu" }],
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
-    try {
-      const audioBuf = await (await fetch(t.previewUrl)).arrayBuffer();
-      const form = new FormData();
-      form.append("chat_id", String(chatId));
-      form.append("title", t.trackName);
-      form.append("performer", t.artistName);
-      form.append("duration", "30");
-      form.append("caption", caption);
-      form.append("parse_mode", "HTML");
-      form.append("reply_markup", JSON.stringify({ inline_keyboard: kb }));
-      const safe = (t.artistName + " - " + t.trackName).replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
-      form.append("audio", new Blob([audioBuf], { type: "audio/mp4" }), safe + ".m4a");
-      if (cover) {
-        const thumb = await (await fetch(t.artworkUrl100)).arrayBuffer();
-        form.append("thumbnail", new Blob([thumb], { type: "image/jpeg" }), "cover.jpg");
-      }
-      const r = await (await fetch("https://api.telegram.org/bot" + token + "/sendAudio", { method: "POST", body: form })).json();
-      if (!r.ok) throw new Error("audio gagal");
-    } catch (e) {
+    const richHtml =
+      (cover ? '<img src="' + cover + '">' : "") +
+      '<audio src="' + t.previewUrl + '"></audio>' +
+      "<h3>🎧 " + tgEsc(t.trackName) + "</h3>" +
+      "<table><tr><th>Field</th><th>Value</th></tr>" +
+      "<tr><td>Judul</td><td>" + tgEsc(t.trackName) + "</td></tr>" +
+      "<tr><td>Artis</td><td>" + tgEsc(t.artistName) + "</td></tr>" +
+      "<tr><td>Album</td><td>" + tgEsc(t.collectionName || "-") + "</td></tr>" +
+      "<tr><td>Durasi</td><td>" + durText + "</td></tr>" +
+      "<tr><td>Genre</td><td>" + tgEsc(t.primaryGenreName || "-") + "</td></tr></table>" +
+      "<p>✨ <i>Preview resmi 30 detik · lagu full di Spotify</i></p>" +
+      "<p>👑 <b>KRYZEN AI</b> by @kryzensz/LouisOffc</p>";
+    const rich = await tgCall(token, "sendRichMessage", {
+      chat_id: chatId,
+      rich_message: { html: richHtml },
+      reply_markup: { inline_keyboard: kb },
+    });
+    if (!rich.ok) {
       await tgCall(token, "sendAudio", { chat_id: chatId, audio: t.previewUrl, title: t.trackName, performer: t.artistName, caption, parse_mode: "HTML", reply_markup: { inline_keyboard: kb } });
     }
   } catch (e) {
