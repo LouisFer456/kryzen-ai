@@ -1785,7 +1785,7 @@ $("#ssUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#ssBtn").click(
 document.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-game]").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");
-  ["snake","word","rps"].forEach(g=>$("#game-"+g).style.display=g===b.dataset.game?"block":"none");
+  ["blast","snake","word","rps"].forEach(g=>$("#game-"+g).style.display=g===b.dataset.game?"block":"none");
   if(b.dataset.game!=="snake")snakeStop();
 });
 /* Ular */
