@@ -162,6 +162,17 @@ module.exports = async (req, res) => {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const reqUrl = new URL(req.url, "https://kryzen-ai.vercel.app");
+  if (reqUrl.searchParams.get("telegram") === "setup") {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    if (!token) return res.status(200).json({ ok: false, error: "token belum dipasang" });
+    const me = await (await fetch("https://api.telegram.org/bot" + token + "/getMe")).json().catch(() => ({}));
+    if (!me.ok) return res.status(200).json({ ok: false, error: "token ditolak Telegram" });
+    const wh = await (await fetch("https://api.telegram.org/bot" + token + "/setWebhook", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: "https://kryzen-ai.vercel.app/api/tools?telegram=1", allowed_updates: ["message"] }),
+    })).json().catch(() => ({}));
+    return res.status(200).json({ ok: !!wh.ok, bot: me.result && me.result.username, description: wh.description || "" });
+  }
   if (reqUrl.searchParams.get("telegram") === "1") return telegramWebhook(req, res);
 
   let type, input, mood;
