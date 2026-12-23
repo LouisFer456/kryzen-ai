@@ -1241,7 +1241,7 @@ main{padding-top:18px}
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Musik &amp; Spotify</h2>
-    <p class="sub">Cari lagu dan putar preview-nya langsung di KRYZEN AI, buka lagu yang sama di Spotify, atau tempel link Spotify untuk memutar embed resminya di sini. Musik juga bisa menyala saat kamu masuk dari layar welcome.</p>
+    <p class="sub">Cari lagu, putar preview-nya, baca lirik lengkapnya, buka lagu penuh di Spotify/YouTube, atau tempel link Spotify untuk memutar embed resminya di sini. Musik juga bisa menyala saat kamu masuk dari layar welcome.</p>
     <label for="musicQuery">Cari lagu / artis</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
       <input type="text" id="musicQuery" placeholder="Contoh: Hindia, Tulus, lofi chill, dangdut koplo…" style="flex:1">
@@ -1249,6 +1249,24 @@ main{padding-top:18px}
     </div>
     <div class="chips" id="musicChips" style="margin-top:14px"></div>
     <div class="songGrid" id="songResults"></div>
+    <div id="lyricsPanel" style="display:none;margin-top:22px;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px;background:rgba(255,255,255,.03)">
+      <div style="display:flex;gap:14px;align-items:center">
+        <img id="lyricsCover" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover">
+        <div style="min-width:0">
+          <b id="lyricsTitle" style="font-size:19px;display:block"></b>
+          <span id="lyricsArtist" class="sub" style="margin:0"></span>
+        </div>
+      </div>
+      <div class="row" style="flex-wrap:wrap;margin-top:16px">
+        <button class="btn primary" id="lyricsPlay">▶️ Putar Preview</button>
+        <a class="btn" id="lyricsSpotify" style="text-decoration:none" target="_blank" rel="noopener">🟢 Lagu Penuh Spotify</a>
+        <a class="btn" id="lyricsYoutube" style="text-decoration:none" target="_blank" rel="noopener">▶️ Lagu Penuh YouTube</a>
+        <button class="btn" id="lyricsCopy">Salin Lirik</button>
+      </div>
+      <h3 style="margin:20px 0 10px;font-size:17px">Lirik Lengkap</h3>
+      <div id="lyricsBody" style="white-space:pre-wrap;line-height:1.85;font-size:16px;color:var(--text)">Memuat lirik…</div>
+    </div>
+
     <label for="spotifyLink">Tempel link Spotify (track / album / playlist)</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
       <input type="text" id="spotifyLink" placeholder="https://open.spotify.com/playlist/…" style="flex:1">
@@ -1413,6 +1431,6 @@ main{padding-top:18px}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798011647" defer></script>
+<script src="/app.js?v=1798031604" defer></script>
 </body>
 </html>
