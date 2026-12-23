@@ -122,7 +122,7 @@ $("#apkBuild").onclick=()=>{
     '<p class="sub" style="margin-top:12px">Kalau website tujuan belum punya manifest, unggah berkas manifest ini ke folder utama website tersebut dan pasang ikon icon-192.png + icon-512.png, lalu ulangi.</p>';
 };
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -135,6 +135,7 @@ function showTab(name,push){
   btn.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
   if(name==="gallery")renderGallery();
   if(name==="berita"&&!beritaLoaded.detik&&typeof loadBerita==="function")loadBerita("detik");
+  if(name==="anime"&&!animeLoaded&&typeof loadAnime==="function")loadAnime("");
   if(typeof pingActivity==="function")pingActivity(name);
   if(name==="bmkg"&&!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
 }
@@ -1542,6 +1543,7 @@ const MENU_INDEX=[
   ["game","Game Mini","Main ular tebak kata batu gunting kertas"],
   ["translate","Translate","Terjemahan bahasa Inggris Arab Jepang Korea"],
   ["webapk","Web to APK","Website jadi aplikasi Android install PWA"],
+  ["anime","Nonton Anime","Cari anime trailer streaming One Piece Naruto"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1939,3 +1941,43 @@ $("#trBtn").onclick=async()=>{
     box.innerHTML="<p class='sub'>Gagal menerjemahkan. Cek koneksi lalu coba lagi ya.</p>";
   }
 };
+
+/* ---------- Nonton Anime ---------- */
+let animeLoaded=false,animeItems=[];
+async function loadAnime(q){
+  const grid=$("#animeGrid"),msg=$("#animeMsg");
+  msg.textContent="Memuat katalog anime…";
+  try{
+    const r=await fetch("/api/berita?source=anime"+(q?"&q="+encodeURIComponent(q):""));
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memuat");
+    animeLoaded=true;animeItems=d.items;
+    $("#animeListTitle").textContent=q?("Hasil untuk “"+q+"”"):"Sedang Trending";
+    grid.innerHTML=d.items.map((a,i)=>
+      '<button class="animeCard" data-anime="'+i+'">'+
+      (a.cover?'<img src="'+esc(a.cover)+'" alt="'+esc(a.title)+'" loading="lazy">':"")+
+      '<div><b>'+esc(a.title)+'</b><span>⭐ '+esc(a.score)+' · '+esc(a.year)+' · '+esc(a.episodes)+' eps</span></div></button>'
+    ).join("");
+    msg.textContent=d.items.length?"":"Tidak ditemukan. Coba judul lain ya.";
+    grid.querySelectorAll("[data-anime]").forEach(b=>b.onclick=()=>showAnime(animeItems[+b.dataset.anime]));
+  }catch(e){msg.textContent=e.message}
+}
+function showAnime(a){
+  const box=$("#animeDetail");
+  box.innerHTML=
+    (a.trailer
+      ?'<div style="position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(a.trailer)+'?rel=0" title="Trailer '+esc(a.title)+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+      :(a.banner?'<img src="'+esc(a.banner)+'" alt="" style="width:100%;border-radius:16px">':""))+
+    '<h3 style="margin:16px 0 6px;font-size:23px">'+esc(a.title)+'</h3>'+
+    '<p class="sub">⭐ '+esc(a.score)+' · '+esc(a.year)+' · '+esc(a.episodes)+' episode · '+esc((a.genres||[]).join(", "))+'</p>'+
+    (a.synopsis?'<p class="sub" style="margin-top:10px">'+esc(a.synopsis)+'</p>':"")+
+    '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
+    (a.links&&a.links.length
+      ?a.links.map(l=>'<a class="btn primary" style="text-decoration:none" href="'+esc(l.url)+'" target="_blank" rel="noopener">▶ Nonton di '+esc(l.site)+'</a>').join("")
+      :'<a class="btn primary" style="text-decoration:none" href="https://www.youtube.com/results?search_query='+encodeURIComponent(a.title+" Muse Asia")+'" target="_blank" rel="noopener">▶ Cari Episode Gratis Resmi</a>')+
+    '<a class="btn" style="text-decoration:none" href="'+esc(a.siteUrl)+'" target="_blank" rel="noopener">Detail AniList</a>'+
+    '</div>';
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#animeBtn").onclick=()=>loadAnime($("#animeQ").value.trim());
+$("#animeQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("#animeBtn").click()});

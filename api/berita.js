@@ -17,9 +17,44 @@ function tag(block, name) {
   const m = block.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
   return m ? decode(m[1]) : "";
 }
+
+async function animeHandler(req, res) {
+  const q = String(req.query.q || "").trim();
+  const query = q
+    ? "query($s:String){Page(page:1,perPage:24){media(search:$s,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id title{romaji english} coverImage{large} bannerImage averageScore episodes seasonYear status genres trailer{id site} description(asHtml:false) siteUrl externalLinks{site url type}}}}"
+    : "query{Page(page:1,perPage:24){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){id title{romaji english} coverImage{large} bannerImage averageScore episodes seasonYear status genres trailer{id site} description(asHtml:false) siteUrl externalLinks{site url type}}}}";
+  const r = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "KRYZEN-AI/1.0" },
+    body: JSON.stringify({ query, variables: q ? { s: q } : {} }),
+  });
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d || !d.data) throw new Error("anilist " + r.status);
+  const items = (d.data.Page.media || []).map((m) => ({
+    id: m.id,
+    title: m.title.english || m.title.romaji,
+    romaji: m.title.romaji,
+    cover: m.coverImage && m.coverImage.large,
+    banner: m.bannerImage || "",
+    score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "-",
+    episodes: m.episodes || "?",
+    year: m.seasonYear || "-",
+    status: m.status || "",
+    genres: m.genres || [],
+    trailer: m.trailer && m.trailer.site === "youtube" ? m.trailer.id : "",
+    synopsis: String(m.description || "").replace(/<[^>]+>/g, "").slice(0, 600),
+    siteUrl: m.siteUrl,
+    links: (m.externalLinks || []).filter((l) => l.type === "STREAMING").map((l) => ({ site: l.site, url: l.url })),
+  }));
+  return res.status(200).json({ ok: true, items });
+}
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   const key = String(req.query.source || "detik").toLowerCase();
+  if (key === "anime") {
+    try { return await animeHandler(req, res); }
+    catch (e) { return res.status(502).json({ ok: false, error: "Katalog anime sedang tidak bisa diakses, coba lagi sebentar lagi." }); }
+  }
   const src = SOURCES[key] || SOURCES.detik;
   try {
     const r = await fetch(src.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; KRYZEN-AI/1.0)" } });
