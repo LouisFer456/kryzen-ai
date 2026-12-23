@@ -622,6 +622,10 @@ main{padding-top:18px}
 
 #musicProgress{cursor:pointer;height:6px}
 .songCard.playing{border-color:rgba(167,139,250,.75);box-shadow:0 0 0 2px rgba(139,92,246,.25)}
+
+#musicMeta{min-width:0;flex:1}
+#musicTitle,#musicArtist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicBar{width:min(440px,calc(100vw - 28px))}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -1377,8 +1381,8 @@ main{padding-top:18px}
 
 
 <div id="musicBar" aria-label="Pemutar musik KRYZEN AI">
-  <img id="musicCover" alt="Cover lagu">
-  <div id="musicMeta"><div id="musicTitle">Musik KRYZEN AI</div><div id="musicArtist">Ketuk ▶ untuk menyalakan lagu</div><div id="musicTime" style="font-size:11px;color:var(--faint)">0:00 / 0:00</div></div>
+  <img id="musicCover" src="/icon-192.png" alt="">
+  <div id="musicMeta"><div id="musicTitle">What If I Call</div><div id="musicArtist">Alex Crichton</div><div id="musicTime" style="font-size:11px;color:var(--faint)">0:00 / 0:00</div></div>
   <button class="musicBtn ghost" id="musicPrev" title="Sebelumnya">⏮</button>
   <button class="musicBtn" id="musicPlay" title="Putar / Jeda">▶️</button>
   <button class="musicBtn ghost" id="musicNext" title="Berikutnya">⏭</button>
@@ -1416,6 +1420,6 @@ main{padding-top:18px}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798033404" defer></script>
+<script src="/app.js?v=1798033617" defer></script>
 </body>
 </html>

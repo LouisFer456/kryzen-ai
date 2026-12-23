@@ -864,7 +864,8 @@ $("#musicProgress").onclick=e=>{
 };
 async function loadDefaultMusic(){
   try{
-    music.list=await searchMusic("lofi chill beats instrumental",20);
+    music.list=await searchMusic("What If I Call Alex Crichton",20);
+    if(music.list.length)setMusicUI(music.list[0]);
     
   }catch{}
 }
