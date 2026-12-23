@@ -1831,3 +1831,60 @@ $("#trBtn").onclick=async()=>{
     box.innerHTML="<p class='sub'>Gagal menerjemahkan. Cek koneksi lalu coba lagi ya.</p>";
   }
 };
+
+/* ---------- Splash: partikel + bintang jatuh ---------- */
+(function(){
+  const cv=document.getElementById("splashCanvas");
+  const splash=document.getElementById("splash");
+  if(!cv||!splash)return;
+  const ctx=cv.getContext("2d");
+  let W,H,raf;
+  const COLORS=["#a78bfa","#38e1ff","#ff4dd8","#ffffff","#61dc97"];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  resize();addEventListener("resize",resize);
+  const dots=Array.from({length:90},()=>({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,
+    r:Math.random()*2.2+.6,c:COLORS[Math.floor(Math.random()*COLORS.length)],
+    tw:Math.random()*Math.PI*2
+  }));
+  let meteors=[];
+  function spawnMeteor(){
+    meteors.push({x:Math.random()*W*.8+W*.2,y:-20,vx:-(6+Math.random()*5),vy:5+Math.random()*4,life:1});
+    setTimeout(spawnMeteor,900+Math.random()*1800);
+  }
+  spawnMeteor();
+  function frame(){
+    if(!document.body.contains(splash))return;
+    ctx.clearRect(0,0,W,H);
+    for(const d of dots){
+      d.x+=d.vx;d.y+=d.vy;d.tw+=.06;
+      if(d.x<0||d.x>W)d.vx*=-1;
+      if(d.y<0||d.y>H)d.vy*=-1;
+      ctx.globalAlpha=.45+Math.abs(Math.sin(d.tw))*.55;
+      ctx.fillStyle=d.c;
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    for(let i=0;i<dots.length;i++)for(let k=i+1;k<dots.length;k++){
+      const a=dots[i],b=dots[k];
+      const dx=a.x-b.x,dy=a.y-b.y,dist=dx*dx+dy*dy;
+      if(dist<110*110){
+        ctx.strokeStyle="rgba(167,139,250,"+(0.16*(1-dist/12100))+")";
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+    }
+    meteors=meteors.filter(m=>m.life>0&&m.y<H+60);
+    for(const m of meteors){
+      m.x+=m.vx;m.y+=m.vy;m.life-=.012;
+      const grad=ctx.createLinearGradient(m.x,m.y,m.x-m.vx*12,m.y-m.vy*12);
+      grad.addColorStop(0,"rgba(255,255,255,"+Math.max(m.life,0)+")");
+      grad.addColorStop(1,"rgba(56,225,255,0)");
+      ctx.strokeStyle=grad;ctx.lineWidth=2.4;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx*12,m.y-m.vy*12);ctx.stroke();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  frame();
+})();
