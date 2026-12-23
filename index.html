@@ -600,6 +600,22 @@ main{padding-top:18px}
   .menu-card{padding:20px}
   h2{font-size:24px}
 }
+
+/* ===== SEARCH RAPI ===== */
+.menuSearch{max-width:1180px;margin:16px auto 0;padding:0 18px}
+.menuSearchBox{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:18px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.menuSearchBox:hover{border-color:rgba(255,255,255,.2)}
+.menuSearchBox:focus-within{border-color:rgba(167,139,250,.85);background:rgba(255,255,255,.06);box-shadow:0 0 0 4px rgba(139,92,246,.2)}
+.menuSearchBox svg{width:20px;height:20px;flex:none;color:#a78bfa}
+#menuSearchInput{flex:1;min-width:0;height:100%;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none;color:var(--text);font-size:16px;padding:0}
+#menuSearchInput::placeholder{color:var(--faint)}
+#menuSearchClear{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--muted);font-size:15px;cursor:pointer;flex:none}
+#menuSearchClear:hover{background:rgba(255,255,255,.14);color:var(--text)}
+#menuSearchResults{left:18px;right:18px;top:calc(100% + 8px);background:#12121c;border:1px solid rgba(255,255,255,.11);border-radius:18px;box-shadow:0 22px 50px rgba(0,0,0,.55)}
+.menuSearchItem{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+.menuSearchItem:last-child{border-bottom:0}
+.menuSearchItem:hover,.menuSearchItem:active{background:rgba(139,92,246,.14)}
+@media(max-width:640px){.menuSearch{padding:0 14px}.menuSearchBox{height:54px;border-radius:16px}#menuSearchResults{left:14px;right:14px}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -1394,6 +1410,6 @@ main{padding-top:18px}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798011369" defer></script>
+<script src="/app.js?v=1798011460" defer></script>
 </body>
 </html>
