@@ -122,6 +122,7 @@ $("#apkBuild").onclick=()=>{
     '<p class="sub" style="margin-top:12px">Kalau website tujuan belum punya manifest, unggah berkas manifest ini ke folder utama website tersebut dan pasang ikon icon-192.png + icon-512.png, lalu ulangi.</p>';
 };
 let bmkgLoaded=false;
+let animeLoaded=false,animeItems=[];
 const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
@@ -1943,7 +1944,6 @@ $("#trBtn").onclick=async()=>{
 };
 
 /* ---------- Nonton Anime ---------- */
-let animeLoaded=false,animeItems=[];
 async function loadAnime(q){
   const grid=$("#animeGrid"),msg=$("#animeMsg");
   msg.textContent="Memuat katalog anime…";
