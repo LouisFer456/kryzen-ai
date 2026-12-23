@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1431,6 +1431,7 @@ const MENU_INDEX=[
   ["getcontact","Get Contact","Cek nomor HP provider WhatsApp kontak"],
   ["provider","Cek Provider Nomor","Telkomsel Indosat XL Tri Smartfren operator"],
   ["umur","Kalkulator Umur & Zodiak","Umur zodiak shio ulang tahun tanggal lahir"],
+  ["ssweb","SS Web","Screenshot website tangkap layar web"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1625,3 +1626,40 @@ $("#umurBtn").onclick=()=>{
     '<div class="infoItem"><small>Sifat Zodiak</small><b>'+esc(zod[3])+'</b></div>'+
     '</div>';
 };
+
+/* ---------- SS Web ---------- */
+let ssMode="desktop";
+document.querySelectorAll("[data-ssmode]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-ssmode]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");ssMode=b.dataset.ssmode;
+});
+$("#ssBtn").onclick=()=>{
+  const box=$("#ssResult");
+  let url=$("#ssUrl").value.trim();
+  if(!url){box.innerHTML="<p class='sub'>Isi link websitenya dulu ya.</p>";return}
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  let host;
+  try{host=new URL(url).hostname}catch(e){box.innerHTML="<p class='sub'>Link tidak valid.</p>";return}
+  const opt=ssMode==="mobile"?"width/390/":ssMode==="full"?"width/1200/fullpage/":"width/1200/";
+  const shot="https://image.thum.io/get/"+opt+url;
+  box.innerHTML="<p class='sub'>Mengambil screenshot "+esc(host)+"… bisa sampai 20 detik, tunggu ya 📸</p>";
+  const img=new Image();
+  img.onload=()=>{
+    box.innerHTML='<img src="'+shot+'" alt="Screenshot '+esc(host)+'" style="width:100%;border-radius:16px;border:1px solid var(--line)">'+
+      '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
+      '<button class="btn primary" id="ssDownload">Unduh Screenshot</button>'+
+      '<a class="btn" style="text-decoration:none" href="'+shot+'" target="_blank" rel="noopener">Buka Ukuran Penuh</a></div>';
+    $("#ssDownload").onclick=async()=>{
+      try{
+        const r=await fetch(shot);const blob=await r.blob();
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(blob);
+        a.download="ss-"+host+".png";a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      }catch(e){window.open(shot,"_blank")}
+    };
+  };
+  img.onerror=()=>{box.innerHTML="<p class='sub'>Gagal mengambil screenshot. Website mungkin memblokir atau sedang lambat — coba lagi sebentar lagi.</p>"};
+  img.src=shot;
+};
+$("#ssUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#ssBtn").click()});
