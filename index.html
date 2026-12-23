@@ -524,6 +524,60 @@ nav button:active{transform:scale(.96)}
 .blastPiece.used{opacity:.18;pointer-events:none}
 .blastBlock{width:20px;height:20px;border-radius:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25)}
 .blastDrag{position:fixed;z-index:999;pointer-events:none;display:grid;gap:3px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+
+/* ===== SUPER DUPER PREMIUM ===== */
+:root{
+  --bg:#06060b;--surface:rgba(255,255,255,.035);--surface2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.09);--text:#f7f5ff;--muted:#b3b0c6;--faint:#7d7a92;
+  --accent:#8b5cf6;--cyan:#38bdf8;--radius:22px;
+}
+body{background:
+  radial-gradient(900px 520px at 85% -10%,rgba(139,92,246,.28),transparent 60%),
+  radial-gradient(760px 480px at -12% 18%,rgba(56,189,248,.16),transparent 60%),
+  radial-gradient(700px 520px at 55% 115%,rgba(244,114,182,.14),transparent 62%),
+  #06060b;
+  background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.7),transparent 55%)}
+.topbar{background:rgba(8,8,14,.62);backdrop-filter:blur(22px) saturate(1.5);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.brand-mark{background:linear-gradient(140deg,#a78bfa,#ec4899);box-shadow:0 6px 20px rgba(168,85,247,.55),inset 0 1px 0 rgba(255,255,255,.45);border-radius:11px}
+.brand{letter-spacing:.1em}
+.brand em{background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.status{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+.dot.on{box-shadow:0 0 10px #3ddc97}
+.logo{background:linear-gradient(100deg,#fff 25%,#c4b5fd 55%,#f9a8d4 80%,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 34px rgba(139,92,246,.35))}
+.logo em{background:linear-gradient(90deg,#a78bfa,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroPhoto{border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 60px rgba(139,92,246,.28)!important}
+.kicker{color:#c4b5fd}
+.hero-meta{border-color:rgba(255,255,255,.09)}
+.hero-meta b{background:linear-gradient(90deg,#e9d5ff,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{background:rgba(12,12,20,.68)!important;backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 18px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)!important}
+nav button{background:transparent;border-color:transparent;color:var(--muted)}
+nav button:hover{background:rgba(255,255,255,.07);color:var(--text)}
+nav button.active{background:linear-gradient(120deg,#8b5cf6,#ec4899);color:#fff;border-color:transparent;box-shadow:0 8px 24px rgba(168,85,247,.5)}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:24px;backdrop-filter:blur(14px);box-shadow:0 22px 55px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07)}
+h2{font-size:27px;letter-spacing:-.02em}
+.menu-card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09);border-radius:22px;backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06)}
+.menu-card .ic{background:linear-gradient(140deg,rgba(139,92,246,.32),rgba(236,72,153,.22));border:1px solid rgba(167,139,250,.4);box-shadow:0 8px 22px rgba(139,92,246,.3)}
+.menu-card .go{color:#c4b5fd}
+.btn{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(8px)}
+.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(167,139,250,.55)}
+.btn.primary{background:linear-gradient(120deg,#8b5cf6,#ec4899);border:0;color:#fff;box-shadow:0 12px 32px rgba(168,85,247,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.primary:hover{filter:brightness(1.1);background:linear-gradient(120deg,#8b5cf6,#ec4899)}
+.chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.11)}
+.chip.active{background:linear-gradient(120deg,#8b5cf6,#ec4899);color:#fff;border-color:transparent;box-shadow:0 8px 24px rgba(168,85,247,.45)}
+input[type=text],input[type=search],input[type=number],input[type=date],textarea,select{background:rgba(0,0,0,.32)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;backdrop-filter:blur(8px)}
+input:focus,textarea:focus,select:focus{border-color:rgba(167,139,250,.8)!important;box-shadow:0 0 0 4px rgba(139,92,246,.22);outline:none}
+.gcTag,.infoItem{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px}
+.animeCard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.36)}
+.backBtn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(8px)}
+::selection{background:#8b5cf6;color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0a12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#8b5cf6,#ec4899);border-radius:99px;border:2px solid #0a0a12}
+footer{color:var(--faint)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -1318,6 +1372,6 @@ nav button:active{transform:scale(.96)}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798010924" defer></script>
+<script src="/app.js?v=1798011280" defer></script>
 </body>
 </html>
