@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1432,6 +1432,8 @@ const MENU_INDEX=[
   ["provider","Cek Provider Nomor","Telkomsel Indosat XL Tri Smartfren operator"],
   ["umur","Kalkulator Umur & Zodiak","Umur zodiak shio ulang tahun tanggal lahir"],
   ["ssweb","SS Web","Screenshot website tangkap layar web"],
+  ["game","Game Mini","Main ular tebak kata batu gunting kertas"],
+  ["translate","Translate","Terjemahan bahasa Inggris Arab Jepang Korea"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1663,3 +1665,169 @@ $("#ssBtn").onclick=()=>{
   img.src=shot;
 };
 $("#ssUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#ssBtn").click()});
+
+/* ---------- Game Mini ---------- */
+document.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-game]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  ["snake","word","rps"].forEach(g=>$("#game-"+g).style.display=g===b.dataset.game?"block":"none");
+  if(b.dataset.game!=="snake")snakeStop();
+});
+/* Ular */
+const snakeCv=$("#snakeCanvas"),sctx=snakeCv.getContext("2d");
+let snake=[],snakeDir={x:1,y:0},snakeNext={x:1,y:0},snakeFood={x:14,y:9},snakeTimer=null,snakeScore=0;
+let snakeBest=+(localStorage.getItem("kryzen-snake-best")||0);
+$("#snakeBest").textContent=snakeBest;
+function snakeDraw(){
+  const cell=snakeCv.width/18;
+  sctx.fillStyle="#0b0e1a";sctx.fillRect(0,0,snakeCv.width,snakeCv.height);
+  sctx.fillStyle="#ec4899";
+  sctx.beginPath();sctx.arc(snakeFood.x*cell+cell/2,snakeFood.y*cell+cell/2,cell/2.4,0,7);sctx.fill();
+  snake.forEach((s,i)=>{
+    sctx.fillStyle=i===0?"#a78bfa":"#7c3aed";
+    sctx.beginPath();sctx.roundRect(s.x*cell+1.5,s.y*cell+1.5,cell-3,cell-3,6);sctx.fill();
+  });
+}
+function snakeStop(){if(snakeTimer){clearInterval(snakeTimer);snakeTimer=null}}
+function snakeStep(){
+  snakeDir=snakeNext;
+  const head={x:snake[0].x+snakeDir.x,y:snake[0].y+snakeDir.y};
+  if(head.x<0||head.y<0||head.x>=18||head.y>=18||snake.some(s=>s.x===head.x&&s.y===head.y)){
+    snakeStop();
+    if(snakeScore>snakeBest){snakeBest=snakeScore;localStorage.setItem("kryzen-snake-best",snakeBest);$("#snakeBest").textContent=snakeBest}
+    $("#snakeStart").textContent="Game Over! Skor "+snakeScore+" — Main Lagi";
+    return;
+  }
+  snake.unshift(head);
+  if(head.x===snakeFood.x&&head.y===snakeFood.y){
+    snakeScore+=10;$("#snakeScore").textContent=snakeScore;
+    do{snakeFood={x:Math.floor(Math.random()*18),y:Math.floor(Math.random()*18)}}
+    while(snake.some(s=>s.x===snakeFood.x&&s.y===snakeFood.y));
+  }else snake.pop();
+  snakeDraw();
+}
+$("#snakeStart").onclick=()=>{
+  snake=[{x:8,y:9},{x:7,y:9},{x:6,y:9}];
+  snakeDir={x:1,y:0};snakeNext={x:1,y:0};snakeScore=0;
+  $("#snakeScore").textContent=0;
+  snakeFood={x:14,y:9};
+  snakeDraw();snakeStop();
+  snakeTimer=setInterval(snakeStep,150);
+  $("#snakeStart").textContent="Ulang dari Awal";
+};
+const SNAKE_DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+function snakeTurn(name){
+  const d=SNAKE_DIRS[name];
+  if(d&&!(d.x===-snakeDir.x&&d.y===-snakeDir.y))snakeNext=d;
+}
+document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>snakeTurn(b.dataset.dir));
+let touchX=0,touchY=0;
+snakeCv.addEventListener("touchstart",e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});
+snakeCv.addEventListener("touchmove",e=>{
+  e.preventDefault();
+  const dx=e.touches[0].clientX-touchX,dy=e.touches[0].clientY-touchY;
+  if(Math.abs(dx)<24&&Math.abs(dy)<24)return;
+  snakeTurn(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+  touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;
+},{passive:false});
+snake=[{x:8,y:9},{x:7,y:9},{x:6,y:9}];snakeDraw();
+/* Tebak Kata */
+const WORDS=[
+  ["KUCING","Hewan peliharaan yang mengeong"],["MOTOR","Kendaraan roda dua"],["PISANG","Buah kuning melengkung"],
+  ["SEKOLAH","Tempat belajar"],["HUJAN","Air turun dari langit"],["GUNUNG","Tanah tinggi menjulang"],
+  ["PESAWAT","Kendaraan terbang"],["SUNGAI","Aliran air panjang"],["BINTANG","Bersinar di langit malam"],
+  ["KOPI","Minuman hitam pahit"],["SEPAKBOLA","Olahraga paling populer"],["JAKARTA","Ibu kota Indonesia"],
+  ["KELINCI","Hewan bertelinga panjang suka wortel"],["PELANGI","Warna-warni setelah hujan"],["BUKU","Dibaca untuk ilmu"],
+];
+let word="",wordGuessed=new Set(),wordLives=6,wordScore=0;
+function wordRender(){
+  $("#wordDisplay").textContent=word.split("").map(c=>wordGuessed.has(c)?c:"_").join("");
+  $("#wordLives").textContent=wordLives;
+  $("#wordScore").textContent=wordScore;
+}
+function wordStart(){
+  const pick=WORDS[Math.floor(Math.random()*WORDS.length)];
+  word=pick[0];wordGuessed=new Set();wordLives=6;
+  $("#wordHint").innerHTML="Petunjuk: <b>"+esc(pick[1])+"</b> ("+word.length+" huruf)";
+  $("#wordMsg").textContent="";
+  const keys=$("#wordKeys");keys.innerHTML="";
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(ch=>{
+    const b=document.createElement("button");
+    b.className="btn";b.textContent=ch;b.style.cssText="padding:11px 0;width:42px;font-weight:800";
+    b.onclick=()=>{
+      b.disabled=true;b.style.opacity=.35;
+      if(word.includes(ch)){
+        wordGuessed.add(ch);
+        if(word.split("").every(c=>wordGuessed.has(c))){
+          wordScore+=wordLives*10;
+          $("#wordMsg").innerHTML="🎉 Betul! Kata-nya <b>"+word+"</b>. Tekan Kata Baru untuk lanjut.";
+        }
+      }else{
+        wordLives--;
+        if(wordLives<=0)$("#wordMsg").innerHTML="😅 Kesempatan habis. Kata-nya <b>"+word+"</b>. Tekan Kata Baru untuk coba lagi.";
+      }
+      wordRender();
+    };
+    keys.appendChild(b);
+  });
+  wordRender();
+}
+$("#wordNew").onclick=wordStart;
+wordStart();
+/* Batu Gunting Kertas */
+let rpsYou=0,rpsAi=0;
+const RPS_ICON={batu:"✊",gunting:"✌️",kertas:"✋"};
+const RPS_BEATS={batu:"gunting",gunting:"kertas",kertas:"batu"};
+document.querySelectorAll("[data-rps]").forEach(b=>b.onclick=()=>{
+  const you=b.dataset.rps;
+  const ai=["batu","gunting","kertas"][Math.floor(Math.random()*3)];
+  let msg;
+  if(you===ai)msg="Seri! Sama-sama "+RPS_ICON[you];
+  else if(RPS_BEATS[you]===ai){rpsYou++;msg="Kamu menang! "+RPS_ICON[you]+" mengalahkan "+RPS_ICON[ai]}
+  else{rpsAi++;msg="AI menang. "+RPS_ICON[ai]+" mengalahkan "+RPS_ICON[you]}
+  $("#rpsMsg").textContent=msg;
+  $("#rpsYou").textContent=rpsYou;$("#rpsAi").textContent=rpsAi;
+});
+
+/* ---------- Translate ---------- */
+const TR_LANGS=[["id","Indonesia"],["en","Inggris"],["ar","Arab"],["ja","Jepang"],["ko","Korea"],["zh-CN","Mandarin"],["ms","Melayu"],["es","Spanyol"],["fr","Prancis"],["de","Jerman"],["ru","Rusia"],["hi","Hindi"],["th","Thailand"],["vi","Vietnam"],["nl","Belanda"],["pt","Portugis"],["it","Italia"],["tr","Turki"],["auto","Deteksi Otomatis"]];
+TR_LANGS.forEach(([code,name])=>{
+  $("#trFrom").insertAdjacentHTML("beforeend",'<option value="'+code+'">'+name+'</option>');
+  if(code!=="auto")$("#trTo").insertAdjacentHTML("beforeend",'<option value="'+code+'">'+name+'</option>');
+});
+$("#trFrom").value="id";$("#trTo").value="en";
+$("#trSwap").onclick=()=>{
+  if($("#trFrom").value==="auto")return;
+  const t=$("#trFrom").value;$("#trFrom").value=$("#trTo").value;$("#trTo").value=t;
+  const inp=$("#trInput");const out=$("#trOutputText");
+  if(out)inp.value=out.textContent;
+};
+$("#trBtn").onclick=async()=>{
+  const box=$("#trResult");
+  const text=$("#trInput").value.trim();
+  if(!text){box.innerHTML="<p class='sub'>Tulis teksnya dulu ya.</p>";return}
+  box.innerHTML="<p class='sub'>Menerjemahkan…</p>";
+  try{
+    const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl="+$("#trFrom").value+
+      "&tl="+$("#trTo").value+"&dt=t&q="+encodeURIComponent(text);
+    const r=await fetch(url);
+    const d=await r.json();
+    const result=(d[0]||[]).map(part=>part[0]).join("");
+    if(!result)throw new Error("kosong");
+    box.innerHTML='<label>Hasil Terjemahan</label>'+
+      '<div id="trOutputText" style="padding:18px;border-radius:16px;background:var(--surface2);border:1px solid var(--line);font-size:18px;line-height:1.6;white-space:pre-wrap">'+esc(result)+'</div>'+
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap">'+
+      '<button class="btn primary" id="trCopy">Salin Hasil</button>'+
+      '<button class="btn" id="trSpeak">🔊 Dengarkan</button></div>';
+    $("#trCopy").onclick=async()=>{
+      try{await navigator.clipboard.writeText(result);toast("Hasil tersalin")}catch(e){toast("Gagal menyalin")}
+    };
+    $("#trSpeak").onclick=()=>{
+      const u=new SpeechSynthesisUtterance(result);
+      u.lang=$("#trTo").value==="zh-CN"?"zh-CN":$("#trTo").value;
+      speechSynthesis.cancel();speechSynthesis.speak(u);
+    };
+  }catch(e){
+    box.innerHTML="<p class='sub'>Gagal menerjemahkan. Cek koneksi lalu coba lagi ya.</p>";
+  }
+};
