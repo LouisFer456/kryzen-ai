@@ -104,69 +104,120 @@ const TOOLS = {
 };
 
 
-async function tgSend(token, chatId, text, keyboard) {
-  const body = { chat_id: chatId, text: String(text).slice(0, 4000) };
-  if (keyboard) body.reply_markup = { inline_keyboard: keyboard };
-  await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-  }).catch(() => {});
-}
 const TG_WEB = "https://kryzen-ai.vercel.app";
+async function tgCall(token, method, body) {
+  const r = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }).catch(() => null);
+  return r ? r.json().catch(() => ({})) : {};
+}
+function tgSend(token, chatId, text, keyboard) {
+  const body = { chat_id: chatId, text: String(text).slice(0, 4000), parse_mode: "HTML" };
+  if (keyboard) body.reply_markup = { inline_keyboard: keyboard };
+  return tgCall(token, "sendMessage", body);
+}
+function tgEdit(token, chatId, messageId, text, keyboard) {
+  const body = { chat_id: chatId, message_id: messageId, text: String(text).slice(0, 4000), parse_mode: "HTML" };
+  if (keyboard) body.reply_markup = { inline_keyboard: keyboard };
+  return tgCall(token, "editMessageText", body);
+}
+const tgEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const TG_MAIN = [
-  [{ text: "🤖 Chat AI", callback_data: "chat" }, { text: "🖼 Studio Foto", url: TG_WEB + "/#studio" }],
+  [{ text: "🤖 Chat AI", callback_data: "chat" }, { text: "🎧 Musik", callback_data: "musik" }],
   [{ text: "🔍 IG Stalk", callback_data: "ig" }, { text: "🎵 TT Stalk", callback_data: "tt" }],
   [{ text: "✍️ Tools AI", callback_data: "tools" }, { text: "📰 Berita", callback_data: "berita" }],
   [{ text: "🪙 Emas & Crypto", callback_data: "emas" }, { text: "📱 Cek Provider", callback_data: "provider" }],
-  [{ text: "⬇️ Downloader", url: TG_WEB + "/#downloader" }, { text: "🎧 Musik", url: TG_WEB + "/#musik" }],
+  [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader" }],
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix" }],
   [{ text: "🎮 Game Mini", url: TG_WEB + "/#game" }, { text: "👑 Premium", callback_data: "premium" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB }],
 ];
-const TG_BACK = [[{ text: "⬅️ Menu Utama", callback_data: "menu" }]];
+const TG_BACK = [[{ text: "⬅️ Kembali", callback_data: "menu" }]];
+const TG_HOME_TEXT =
+  "👑 <b>KRYZEN AI</b> <i>Premium Bot</i>\n" +
+  "━━━━━━━━━━━━━━\n" +
+  "by <b>@kryzensz/LouisOffc</b>\n\n" +
+  "✨ Semua fitur website ada di tombol bawah ini.\n" +
+  "💬 Ketik pesan apa saja buat ngobrol dengan AI.\n" +
+  "🎧 Cari lagu: <code>/musik judul lagu</code>";
+async function tgMusic(token, chatId, query) {
+  const loading = await tgSend(token, chatId, "⏳ <b>Mencari lagu…</b>\n<i>" + tgEsc(query) + "</i>");
+  const loadId = loading.result && loading.result.message_id;
+  try {
+    const d = await (await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&limit=5&country=ID")).json();
+    const tracks = (d.results || []).filter(x => x.previewUrl);
+    if (!tracks.length) {
+      if (loadId) await tgEdit(token, chatId, loadId, "🎧 Lagu tidak ditemukan. Coba judul atau nama artis lain.", TG_BACK);
+      return;
+    }
+    const t = tracks[0];
+    const cover = (t.artworkUrl100 || "").replace("100x100", "600x600");
+    const dur = Math.floor((t.trackTimeMillis || 0) / 1000);
+    const durText = Math.floor(dur / 60) + ":" + String(dur % 60).padStart(2, "0");
+    const caption =
+      "🎧 <b>" + tgEsc(t.trackName) + "</b>\n" +
+      "━━━━━━━━━━━━━━\n" +
+      "🎤 Artis: <b>" + tgEsc(t.artistName) + "</b>\n" +
+      "💿 Album: " + tgEsc(t.collectionName || "-") + "\n" +
+      "⏱ Durasi: " + durText + "\n" +
+      "🎵 Genre: " + tgEsc(t.primaryGenreName || "-") + "\n" +
+      "━━━━━━━━━━━━━━\n" +
+      "✨ <i>Preview resmi 30 detik · lagu full di Spotify</i>\n" +
+      "👑 <b>KRYZEN AI</b> by @kryzensz/LouisOffc";
+    const kb = [
+      [{ text: "🟢 Spotify", url: "https://open.spotify.com/search/" + encodeURIComponent(t.trackName + " " + t.artistName) },
+       { text: "↗️ Bagikan", url: "https://t.me/share/url?url=" + encodeURIComponent(TG_WEB) + "&text=" + encodeURIComponent("Dengerin " + t.trackName + " di KRYZEN AI") }],
+      [{ text: "⬅️ Kembali", callback_data: "menu" }],
+    ];
+    if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover, caption, parse_mode: "HTML", reply_markup: { inline_keyboard: kb } });
+    await tgCall(token, "sendAudio", {
+      chat_id: chatId, audio: t.previewUrl, title: t.trackName, performer: t.artistName,
+      caption: "▶️ " + t.trackName + " — " + t.artistName + " (preview)",
+    });
+  } catch (e) {
+    if (loadId) await tgEdit(token, chatId, loadId, "🎧 Musik lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK);
+  }
+}
 async function telegramWebhook(req, res) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return res.status(200).json({ ok: false, error: "TELEGRAM_BOT_TOKEN belum dipasang" });
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
   const cb = body.callback_query;
   if (cb && cb.message) {
-    const chatId = cb.message.chat.id;
-    const data = cb.data || "";
-    fetch("https://api.telegram.org/bot" + token + "/answerCallbackQuery", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ callback_query_id: cb.id }),
-    }).catch(() => {});
-    if (data === "menu") {
-      await tgSend(token, chatId, "👑 KRYZEN AI Premium Bot\nby @kryzensz/LouisOffc\n\nPilih fitur di bawah ini:", TG_MAIN);
-    } else if (data === "chat") {
-      await tgSend(token, chatId, "🤖 Mode Chat AI aktif.\n\nKetik pesan apa saja, AI KRYZEN akan menjawab langsung di sini. Buat foto juga bisa: ketik \"buatkan foto kucing astronot\".", TG_BACK);
-    } else if (data === "ig" || data === "tt") {
-      await tgSend(token, chatId, (data === "ig" ? "🔍 IG Stalk" : "🎵 TT Stalk") + "\n\nKetik perintahnya:\n/" + data + " username\n\nContoh: /" + data + " instagram", TG_BACK);
-    } else if (data === "provider") {
-      await tgSend(token, chatId, "📱 Cek Provider Nomor\n\nKetik:\n/provider 081234567890", TG_BACK);
-    } else if (data === "tools") {
-      await tgSend(token, chatId, "✍️ Tools AI\n\nKetik salah satu:\n/caption pantai sore\n/hashtag kopi\n/pantun cinta\n/quote semangat\n/username budi gaming\n/bio barista", TG_BACK);
-    } else if (data === "premium") {
-      await tgSend(token, chatId, "👑 KRYZEN AI PREMIUM\n\nSemua fitur bot dan website saat ini GRATIS untuk semua pengguna.\n\nFitur premium bot:\n• Menu tombol lengkap\n• Chat AI tanpa batas menu\n• IG/TT Stalk, Berita, Emas & Crypto langsung di Telegram\n• Akses semua 30+ fitur website\n\nWebsite: " + TG_WEB, TG_BACK);
-    } else if (data === "berita") {
+    const chatId = cb.message.chat.id, mid = cb.message.message_id, data = cb.data || "";
+    tgCall(token, "answerCallbackQuery", { callback_query_id: cb.id });
+    const pages = {
+      menu: [TG_HOME_TEXT, TG_MAIN],
+      chat: ["🤖 <b>Chat AI</b>\n━━━━━━━━━━━━━━\nKetik pesan apa saja, AI KRYZEN menjawab langsung di sini.\n\nContoh: <i>buatkan pantun tentang kopi</i>", TG_BACK],
+      musik: ["🎧 <b>Musik KRYZEN AI</b>\n━━━━━━━━━━━━━━\nKetik perintahnya:\n<code>/musik judul lagu</code>\n\nContoh: <code>/musik What If I Call</code>\n\nCover, info lagu, dan audio preview langsung dikirim ke sini.", TG_BACK],
+      ig: ["🔍 <b>IG Stalk</b>\n━━━━━━━━━━━━━━\nKetik: <code>/ig username</code>\nContoh: <code>/ig instagram</code>", TG_BACK],
+      tt: ["🎵 <b>TT Stalk</b>\n━━━━━━━━━━━━━━\nKetik: <code>/tt username</code>\nContoh: <code>/tt tiktok</code>", TG_BACK],
+      provider: ["📱 <b>Cek Provider</b>\n━━━━━━━━━━━━━━\nKetik: <code>/provider 081234567890</code>", TG_BACK],
+      tools: ["✍️ <b>Tools AI</b>\n━━━━━━━━━━━━━━\n<code>/caption pantai sore</code>\n<code>/hashtag kopi</code>\n<code>/pantun cinta</code>\n<code>/quote semangat</code>\n<code>/username budi gaming</code>\n<code>/bio barista</code>", TG_BACK],
+      premium: ["👑 <b>KRYZEN AI PREMIUM</b>\n━━━━━━━━━━━━━━\nSemua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.\n\n✨ Menu tombol lengkap\n🤖 Chat AI langsung\n🎧 Musik, Stalk, Berita, Emas & Crypto di Telegram\n🌐 30+ fitur di " + TG_WEB, TG_BACK],
+    };
+    if (pages[data]) {
+      await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
+    } else if (data === "berita" || data === "emas") {
+      await tgEdit(token, chatId, mid, "⏳ <b>Memuat…</b>");
       try {
-        const d = await (await fetch(TG_WEB + "/api/berita?source=detik")).json();
-        const items = (d.items || d.results || []).slice(0, 5);
-        const text = items.length
-          ? "📰 Berita Terkini (Detik)\n\n" + items.map((x, i) => (i + 1) + ". " + x.title + "\n" + (x.link || "")).join("\n\n")
-          : "Berita lagi tidak bisa dimuat, coba lagi ya.";
-        await tgSend(token, chatId, text, TG_BACK);
-      } catch (e) { await tgSend(token, chatId, "Berita lagi tidak bisa dimuat.", TG_BACK); }
-    } else if (data === "emas") {
-      try {
-        const c = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=idr&include_24hr_change=true")).json();
-        const g = await (await fetch("https://api.gold-api.com/price/XAU")).json();
-        const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
-        await tgSend(token, chatId,
-          "🪙 Harga Live\n\nEmas per gram: " + rp(g.price * c.tether.idr / 31.1035) +
-          "\nBitcoin: " + rp(c.bitcoin.idr) + " (" + c.bitcoin.idr_24h_change.toFixed(2) + "%)" +
-          "\nEthereum: " + rp(c.ethereum.idr) + " (" + c.ethereum.idr_24h_change.toFixed(2) + "%)" +
-          "\nUSDT: " + rp(c.tether.idr), TG_BACK);
-      } catch (e) { await tgSend(token, chatId, "Harga lagi tidak bisa dimuat.", TG_BACK); }
+        if (data === "berita") {
+          const d = await (await fetch(TG_WEB + "/api/berita?source=detik")).json();
+          const items = (d.items || []).slice(0, 5);
+          await tgEdit(token, chatId, mid, "📰 <b>Berita Terkini</b>\n━━━━━━━━━━━━━━\n" +
+            items.map((x, i) => (i + 1) + ". <a href=\"" + tgEsc(x.link) + "\">" + tgEsc(x.title) + "</a>").join("\n\n"), TG_BACK);
+        } else {
+          const c = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=idr&include_24hr_change=true")).json();
+          const g = await (await fetch("https://api.gold-api.com/price/XAU")).json();
+          const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+          await tgEdit(token, chatId, mid, "🪙 <b>Harga Live</b>\n━━━━━━━━━━━━━━\n" +
+            "🥇 Emas/gram: <b>" + rp(g.price * c.tether.idr / 31.1035) + "</b>\n" +
+            "₿ Bitcoin: <b>" + rp(c.bitcoin.idr) + "</b> (" + c.bitcoin.idr_24h_change.toFixed(2) + "%)\n" +
+            "Ξ Ethereum: <b>" + rp(c.ethereum.idr) + "</b> (" + c.ethereum.idr_24h_change.toFixed(2) + "%)\n" +
+            "💵 USDT: <b>" + rp(c.tether.idr) + "</b>", TG_BACK);
+        }
+      } catch (e) { await tgEdit(token, chatId, mid, "Lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK); }
     }
     return res.status(200).json({ ok: true });
   }
@@ -176,14 +227,17 @@ async function telegramWebhook(req, res) {
   const text = String(msg.text || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
   if (/^\/(start|menu|help)/i.test(text)) {
-    await tgSend(token, chatId,
-      "👑 Halo " + name + ", selamat datang di KRYZEN AI Premium Bot!\nby @kryzensz/LouisOffc\n\nSemua fitur website ada di tombol bawah ini. Ketik pesan apa saja buat ngobrol dengan AI.",
-      TG_MAIN);
+    await tgSend(token, chatId, "👋 Halo <b>" + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT, TG_MAIN);
     return res.status(200).json({ ok: true });
   }
+  const musicCmd = text.match(/^\/musik\s+(.+)/i);
+  if (musicCmd) { await tgMusic(token, chatId, musicCmd[1].trim()); return res.status(200).json({ ok: true }); }
   const cmd = text.match(/^\/(ig|tt|provider|caption|hashtag|pantun|quote|username|bio)\s+(.+)/i);
   if (cmd) {
     const kind = cmd[1].toLowerCase(), arg = cmd[2].trim();
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses…</b>");
+    const loadId = loading.result && loading.result.message_id;
+    const done = async (txt) => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
       if (kind === "ig" || kind === "tt") {
         const d = await (await fetch(TG_WEB + "/api/stalk", {
@@ -191,43 +245,35 @@ async function telegramWebhook(req, res) {
           body: JSON.stringify({ platform: kind, username: arg.replace(/^@/, "") }),
         })).json();
         const p = d.profile || d;
-        await tgSend(token, chatId, p && p.username
-          ? (kind === "ig" ? "🔍 IG" : "🎵 TT") + " @" + p.username + "\n" + (p.fullName || p.name || "") +
-            "\nFollowers: " + (p.followers ?? "-") + "\nFollowing: " + (p.following ?? "-") +
-            (p.bio ? "\nBio: " + p.bio : "")
-          : "Profil tidak ditemukan atau dibatasi platform.", TG_BACK);
+        await done(p && p.username
+          ? (kind === "ig" ? "🔍 <b>IG Stalk</b>" : "🎵 <b>TT Stalk</b>") + "\n━━━━━━━━━━━━━━\n@" + tgEsc(p.username) +
+            "\n" + tgEsc(p.fullName || p.name || "") + "\n👥 Followers: <b>" + (p.followers ?? "-") + "</b>" +
+            "\n➡️ Following: <b>" + (p.following ?? "-") + "</b>" + (p.bio ? "\n📝 " + tgEsc(p.bio) : "")
+          : "Profil tidak ditemukan atau dibatasi platform.");
       } else if (kind === "provider") {
         const num = arg.replace(/\D/g, "").replace(/^62/, "0");
-        const prefix = num.slice(0, 4);
-        const map = { "0811":"Telkomsel","0812":"Telkomsel","0813":"Telkomsel","0821":"Telkomsel","0822":"Telkomsel","0823":"Telkomsel","0851":"Telkomsel","0852":"Telkomsel","0853":"Telkomsel",
-          "0814":"Indosat","0815":"Indosat","0816":"Indosat","0855":"Indosat","0856":"Indosat","0857":"Indosat","0858":"Indosat",
-          "0817":"XL","0818":"XL","0819":"XL","0859":"XL","0877":"XL","0878":"XL","0831":"AXIS","0832":"AXIS","0833":"AXIS","0838":"AXIS",
-          "0895":"Tri","0896":"Tri","0897":"Tri","0898":"Tri","0899":"Tri","0881":"Smartfren","0882":"Smartfren","0883":"Smartfren","0884":"Smartfren","0885":"Smartfren","0886":"Smartfren","0887":"Smartfren","0888":"Smartfren","0889":"Smartfren" };
-        await tgSend(token, chatId, "📱 Nomor " + num + "\nProvider awal: " + (map[prefix] || "Tidak dikenali") +
-          "\nCatatan: bisa berbeda kalau nomor pernah pindah provider.", TG_BACK);
+        const map = { "0811":"Telkomsel","0812":"Telkomsel","0813":"Telkomsel","0821":"Telkomsel","0822":"Telkomsel","0823":"Telkomsel","0851":"Telkomsel","0852":"Telkomsel","0853":"Telkomsel","0814":"Indosat","0815":"Indosat","0816":"Indosat","0855":"Indosat","0856":"Indosat","0857":"Indosat","0858":"Indosat","0817":"XL","0818":"XL","0819":"XL","0859":"XL","0877":"XL","0878":"XL","0831":"AXIS","0832":"AXIS","0833":"AXIS","0838":"AXIS","0895":"Tri","0896":"Tri","0897":"Tri","0898":"Tri","0899":"Tri","0881":"Smartfren","0882":"Smartfren","0883":"Smartfren","0884":"Smartfren","0885":"Smartfren","0886":"Smartfren","0887":"Smartfren","0888":"Smartfren","0889":"Smartfren" };
+        await done("📱 <b>Cek Provider</b>\n━━━━━━━━━━━━━━\nNomor: <code>" + num + "</code>\nProvider awal: <b>" + (map[num.slice(0, 4)] || "Tidak dikenali") + "</b>\n<i>Bisa berbeda kalau nomor pernah pindah provider.</i>");
       } else {
         const d = await (await fetch(TG_WEB + "/api/tools?type=" + kind + "&input=" + encodeURIComponent(arg))).json();
-        await tgSend(token, chatId, "✍️ Hasil " + kind + ":\n\n" + (d.results || []).join("\n\n"), TG_BACK);
+        await done("✍️ <b>Hasil " + kind + "</b>\n━━━━━━━━━━━━━━\n" + tgEsc((d.results || []).join("\n\n")));
       }
-    } catch (e) {
-      await tgSend(token, chatId, "Maaf, fitur lagi tidak bisa dihubungi. Coba lagi ya.", TG_BACK);
-    }
+    } catch (e) { await done("Maaf, fitur lagi tidak bisa dihubungi. Coba lagi ya."); }
     return res.status(200).json({ ok: true });
   }
-  if (/^\/web/i.test(text)) {
-    await tgSend(token, chatId, "🌐 Website KRYZEN AI: " + TG_WEB, TG_MAIN);
-    return res.status(200).json({ ok: true });
-  }
+  if (/^\/web/i.test(text)) { await tgSend(token, chatId, TG_HOME_TEXT, TG_MAIN); return res.status(200).json({ ok: true }); }
   if (text) {
+    const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi mikir…</b>");
+    const loadId = loading.result && loading.result.message_id;
     try {
-      const r = await fetch(TG_WEB + "/api/chat", {
+      const d = await (await fetch(TG_WEB + "/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "Umum", messages: [{ role: "user", content: text.slice(0, 2000) }] }),
-      });
-      const d = await r.json();
-      await tgSend(token, chatId, d.reply || "Maaf, AI lagi sibuk. Coba lagi ya.", TG_BACK);
+      })).json();
+      const reply = tgEsc(d.reply || "Maaf, AI lagi sibuk. Coba lagi ya.");
+      if (loadId) await tgEdit(token, chatId, loadId, reply, TG_BACK);
     } catch (e) {
-      await tgSend(token, chatId, "Maaf, AI lagi tidak bisa dihubungi. Coba lagi ya.", TG_BACK);
+      if (loadId) await tgEdit(token, chatId, loadId, "Maaf, AI lagi tidak bisa dihubungi. Coba lagi ya.", TG_BACK);
     }
   }
   return res.status(200).json({ ok: true });
@@ -248,7 +294,32 @@ module.exports = async (req, res) => {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: "https://kryzen-ai.vercel.app/api/tools?telegram=1", allowed_updates: ["message", "callback_query"] }),
     })).json().catch(() => ({}));
-    return res.status(200).json({ ok: !!wh.ok, bot: me.result && me.result.username, description: wh.description || "" });
+    await fetch("https://api.telegram.org/bot" + token + "/setMyCommands", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ commands: [
+        { command: "start", description: "👑 Menu utama KRYZEN AI" },
+        { command: "menu", description: "✨ Semua fitur" },
+        { command: "musik", description: "🎧 Cari lagu: /musik judul" },
+        { command: "ig", description: "🔍 IG Stalk: /ig username" },
+        { command: "tt", description: "🎵 TT Stalk: /tt username" },
+        { command: "provider", description: "📱 Cek provider nomor" },
+        { command: "web", description: "🌐 Website KRYZEN AI" },
+      ] }),
+    }).catch(() => {});
+    await fetch("https://api.telegram.org/bot" + token + "/setChatMenuButton", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ menu_button: { type: "commands" } }),
+    }).catch(() => {});
+    let photoOk = false;
+    try {
+      const img = await (await fetch("https://kryzen-ai.vercel.app/hero.webp")).arrayBuffer();
+      const form = new FormData();
+      form.append("photo", JSON.stringify({ type: "static", photo: "attach://pic" }));
+      form.append("pic", new Blob([img], { type: "image/webp" }), "kryzen.webp");
+      const pr = await (await fetch("https://api.telegram.org/bot" + token + "/setMyProfilePhoto", { method: "POST", body: form })).json();
+      photoOk = !!pr.ok;
+    } catch (e) {}
+    return res.status(200).json({ ok: !!wh.ok, bot: me.result && me.result.username, description: wh.description || "", photo: photoOk });
   }
   if (reqUrl.searchParams.get("telegram") === "1") return telegramWebhook(req, res);
 
