@@ -871,11 +871,9 @@ async function renderMusicSearch(q){
       '<div class="songCard"><img src="'+s.cover+'" alt="">'+
       '<div style="min-width:0"><b>'+s.title.replace(/</g,"&lt;")+'</b><span>'+s.artist.replace(/</g,"&lt;")+'</span>'+
       '<div class="row"><button class="btn primary" data-play="'+i+'">▶️ Putar</button>'+
-      '<button class="btn" data-lyrics="'+i+'">🎤 Lirik Lengkap</button>'+
       '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://open.spotify.com/search/'+encodeURIComponent(s.title+" "+s.artist)+'">🟢 Spotify</a>'+
       '</div></div></div>').join("");
     box.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playSong(Number(b.dataset.play)));
-    box.querySelectorAll("[data-lyrics]").forEach(b=>b.onclick=()=>showLyrics(songs[Number(b.dataset.lyrics)],Number(b.dataset.lyrics)));
   }catch{box.innerHTML='<p class="sub">Gagal mencari lagu, periksa koneksi lalu coba lagi.</p>'}
 }
 $("#musicSearchBtn").onclick=()=>{
@@ -2341,72 +2339,3 @@ function showSchool(s){
   $("#blastNew").onclick=newGame;
   newGame();
 })();
-
-/* ---------- Lirik lengkap ---------- */
-let lyricsText="";
-async function showLyrics(song,idx){
-  const panel=$("#lyricsPanel"),body=$("#lyricsBody");
-  panel.style.display="block";
-  $("#lyricsCover").src=song.cover;
-  $("#lyricsTitle").textContent=song.title;
-  $("#lyricsArtist").textContent=song.artist+(song.album?" · "+song.album:"");
-  $("#lyricsSpotify").href="https://open.spotify.com/search/"+encodeURIComponent(song.title+" "+song.artist);
-  $("#lyricsPlay").onclick=()=>playFullSong(song);
-  body.textContent="Memuat lirik lengkap…";
-  lyricsText="";
-  panel.scrollIntoView({behavior:"smooth",block:"start"});
-  try{
-    const clean=s=>s.replace(/\s*[\(\[].*?[\)\]]/g,"").trim();
-    const urls=[
-      "https://lrclib.net/api/search?track_name="+encodeURIComponent(clean(song.title))+"&artist_name="+encodeURIComponent(clean(song.artist)),
-      "https://lrclib.net/api/search?q="+encodeURIComponent(clean(song.title)+" "+clean(song.artist))
-    ];
-    let found=null;
-    for(const url of urls){
-      const r=await fetch(url);
-      if(!r.ok)continue;
-      const d=await r.json();
-      found=(d||[]).find(x=>x.plainLyrics)||null;
-      if(found)break;
-    }
-    if(!found){
-      body.textContent="Lirik lagu ini belum tersedia di database lirik. Coba lagu lain, atau dengarkan lagu penuhnya lewat tombol Spotify/YouTube di atas.";
-      return;
-    }
-    lyricsText=found.plainLyrics.trim();
-    body.textContent=lyricsText;
-  }catch(e){
-    body.textContent="Gagal memuat lirik, periksa koneksi lalu coba lagi.";
-  }
-}
-$("#lyricsCopy").onclick=async()=>{
-  if(!lyricsText){toast("Lirik belum termuat");return}
-  try{await navigator.clipboard.writeText($("#lyricsTitle").textContent+" — "+$("#lyricsArtist").textContent+"\n\n"+lyricsText);toast("Lirik lengkap tersalin 🎤")}
-  catch(e){toast("Gagal menyalin lirik")}
-};
-
-/* ---------- Pemutar lagu full ---------- */
-async function playFullSong(song){
-  const box=$("#fullPlayer");
-  pauseMusic();
-  box.innerHTML='<p class="sub">Mencari lagu full-nya…</p>';
-  const q=encodeURIComponent(song.title+" "+song.artist+" official audio");
-  const instances=["https://api.piped.private.coffee","https://pipedapi.ducks.party"];
-  let videoId=null;
-  for(const base of instances){
-    try{
-      const r=await fetch(base+"/search?q="+q+"&filter=videos");
-      if(!r.ok)continue;
-      const d=await r.json();
-      const item=(d.items||[]).find(x=>x.url&&x.url.includes("watch?v="));
-      if(item){videoId=item.url.split("v=")[1].split("&")[0];break}
-    }catch(e){}
-  }
-  if(!videoId){
-    box.innerHTML='<p class="sub">Lagu full belum ketemu, coba lagi ya.</p>';
-    return;
-  }
-  box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+videoId+'?autoplay=1&rel=0" '+
-    'style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px" '+
-    'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Pemutar lagu full"></iframe>';
-}
