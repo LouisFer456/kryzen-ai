@@ -198,26 +198,38 @@ async function telegramWebhook(req, res) {
       premium: ["👑 <b>KRYZEN AI PREMIUM</b>\n━━━━━━━━━━━━━━\nSemua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.\n\n✨ Menu tombol lengkap\n🤖 Chat AI langsung\n🎧 Musik, Stalk, Berita, Emas & Crypto di Telegram\n🌐 30+ fitur di " + TG_WEB, TG_BACK],
     };
     if (pages[data]) {
-      await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
+      if (cb.message.photo) {
+        const body = { chat_id: chatId, message_id: mid, caption: pages[data][0].slice(0, 1000), parse_mode: "HTML", reply_markup: { inline_keyboard: pages[data][1] } };
+        await tgCall(token, "editMessageCaption", body);
+      } else {
+        await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
+      }
     } else if (data === "berita" || data === "emas") {
-      await tgEdit(token, chatId, mid, "⏳ <b>Memuat…</b>");
+      const editCb = async (txt, kb) => {
+        if (cb.message.photo) {
+          const body = { chat_id: chatId, message_id: mid, caption: txt.slice(0, 1000), parse_mode: "HTML" };
+          if (kb) body.reply_markup = { inline_keyboard: kb };
+          await tgCall(token, "editMessageCaption", body);
+        } else await tgEdit(token, chatId, mid, txt, kb);
+      };
+      await editCb("⏳ <b>Memuat…</b>");
       try {
         if (data === "berita") {
           const d = await (await fetch(TG_WEB + "/api/berita?source=detik")).json();
           const items = (d.items || []).slice(0, 5);
-          await tgEdit(token, chatId, mid, "📰 <b>Berita Terkini</b>\n━━━━━━━━━━━━━━\n" +
+          await editCb("📰 <b>Berita Terkini</b>\n━━━━━━━━━━━━━━\n" +
             items.map((x, i) => (i + 1) + ". <a href=\"" + tgEsc(x.link) + "\">" + tgEsc(x.title) + "</a>").join("\n\n"), TG_BACK);
         } else {
           const c = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=idr&include_24hr_change=true")).json();
           const g = await (await fetch("https://api.gold-api.com/price/XAU")).json();
           const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
-          await tgEdit(token, chatId, mid, "🪙 <b>Harga Live</b>\n━━━━━━━━━━━━━━\n" +
+          await editCb("🪙 <b>Harga Live</b>\n━━━━━━━━━━━━━━\n" +
             "🥇 Emas/gram: <b>" + rp(g.price * c.tether.idr / 31.1035) + "</b>\n" +
             "₿ Bitcoin: <b>" + rp(c.bitcoin.idr) + "</b> (" + c.bitcoin.idr_24h_change.toFixed(2) + "%)\n" +
             "Ξ Ethereum: <b>" + rp(c.ethereum.idr) + "</b> (" + c.ethereum.idr_24h_change.toFixed(2) + "%)\n" +
             "💵 USDT: <b>" + rp(c.tether.idr) + "</b>", TG_BACK);
         }
-      } catch (e) { await tgEdit(token, chatId, mid, "Lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK); }
+      } catch (e) { await editCb("Lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK); }
     }
     return res.status(200).json({ ok: true });
   }
@@ -227,7 +239,11 @@ async function telegramWebhook(req, res) {
   const text = String(msg.text || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
   if (/^\/(start|menu|help)/i.test(text)) {
-    await tgSend(token, chatId, "👋 Halo <b>" + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT, TG_MAIN);
+    await tgCall(token, "sendPhoto", {
+      chat_id: chatId, photo: TG_WEB + "/bot.jpg",
+      caption: ("👋 Halo <b>" + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT).slice(0, 1000),
+      parse_mode: "HTML", reply_markup: { inline_keyboard: TG_MAIN },
+    });
     return res.status(200).json({ ok: true });
   }
   const musicCmd = text.match(/^\/musik\s+(.+)/i);
