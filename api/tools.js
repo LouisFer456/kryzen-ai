@@ -167,6 +167,7 @@ async function tgMusic(token, chatId, query) {
     const kb = [
       [{ text: "🟢 Spotify", url: "https://open.spotify.com/search/" + encodeURIComponent(t.trackName + " " + t.artistName) },
        { text: "↗️ Bagikan", url: "https://t.me/share/url?url=" + encodeURIComponent(TG_WEB) + "&text=" + encodeURIComponent("Dengerin " + t.trackName + " di KRYZEN AI") }],
+      [{ text: "🌐 Website KRYZEN AI", url: TG_WEB }],
       [{ text: "⬅️ Kembali", callback_data: "menu" }],
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
