@@ -2351,7 +2351,7 @@ async function showLyrics(song,idx){
   $("#lyricsTitle").textContent=song.title;
   $("#lyricsArtist").textContent=song.artist+(song.album?" · "+song.album:"");
   $("#lyricsSpotify").href="https://open.spotify.com/search/"+encodeURIComponent(song.title+" "+song.artist);
-  $("#lyricsPlay").onclick=()=>playSong(idx);
+  $("#lyricsPlay").onclick=()=>playFullSong(song);
   body.textContent="Memuat lirik lengkap…";
   lyricsText="";
   panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -2384,3 +2384,29 @@ $("#lyricsCopy").onclick=async()=>{
   try{await navigator.clipboard.writeText($("#lyricsTitle").textContent+" — "+$("#lyricsArtist").textContent+"\n\n"+lyricsText);toast("Lirik lengkap tersalin 🎤")}
   catch(e){toast("Gagal menyalin lirik")}
 };
+
+/* ---------- Pemutar lagu full ---------- */
+async function playFullSong(song){
+  const box=$("#fullPlayer");
+  pauseMusic();
+  box.innerHTML='<p class="sub">Mencari lagu full-nya…</p>';
+  const q=encodeURIComponent(song.title+" "+song.artist+" official audio");
+  const instances=["https://api.piped.private.coffee","https://pipedapi.ducks.party"];
+  let videoId=null;
+  for(const base of instances){
+    try{
+      const r=await fetch(base+"/search?q="+q+"&filter=videos");
+      if(!r.ok)continue;
+      const d=await r.json();
+      const item=(d.items||[]).find(x=>x.url&&x.url.includes("watch?v="));
+      if(item){videoId=item.url.split("v=")[1].split("&")[0];break}
+    }catch(e){}
+  }
+  if(!videoId){
+    box.innerHTML='<p class="sub">Lagu full belum ketemu, coba lagi ya.</p>';
+    return;
+  }
+  box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+videoId+'?autoplay=1&rel=0" '+
+    'style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px" '+
+    'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Pemutar lagu full"></iframe>';
+}
