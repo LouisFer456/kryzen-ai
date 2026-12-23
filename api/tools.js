@@ -169,6 +169,7 @@ async function tgMusic(token, chatId, query) {
       [{ text: "⬅️ Kembali", callback_data: "menu" }],
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover });
     try {
       const audioBuf = await (await fetch(t.previewUrl)).arrayBuffer();
       const form = new FormData();
