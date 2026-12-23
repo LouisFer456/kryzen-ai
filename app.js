@@ -123,7 +123,8 @@ $("#apkBuild").onclick=()=>{
 };
 let bmkgLoaded=false;
 let animeLoaded=false,animeItems=[];
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",developer:"Developer"};
+let nfLoaded=false,nfItems=[];
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -137,6 +138,7 @@ function showTab(name,push){
   if(name==="gallery")renderGallery();
   if(name==="berita"&&!beritaLoaded.detik&&typeof loadBerita==="function")loadBerita("detik");
   if(name==="anime"&&!animeLoaded&&typeof loadAnime==="function")loadAnime("");
+  if(name==="netflix"&&!nfLoaded&&typeof loadNetflix==="function")loadNetflix("");
   if(typeof pingActivity==="function")pingActivity(name);
   if(name==="bmkg"&&!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
 }
@@ -1545,6 +1547,7 @@ const MENU_INDEX=[
   ["translate","Translate","Terjemahan bahasa Inggris Arab Jepang Korea"],
   ["webapk","Web to APK","Website jadi aplikasi Android install PWA"],
   ["anime","Nonton Anime","Cari anime trailer streaming One Piece Naruto"],
+  ["netflix","Netflix","Film serial nonton Stranger Things Wednesday"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1981,3 +1984,60 @@ function showAnime(a){
 }
 $("#animeBtn").onclick=()=>loadAnime($("#animeQ").value.trim());
 $("#animeQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("#animeBtn").click()});
+
+/* ---------- Netflix ---------- */
+const NF_POPULAR=["Stranger Things","Wednesday","Squid Game","Money Heist","The Witcher","Bridgerton","Lupin","You","Cobra Kai","Outer Banks","Emily in Paris","The Night Agent"];
+function nfCard(show,i){
+  const img=show.image&&(show.image.medium||show.image.original);
+  return '<button class="animeCard" data-nf="'+i+'">'+
+    (img?'<img src="'+esc(img)+'" alt="'+esc(show.name)+'" loading="lazy">':"")+
+    '<div><b>'+esc(show.name)+'</b><span>⭐ '+esc(show.rating&&show.rating.average?show.rating.average:"-")+
+    ' · '+esc((show.premiered||"").slice(0,4)||"-")+'</span></div></button>';
+}
+async function nfSearch(q){
+  const r=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q));
+  if(!r.ok)throw new Error("Katalog sedang tidak bisa diakses");
+  const d=await r.json();
+  return d.map(x=>x.show).filter(s=>s.image);
+}
+async function loadNetflix(q){
+  const grid=$("#nfGrid"),msg=$("#nfMsg");
+  msg.textContent="Memuat katalog…";
+  try{
+    let shows;
+    if(q){
+      shows=await nfSearch(q);
+      shows.sort((a,b)=>((b.webChannel&&b.webChannel.name==="Netflix")?1:0)-((a.webChannel&&a.webChannel.name==="Netflix")?1:0));
+      $("#nfListTitle").textContent="Hasil untuk “"+q+"”";
+    }else{
+      const results=await Promise.all(NF_POPULAR.map(t=>nfSearch(t).then(r=>r[0]).catch(()=>null)));
+      shows=results.filter(Boolean);
+      $("#nfListTitle").textContent="Populer di Netflix";
+    }
+    nfLoaded=true;nfItems=shows;
+    grid.innerHTML=shows.map(nfCard).join("");
+    msg.textContent=shows.length?"":"Tidak ditemukan. Coba judul lain ya.";
+    grid.querySelectorAll("[data-nf]").forEach(b=>b.onclick=()=>showNetflix(nfItems[+b.dataset.nf]));
+  }catch(e){msg.textContent=e.message}
+}
+function showNetflix(s){
+  const box=$("#nfDetail");
+  const img=s.image&&(s.image.original||s.image.medium);
+  const summary=String(s.summary||"").replace(/<[^>]+>/g,"");
+  const netflixUrl=(s.officialSite&&s.officialSite.includes("netflix.com"))
+    ?s.officialSite
+    :"https://www.netflix.com/search?q="+encodeURIComponent(s.name);
+  box.innerHTML=
+    (img?'<img src="'+esc(img)+'" alt="'+esc(s.name)+'" style="width:min(100%,340px);border-radius:16px;display:block;margin:0 auto">':"")+
+    '<h3 style="margin:16px 0 6px;font-size:23px">'+esc(s.name)+'</h3>'+
+    '<p class="sub">⭐ '+esc(s.rating&&s.rating.average?s.rating.average:"-")+' · '+esc((s.premiered||"").slice(0,4)||"-")+
+    ' · '+esc((s.genres||[]).join(", "))+(s.webChannel?' · '+esc(s.webChannel.name):"")+'</p>'+
+    (summary?'<p class="sub" style="margin-top:10px">'+esc(summary)+'</p>':"")+
+    '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
+    '<a class="btn" style="text-decoration:none;background:#e50914;color:#fff;border:0" href="'+esc(netflixUrl)+'" target="_blank" rel="noopener">▶ Tonton di Netflix</a>'+
+    '<a class="btn" style="text-decoration:none" href="https://www.youtube.com/results?search_query='+encodeURIComponent(s.name+" official trailer Netflix")+'" target="_blank" rel="noopener">Lihat Trailer</a>'+
+    '</div>';
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#nfBtn").onclick=()=>loadNetflix($("#nfQ").value.trim());
+$("#nfQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nfBtn").click()});
