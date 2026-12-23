@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1434,6 +1434,7 @@ const MENU_INDEX=[
   ["ssweb","SS Web","Screenshot website tangkap layar web"],
   ["game","Game Mini","Main ular tebak kata batu gunting kertas"],
   ["translate","Translate","Terjemahan bahasa Inggris Arab Jepang Korea"],
+  ["webapk","Web to APK","Website jadi aplikasi Android install PWA"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1888,3 +1889,56 @@ $("#trBtn").onclick=async()=>{
   }
   frame();
 })();
+
+/* ---------- Web to APK / PWA ---------- */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredInstall=e;
+});
+$("#apkInstall").onclick=async()=>{
+  const msg=$("#apkInstallMsg");
+  if(matchMedia("(display-mode: standalone)").matches){
+    msg.textContent="KRYZEN AI sudah terinstall dan sedang kamu buka sebagai aplikasi. Mantap! 🎉";
+    return;
+  }
+  if(deferredInstall){
+    deferredInstall.prompt();
+    const choice=await deferredInstall.userChoice;
+    msg.textContent=choice.outcome==="accepted"
+      ?"Berhasil! Ikon KRYZEN AI sekarang ada di layar utama HP kamu. 🎉"
+      :"Instalasi dibatalkan. Kamu bisa coba lagi kapan saja.";
+    deferredInstall=null;
+    return;
+  }
+  msg.innerHTML="Kalau tombol install otomatis belum muncul: ketuk menu <b>⋮</b> di Chrome → <b>Install aplikasi</b> / <b>Tambahkan ke layar utama</b>. Di iPhone: tombol Bagikan → <b>Tambahkan ke Layar Utama</b>.";
+};
+$("#apkBuild").onclick=()=>{
+  const box=$("#apkResult");
+  let url=$("#apkUrl").value.trim();
+  const name=$("#apkName").value.trim()||"Aplikasi Saya";
+  if(!url){box.innerHTML="<p class='sub'>Isi alamat websitenya dulu ya.</p>";return}
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  let host;
+  try{host=new URL(url).hostname}catch(e){box.innerHTML="<p class='sub'>Alamat website tidak valid.</p>";return}
+  const manifest={
+    name:name,short_name:name.slice(0,12),
+    start_url:url,scope:new URL(url).origin+"/",
+    display:"standalone",background_color:"#07070c",theme_color:"#7c5cff",
+    icons:[
+      {src:new URL(url).origin+"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any maskable"},
+      {src:new URL(url).origin+"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}
+    ]
+  };
+  const manifestUrl=URL.createObjectURL(new Blob([JSON.stringify(manifest,null,2)],{type:"application/json"}));
+  const builder="https://www.pwabuilder.com/reportcard?site="+encodeURIComponent(url);
+  box.innerHTML='<p class="gcName">'+esc(name)+'</p>'+
+    '<p class="sub" style="margin-top:8px">Paket untuk <b>'+esc(host)+'</b> siap dibuat. Langkah terakhir di PWABuilder: tunggu pemeriksaan selesai → <b>Package for stores</b> → <b>Android</b> → <b>Generate Package</b> → unduh ZIP berisi APK + AAB.</p>'+
+    '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
+    '<a class="btn primary" style="text-decoration:none" href="'+builder+'" target="_blank" rel="noopener">Lanjut Buat APK di PWABuilder</a>'+
+    '<a class="btn" style="text-decoration:none" href="'+manifestUrl+'" download="manifest.webmanifest">Unduh manifest.webmanifest</a>'+
+    '</div>'+
+    '<p class="sub" style="margin-top:12px">Kalau website tujuan belum punya manifest, unggah berkas manifest ini ke folder utama website tersebut dan pasang ikon icon-192.png + icon-512.png, lalu ulangi.</p>';
+};

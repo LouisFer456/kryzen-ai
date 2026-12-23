@@ -479,6 +479,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .splash-bar i{animation:loadSlide .8s ease-in-out infinite}
 .splash-skip{animation:kickerGlow 1.2s ease-in-out infinite alternate}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#7c5cff">
+<link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
 <div id="splash" role="button" aria-label="Masuk ke KRYZEN AI" title="Ketuk untuk masuk">
@@ -534,6 +537,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
   <button data-tab="ssweb"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>SS Web</button>
   <button data-tab="game"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5.2c0 2-1.6 3.8-3.6 3.8-1.2 0-2.2-.6-2.9-1.5H8.5c-.7.9-1.7 1.5-2.9 1.5C3.6 17 2 15.2 2 13.2A5 5 0 0 1 7 8Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg>Game Mini</button>
   <button data-tab="translate"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M8.5 4v2c0 4-2.5 7.5-5.5 9M6 9.5c1.2 2.8 3.6 5.2 6.5 6.5"/><path d="m13 20 4.5-9L22 20M14.8 16.5h5.4"/></svg>Translate</button>
+  <button data-tab="webapk"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7m0 0 3-3m-3 3-3-3M10 18.5h4"/></svg>Web to APK</button>
   <button data-tab="developer"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16"/></svg>Developer</button>
 </nav>
 
@@ -579,6 +583,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
     <button class="menu-card" onclick="openTab('ssweb')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg></span><b>SS Web</b><span>Screenshot website apa pun: tampilan desktop, HP, atau satu halaman penuh.</span><span class="go">Screenshot →</span></button>
     <button class="menu-card" onclick="openTab('game')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5.2c0 2-1.6 3.8-3.6 3.8-1.2 0-2.2-.6-2.9-1.5H8.5c-.7.9-1.7 1.5-2.9 1.5C3.6 17 2 15.2 2 13.2A5 5 0 0 1 7 8Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg></span><b>Game Mini</b><span>Main Ular, Tebak Kata, dan Batu Gunting Kertas lawan AI. Ada skornya!</span><span class="go">Main Sekarang →</span></button>
     <button class="menu-card" onclick="openTab('translate')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M8.5 4v2c0 4-2.5 7.5-5.5 9M6 9.5c1.2 2.8 3.6 5.2 6.5 6.5"/><path d="m13 20 4.5-9L22 20M14.8 16.5h5.4"/></svg></span><b>Translate</b><span>Terjemahkan teks ke Inggris, Arab, Jepang, Korea, dan banyak bahasa lain.</span><span class="go">Terjemahkan →</span></button>
+    <button class="menu-card" onclick="openTab('webapk')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7m0 0 3-3m-3 3-3-3M10 18.5h4"/></svg></span><b>Web to APK</b><span>Ubah website jadi aplikasi Android: install langsung atau buat paket APK/AAB.</span><span class="go">Buat Aplikasi →</span></button>
     <button class="menu-card" onclick="openTab('developer')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16"/></svg></span><b>Developer</b><span>Kenalan dengan pembuat KRYZEN AI dan hubungi langsung lewat WhatsApp.</span><span class="go">Lihat Developer →</span></button>
     <button class="menu-card" onclick="openTab('tools')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.6 5L3 17.4V21h3.6l5.9-5.9a4 4 0 0 0 5-5.6l-2.8 2.8-2.4-.7-.7-2.4Z"/></svg></span><b>Tools AI</b><span>Caption, hashtag, ide konten, pantun, username, bio, quote, dan judul.</span><span class="go">Pakai Tools →</span></button>
     <button class="menu-card" onclick="openTab('gallery')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3"/></svg></span><b>Galeri</b><span>Semua hasil edit dan gambar AI kamu, tersimpan aman di perangkatmu.</span><span class="go">Lihat Galeri →</span></button>
@@ -948,6 +953,31 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
   </div>
 </section>
 
+
+<!-- WEB TO APK -->
+<section id="tab-webapk">
+  <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
+  <div class="card">
+    <h2>Web to APK</h2>
+    <p class="sub">Ubah website menjadi aplikasi Android. Ada dua cara yang benar dan berfungsi:</p>
+
+    <h3 style="margin:20px 0 8px;font-size:18px">1. Install KRYZEN AI Jadi Aplikasi</h3>
+    <p class="sub">KRYZEN AI sudah aplikasi web resmi (PWA): ada ikon, layar penuh tanpa bar browser, dan muncul di layar utama HP seperti aplikasi biasa.</p>
+    <button class="btn primary" id="apkInstall" style="width:100%;padding:18px;font-size:17px;font-weight:800;border-radius:16px;margin-top:12px">Install KRYZEN AI di HP</button>
+    <p class="sub" id="apkInstallMsg" style="margin-top:10px"></p>
+
+    <h3 style="margin:26px 0 8px;font-size:18px">2. Website Lain Jadi APK / AAB</h3>
+    <p class="sub">Masukkan alamat website yang mau dijadikan aplikasi Android. Kami siapkan berkas manifest-nya dan antar ke pembuat paket resmi PWABuilder (Microsoft) yang menghasilkan file APK + AAB siap install / upload Play Store.</p>
+    <label style="margin-top:14px">Alamat Website</label>
+    <input type="url" id="apkUrl" class="gcInput" placeholder="contoh: kryzen-ai.vercel.app" style="font-size:18px" autocomplete="off">
+    <label style="margin-top:14px">Nama Aplikasi</label>
+    <input type="text" id="apkName" class="gcInput" placeholder="contoh: KRYZEN AI" style="font-size:18px" autocomplete="off">
+    <button class="btn primary" id="apkBuild" style="width:100%;padding:19px;font-size:18px;font-weight:800;border-radius:18px;margin-top:16px">Buat Paket APK</button>
+    <div id="apkResult" style="margin-top:20px"></div>
+    <p class="sub" style="margin-top:16px">Catatan jujur: file APK dibuat dan ditandatangani oleh layanan resmi PWABuilder di langkah terakhir, karena APK yang benar wajib ditandatangani kunci Android. Website tujuan harus bisa dibuka publik dan idealnya sudah punya manifest PWA.</p>
+  </div>
+</section>
+
 <!-- DEVELOPER -->
 <section id="tab-developer">
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
@@ -1175,6 +1205,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798004643" defer></script>
+<script src="/app.js?v=1798004858" defer></script>
 </body>
 </html>
