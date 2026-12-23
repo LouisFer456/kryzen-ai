@@ -182,7 +182,7 @@ async function tgMusic(token, chatId, query) {
       const safe = (t.artistName + " - " + t.trackName).replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
       form.append("audio", new Blob([audioBuf], { type: "audio/mp4" }), safe + ".m4a");
       if (cover) {
-        const thumb = await (await fetch(cover)).arrayBuffer();
+        const thumb = await (await fetch(t.artworkUrl100)).arrayBuffer();
         form.append("thumbnail", new Blob([thumb], { type: "image/jpeg" }), "cover.jpg");
       }
       const r = await (await fetch("https://api.telegram.org/bot" + token + "/sendAudio", { method: "POST", body: form })).json();
