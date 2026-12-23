@@ -312,10 +312,10 @@ module.exports = async (req, res) => {
     }).catch(() => {});
     let photoOk = false;
     try {
-      const img = await (await fetch("https://kryzen-ai.vercel.app/icon-512.png")).arrayBuffer();
+      const img = await (await fetch("https://kryzen-ai.vercel.app/bot.jpg")).arrayBuffer();
       const form = new FormData();
       form.append("photo", JSON.stringify({ type: "static", photo: "attach://pic" }));
-      form.append("pic", new Blob([img], { type: "image/png" }), "kryzen.png");
+      form.append("pic", new Blob([img], { type: "image/jpeg" }), "kryzen.jpg");
       const pr = await (await fetch("https://api.telegram.org/bot" + token + "/setMyProfilePhoto", { method: "POST", body: form })).json();
       photoOk = !!pr.ok;
     } catch (e) {}
