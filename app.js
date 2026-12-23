@@ -830,10 +830,18 @@ async function playSong(i){
   setMusicUI(song);
   if(mAudio.src!==song.preview)mAudio.src=song.preview;
   try{await mAudio.play();music.started=true;
-    $("#musicPlay").textContent="⏸️";$("#musicBar").classList.add("playing");
+    $("#musicPlay").textContent="⏸️";$("#musicBar").classList.add("playing");syncSongCards();
   }catch{$("#musicArtist").textContent="Ketuk ▶ untuk menyalakan lagu"}
 }
-function pauseMusic(){mAudio.pause();$("#musicPlay").textContent="▶️";$("#musicBar").classList.remove("playing")}
+function syncSongCards(){
+  document.querySelectorAll("[data-play]").forEach(b=>{
+    const active=+b.dataset.play===music.idx&&!mAudio.paused;
+    b.textContent=active?"⏸️ Jeda":"▶️ Putar";
+    const card=b.closest(".songCard");
+    if(card)card.classList.toggle("playing",+b.dataset.play===music.idx&&music.started);
+  });
+}
+function pauseMusic(){mAudio.pause();$("#musicPlay").textContent="▶️";$("#musicBar").classList.remove("playing");syncSongCards()}
 $("#musicPlay").onclick=async()=>{
   if(!music.list.length){await loadDefaultMusic()}
   if(mAudio.paused)playSong(music.idx);else pauseMusic();
@@ -843,13 +851,21 @@ $("#musicClose").onclick=()=>{$("#musicBar").style.display="none";$("#musicFab")
 $("#musicFab").onclick=()=>{$("#musicBar").style.display="flex";$("#musicFab").style.display="none"};
 $("#musicPrev").onclick=()=>playSong(music.idx-1);
 mAudio.addEventListener("ended",()=>playSong(music.idx+1));
+const fmtTime=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 mAudio.addEventListener("timeupdate",()=>{
   if(mAudio.duration)$("#musicProgress").firstElementChild.style.width=(mAudio.currentTime/mAudio.duration*100)+"%";
+  const t=$("#musicTime");
+  if(t)t.textContent=fmtTime(mAudio.currentTime)+" / "+fmtTime(mAudio.duration);
 });
+$("#musicProgress").onclick=e=>{
+  if(!mAudio.duration)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  mAudio.currentTime=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*mAudio.duration;
+};
 async function loadDefaultMusic(){
   try{
     music.list=await searchMusic("lofi chill beats instrumental",20);
-    if(music.list.length)setMusicUI(music.list[0]);
+    
   }catch{}
 }
 loadDefaultMusic();
@@ -866,14 +882,14 @@ async function renderMusicSearch(q){
   try{
     const songs=await searchMusic(q,24);
     if(!songs.length){box.innerHTML='<p class="sub">Lagu tidak ditemukan, coba kata kunci lain ya.</p>';return}
-    music.list=songs;music.idx=0;setMusicUI(songs[0]);
+    music.list=songs;music.idx=0;
     box.innerHTML=songs.map((s,i)=>
       '<div class="songCard"><img src="'+s.cover+'" alt="">'+
       '<div style="min-width:0"><b>'+s.title.replace(/</g,"&lt;")+'</b><span>'+s.artist.replace(/</g,"&lt;")+'</span>'+
       '<div class="row"><button class="btn primary" data-play="'+i+'">▶️ Putar</button>'+
       '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://open.spotify.com/search/'+encodeURIComponent(s.title+" "+s.artist)+'">🟢 Spotify</a>'+
       '</div></div></div>').join("");
-    box.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playSong(Number(b.dataset.play)));
+    box.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.play);if(i===music.idx&&music.started&&!mAudio.paused)pauseMusic();else playSong(i)});
   }catch{box.innerHTML='<p class="sub">Gagal mencari lagu, periksa koneksi lalu coba lagi.</p>'}
 }
 $("#musicSearchBtn").onclick=()=>{

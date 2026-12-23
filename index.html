@@ -619,6 +619,9 @@ main{padding-top:18px}
 
 #toast{opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .35s ease,visibility .35s}
 #toast.show{opacity:1;visibility:visible}
+
+#musicProgress{cursor:pointer;height:6px}
+.songCard.playing{border-color:rgba(167,139,250,.75);box-shadow:0 0 0 2px rgba(139,92,246,.25)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -1241,7 +1244,7 @@ main{padding-top:18px}
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Musik &amp; Spotify</h2>
-    <p class="sub">Cari lagu dan putar preview-nya langsung di KRYZEN AI, buka lagu yang sama di Spotify, atau tempel link Spotify untuk memutar embed resminya di sini. Musik juga bisa menyala saat kamu masuk dari layar welcome. Musik juga bisa menyala saat kamu masuk dari layar welcome.</p>
+    <p class="sub">Cari lagu dan putar preview-nya langsung di KRYZEN AI, buka lagu yang sama di Spotify, atau tempel link Spotify untuk memutar embed resminya di sini. Musik juga bisa menyala saat kamu masuk dari layar welcome.</p>
     <label for="musicQuery">Cari lagu / artis</label>
     <div class="chatForm" style="position:static;background:none;border:0;padding:0">
       <input type="text" id="musicQuery" placeholder="Contoh: Hindia, Tulus, lofi chill, dangdut koplo…" style="flex:1">
@@ -1375,7 +1378,7 @@ main{padding-top:18px}
 
 <div id="musicBar" aria-label="Pemutar musik KRYZEN AI">
   <img id="musicCover" alt="Cover lagu">
-  <div id="musicMeta"><div id="musicTitle">Musik KRYZEN AI</div><div id="musicArtist">Ketuk ▶ untuk menyalakan lagu</div></div>
+  <div id="musicMeta"><div id="musicTitle">Musik KRYZEN AI</div><div id="musicArtist">Ketuk ▶ untuk menyalakan lagu</div><div id="musicTime" style="font-size:11px;color:var(--faint)">0:00 / 0:00</div></div>
   <button class="musicBtn ghost" id="musicPrev" title="Sebelumnya">⏮</button>
   <button class="musicBtn" id="musicPlay" title="Putar / Jeda">▶️</button>
   <button class="musicBtn ghost" id="musicNext" title="Berikutnya">⏭</button>
@@ -1413,6 +1416,6 @@ main{padding-top:18px}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798032937" defer></script>
+<script src="/app.js?v=1798033404" defer></script>
 </body>
 </html>
