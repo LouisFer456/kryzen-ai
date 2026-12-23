@@ -830,18 +830,18 @@ async function playSong(i){
   setMusicUI(song);
   if(mAudio.src!==song.preview)mAudio.src=song.preview;
   try{await mAudio.play();music.started=true;
-    $("#musicPlay").textContent="⏸️";$("#musicBar").classList.add("playing");syncSongCards();
+    $("#musicPlay").textContent="❚❚";$("#musicBar").classList.add("playing");syncSongCards();
   }catch{$("#musicArtist").textContent="Ketuk ▶ untuk menyalakan lagu"}
 }
 function syncSongCards(){
   document.querySelectorAll("[data-play]").forEach(b=>{
     const active=+b.dataset.play===music.idx&&!mAudio.paused;
-    b.textContent=active?"⏸️ Jeda":"▶️ Putar";
+    b.textContent=active?"❚❚ Jeda":"▶ Putar";
     const card=b.closest(".songCard");
     if(card)card.classList.toggle("playing",+b.dataset.play===music.idx&&music.started);
   });
 }
-function pauseMusic(){mAudio.pause();$("#musicPlay").textContent="▶️";$("#musicBar").classList.remove("playing");syncSongCards()}
+function pauseMusic(){mAudio.pause();$("#musicPlay").textContent="▶";$("#musicBar").classList.remove("playing");syncSongCards()}
 $("#musicPlay").onclick=async()=>{
   if(!music.list.length){await loadDefaultMusic()}
   if(mAudio.paused)playSong(music.idx);else pauseMusic();
@@ -857,6 +857,10 @@ mAudio.addEventListener("timeupdate",()=>{
   const t=$("#musicTime");
   if(t)t.textContent=fmtTime(mAudio.currentTime)+" / "+fmtTime(mAudio.duration);
 });
+mAudio.addEventListener("loadedmetadata",()=>{
+  const t=$("#musicTime");
+  if(t)t.textContent=fmtTime(mAudio.currentTime)+" / "+fmtTime(mAudio.duration);
+});
 $("#musicProgress").onclick=e=>{
   if(!mAudio.duration)return;
   const r=e.currentTarget.getBoundingClientRect();
@@ -865,7 +869,7 @@ $("#musicProgress").onclick=e=>{
 async function loadDefaultMusic(){
   try{
     music.list=await searchMusic("What If I Call Alex Crichton",20);
-    if(music.list.length)setMusicUI(music.list[0]);
+    if(music.list.length){setMusicUI(music.list[0]);if(!mAudio.src)mAudio.src=music.list[0].preview}
     
   }catch{}
 }
@@ -887,7 +891,7 @@ async function renderMusicSearch(q){
     box.innerHTML=songs.map((s,i)=>
       '<div class="songCard"><img src="'+s.cover+'" alt="">'+
       '<div style="min-width:0"><b>'+s.title.replace(/</g,"&lt;")+'</b><span>'+s.artist.replace(/</g,"&lt;")+'</span>'+
-      '<div class="row"><button class="btn primary" data-play="'+i+'">▶️ Putar</button>'+
+      '<div class="row"><button class="btn primary" data-play=\"'+i+'\">▶ Putar</button>'+
       '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://open.spotify.com/search/'+encodeURIComponent(s.title+" "+s.artist)+'">🟢 Spotify</a>'+
       '</div></div></div>').join("");
     box.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.play);if(i===music.idx&&music.started&&!mAudio.paused)pauseMusic();else playSong(i)});
