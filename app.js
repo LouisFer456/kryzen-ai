@@ -5,15 +5,122 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 /* ---------- Tabs ---------- */
-// Splash welcome: tampil sekali per sesi, ketuk untuk skip
+// Splash welcome: tampil setiap buka/refresh, ketuk untuk skip
 (function(){
   const splash=$("#splash"); if(!splash) return;
   const hide=()=>{splash.classList.add("hide"); setTimeout(()=>splash.remove(),650)};
-  if(sessionStorage.getItem("kryzenWelcome")){splash.remove(); return}
-  sessionStorage.setItem("kryzenWelcome","1");
   splash.addEventListener("click",hide);
-  setTimeout(hide,2400);
+  setTimeout(hide,3400);
 })();
+/* ---------- Splash: partikel + bintang jatuh ---------- */
+(function(){
+  const cv=document.getElementById("splashCanvas");
+  const splash=document.getElementById("splash");
+  if(!cv||!splash)return;
+  const ctx=cv.getContext("2d");
+  let W,H,raf;
+  const COLORS=["#a78bfa","#38e1ff","#ff4dd8","#ffffff","#61dc97"];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  resize();addEventListener("resize",resize);
+  const dots=Array.from({length:90},()=>({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,
+    r:Math.random()*2.2+.6,c:COLORS[Math.floor(Math.random()*COLORS.length)],
+    tw:Math.random()*Math.PI*2
+  }));
+  let meteors=[];
+  function spawnMeteor(){
+    meteors.push({x:Math.random()*W*.8+W*.2,y:-20,vx:-(6+Math.random()*5),vy:5+Math.random()*4,life:1});
+    setTimeout(spawnMeteor,900+Math.random()*1800);
+  }
+  spawnMeteor();
+  function frame(){
+    if(!document.body.contains(splash))return;
+    ctx.clearRect(0,0,W,H);
+    for(const d of dots){
+      d.x+=d.vx;d.y+=d.vy;d.tw+=.06;
+      if(d.x<0||d.x>W)d.vx*=-1;
+      if(d.y<0||d.y>H)d.vy*=-1;
+      ctx.globalAlpha=.45+Math.abs(Math.sin(d.tw))*.55;
+      ctx.fillStyle=d.c;
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    for(let i=0;i<dots.length;i++)for(let k=i+1;k<dots.length;k++){
+      const a=dots[i],b=dots[k];
+      const dx=a.x-b.x,dy=a.y-b.y,dist=dx*dx+dy*dy;
+      if(dist<110*110){
+        ctx.strokeStyle="rgba(167,139,250,"+(0.16*(1-dist/12100))+")";
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+    }
+    meteors=meteors.filter(m=>m.life>0&&m.y<H+60);
+    for(const m of meteors){
+      m.x+=m.vx;m.y+=m.vy;m.life-=.012;
+      const grad=ctx.createLinearGradient(m.x,m.y,m.x-m.vx*12,m.y-m.vy*12);
+      grad.addColorStop(0,"rgba(255,255,255,"+Math.max(m.life,0)+")");
+      grad.addColorStop(1,"rgba(56,225,255,0)");
+      ctx.strokeStyle=grad;ctx.lineWidth=2.4;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx*12,m.y-m.vy*12);ctx.stroke();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ---------- Web to APK / PWA ---------- */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredInstall=e;
+});
+$("#apkInstall").onclick=async()=>{
+  const msg=$("#apkInstallMsg");
+  if(matchMedia("(display-mode: standalone)").matches){
+    msg.textContent="KRYZEN AI sudah terinstall dan sedang kamu buka sebagai aplikasi. Mantap! 🎉";
+    return;
+  }
+  if(deferredInstall){
+    deferredInstall.prompt();
+    const choice=await deferredInstall.userChoice;
+    msg.textContent=choice.outcome==="accepted"
+      ?"Berhasil! Ikon KRYZEN AI sekarang ada di layar utama HP kamu. 🎉"
+      :"Instalasi dibatalkan. Kamu bisa coba lagi kapan saja.";
+    deferredInstall=null;
+    return;
+  }
+  msg.innerHTML="Kalau tombol install otomatis belum muncul: ketuk menu <b>⋮</b> di Chrome → <b>Install aplikasi</b> / <b>Tambahkan ke layar utama</b>. Di iPhone: tombol Bagikan → <b>Tambahkan ke Layar Utama</b>.";
+};
+$("#apkBuild").onclick=()=>{
+  const box=$("#apkResult");
+  let url=$("#apkUrl").value.trim();
+  const name=$("#apkName").value.trim()||"Aplikasi Saya";
+  if(!url){box.innerHTML="<p class='sub'>Isi alamat websitenya dulu ya.</p>";return}
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  let host;
+  try{host=new URL(url).hostname}catch(e){box.innerHTML="<p class='sub'>Alamat website tidak valid.</p>";return}
+  const manifest={
+    name:name,short_name:name.slice(0,12),
+    start_url:url,scope:new URL(url).origin+"/",
+    display:"standalone",background_color:"#07070c",theme_color:"#7c5cff",
+    icons:[
+      {src:new URL(url).origin+"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any maskable"},
+      {src:new URL(url).origin+"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}
+    ]
+  };
+  const manifestUrl=URL.createObjectURL(new Blob([JSON.stringify(manifest,null,2)],{type:"application/json"}));
+  const builder="https://www.pwabuilder.com/reportcard?site="+encodeURIComponent(url);
+  box.innerHTML='<p class="gcName">'+esc(name)+'</p>'+
+    '<p class="sub" style="margin-top:8px">Paket untuk <b>'+esc(host)+'</b> siap dibuat. Langkah terakhir di PWABuilder: tunggu pemeriksaan selesai → <b>Package for stores</b> → <b>Android</b> → <b>Generate Package</b> → unduh ZIP berisi APK + AAB.</p>'+
+    '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
+    '<a class="btn primary" style="text-decoration:none" href="'+builder+'" target="_blank" rel="noopener">Lanjut Buat APK di PWABuilder</a>'+
+    '<a class="btn" style="text-decoration:none" href="'+manifestUrl+'" download="manifest.webmanifest">Unduh manifest.webmanifest</a>'+
+    '</div>'+
+    '<p class="sub" style="margin-top:12px">Kalau website tujuan belum punya manifest, unggah berkas manifest ini ke folder utama website tersebut dan pasang ikon icon-192.png + icon-512.png, lalu ulangi.</p>';
+};
 let bmkgLoaded=false;
 const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",developer:"Developer"};
 function showTab(name,push){
@@ -1831,114 +1938,4 @@ $("#trBtn").onclick=async()=>{
   }catch(e){
     box.innerHTML="<p class='sub'>Gagal menerjemahkan. Cek koneksi lalu coba lagi ya.</p>";
   }
-};
-
-/* ---------- Splash: partikel + bintang jatuh ---------- */
-(function(){
-  const cv=document.getElementById("splashCanvas");
-  const splash=document.getElementById("splash");
-  if(!cv||!splash)return;
-  const ctx=cv.getContext("2d");
-  let W,H,raf;
-  const COLORS=["#a78bfa","#38e1ff","#ff4dd8","#ffffff","#61dc97"];
-  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
-  resize();addEventListener("resize",resize);
-  const dots=Array.from({length:90},()=>({
-    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
-    vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,
-    r:Math.random()*2.2+.6,c:COLORS[Math.floor(Math.random()*COLORS.length)],
-    tw:Math.random()*Math.PI*2
-  }));
-  let meteors=[];
-  function spawnMeteor(){
-    meteors.push({x:Math.random()*W*.8+W*.2,y:-20,vx:-(6+Math.random()*5),vy:5+Math.random()*4,life:1});
-    setTimeout(spawnMeteor,900+Math.random()*1800);
-  }
-  spawnMeteor();
-  function frame(){
-    if(!document.body.contains(splash))return;
-    ctx.clearRect(0,0,W,H);
-    for(const d of dots){
-      d.x+=d.vx;d.y+=d.vy;d.tw+=.06;
-      if(d.x<0||d.x>W)d.vx*=-1;
-      if(d.y<0||d.y>H)d.vy*=-1;
-      ctx.globalAlpha=.45+Math.abs(Math.sin(d.tw))*.55;
-      ctx.fillStyle=d.c;
-      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();
-    }
-    ctx.globalAlpha=1;
-    for(let i=0;i<dots.length;i++)for(let k=i+1;k<dots.length;k++){
-      const a=dots[i],b=dots[k];
-      const dx=a.x-b.x,dy=a.y-b.y,dist=dx*dx+dy*dy;
-      if(dist<110*110){
-        ctx.strokeStyle="rgba(167,139,250,"+(0.16*(1-dist/12100))+")";
-        ctx.lineWidth=1;
-        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-      }
-    }
-    meteors=meteors.filter(m=>m.life>0&&m.y<H+60);
-    for(const m of meteors){
-      m.x+=m.vx;m.y+=m.vy;m.life-=.012;
-      const grad=ctx.createLinearGradient(m.x,m.y,m.x-m.vx*12,m.y-m.vy*12);
-      grad.addColorStop(0,"rgba(255,255,255,"+Math.max(m.life,0)+")");
-      grad.addColorStop(1,"rgba(56,225,255,0)");
-      ctx.strokeStyle=grad;ctx.lineWidth=2.4;ctx.lineCap="round";
-      ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx*12,m.y-m.vy*12);ctx.stroke();
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  frame();
-})();
-
-/* ---------- Web to APK / PWA ---------- */
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("/sw.js").catch(()=>{});
-}
-let deferredInstall=null;
-addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault();deferredInstall=e;
-});
-$("#apkInstall").onclick=async()=>{
-  const msg=$("#apkInstallMsg");
-  if(matchMedia("(display-mode: standalone)").matches){
-    msg.textContent="KRYZEN AI sudah terinstall dan sedang kamu buka sebagai aplikasi. Mantap! 🎉";
-    return;
-  }
-  if(deferredInstall){
-    deferredInstall.prompt();
-    const choice=await deferredInstall.userChoice;
-    msg.textContent=choice.outcome==="accepted"
-      ?"Berhasil! Ikon KRYZEN AI sekarang ada di layar utama HP kamu. 🎉"
-      :"Instalasi dibatalkan. Kamu bisa coba lagi kapan saja.";
-    deferredInstall=null;
-    return;
-  }
-  msg.innerHTML="Kalau tombol install otomatis belum muncul: ketuk menu <b>⋮</b> di Chrome → <b>Install aplikasi</b> / <b>Tambahkan ke layar utama</b>. Di iPhone: tombol Bagikan → <b>Tambahkan ke Layar Utama</b>.";
-};
-$("#apkBuild").onclick=()=>{
-  const box=$("#apkResult");
-  let url=$("#apkUrl").value.trim();
-  const name=$("#apkName").value.trim()||"Aplikasi Saya";
-  if(!url){box.innerHTML="<p class='sub'>Isi alamat websitenya dulu ya.</p>";return}
-  if(!/^https?:\/\//i.test(url))url="https://"+url;
-  let host;
-  try{host=new URL(url).hostname}catch(e){box.innerHTML="<p class='sub'>Alamat website tidak valid.</p>";return}
-  const manifest={
-    name:name,short_name:name.slice(0,12),
-    start_url:url,scope:new URL(url).origin+"/",
-    display:"standalone",background_color:"#07070c",theme_color:"#7c5cff",
-    icons:[
-      {src:new URL(url).origin+"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any maskable"},
-      {src:new URL(url).origin+"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}
-    ]
-  };
-  const manifestUrl=URL.createObjectURL(new Blob([JSON.stringify(manifest,null,2)],{type:"application/json"}));
-  const builder="https://www.pwabuilder.com/reportcard?site="+encodeURIComponent(url);
-  box.innerHTML='<p class="gcName">'+esc(name)+'</p>'+
-    '<p class="sub" style="margin-top:8px">Paket untuk <b>'+esc(host)+'</b> siap dibuat. Langkah terakhir di PWABuilder: tunggu pemeriksaan selesai → <b>Package for stores</b> → <b>Android</b> → <b>Generate Package</b> → unduh ZIP berisi APK + AAB.</p>'+
-    '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
-    '<a class="btn primary" style="text-decoration:none" href="'+builder+'" target="_blank" rel="noopener">Lanjut Buat APK di PWABuilder</a>'+
-    '<a class="btn" style="text-decoration:none" href="'+manifestUrl+'" download="manifest.webmanifest">Unduh manifest.webmanifest</a>'+
-    '</div>'+
-    '<p class="sub" style="margin-top:12px">Kalau website tujuan belum punya manifest, unggah berkas manifest ini ke folder utama website tersebut dan pasang ikon icon-192.png + icon-512.png, lalu ulangi.</p>';
 };
