@@ -103,11 +103,66 @@ const TOOLS = {
   },
 };
 
+
+async function telegramWebhook(req, res) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return res.status(200).json({ ok: false, error: "TELEGRAM_BOT_TOKEN belum dipasang" });
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  const msg = body.message || body.edited_message;
+  if (!msg || !msg.chat) return res.status(200).json({ ok: true });
+  const chatId = msg.chat.id;
+  const text = String(msg.text || "").trim();
+  const name = (msg.from && msg.from.first_name) || "Cok";
+  let reply;
+  const menu =
+    "Fitur KRYZEN AI:\n" +
+    "• Chat AI, Studio Foto, Hapus Background\n" +
+    "• IG/TT Stalk, Get Contact, OSINT QRIS\n" +
+    "• Downloader, ToURL, SS Web, Web to ZIP\n" +
+    "• Musik, Nonton Anime, Netflix, Game Mini\n" +
+    "• Berita, BMKG, Cek Resi, Cek Phishing\n" +
+    "• Emas & Crypto, Pembuat CV, Kalkulator Cicilan\n\n" +
+    "Buka: https://kryzen-ai.vercel.app";
+  if (/^\/(start|menu|help)/i.test(text)) {
+    reply = "Halo " + name + "! Selamat datang di bot resmi KRYZEN AI by @kryzensz/LouisOffc.\n\n" + menu +
+      "\n\nKetik pesan apa saja buat ngobrol dengan AI, atau /menu buat lihat fitur.";
+  } else if (/^\/web/i.test(text)) {
+    reply = "Website KRYZEN AI: https://kryzen-ai.vercel.app";
+  } else if (text) {
+    try {
+      const r = await fetch("https://kryzen-ai.vercel.app/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "Umum", messages: [{ role: "user", content: text.slice(0, 2000) }] }),
+      });
+      const d = await r.json();
+      reply = d.reply || "Maaf, AI lagi sibuk. Coba lagi ya.";
+    } catch (e) {
+      reply = "Maaf, AI lagi tidak bisa dihubungi. Coba lagi ya.";
+    }
+  } else {
+    reply = menu;
+  }
+  await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: String(reply).slice(0, 4000),
+      reply_markup: { inline_keyboard: [[{ text: "Buka KRYZEN AI", url: "https://kryzen-ai.vercel.app" }]] },
+    }),
+  }).catch(() => {});
+  return res.status(200).json({ ok: true });
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
+
+  const reqUrl = new URL(req.url, "https://kryzen-ai.vercel.app");
+  if (reqUrl.searchParams.get("telegram") === "1") return telegramWebhook(req, res);
 
   let type, input, mood;
   if (req.method === "GET") {
