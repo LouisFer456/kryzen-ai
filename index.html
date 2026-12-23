@@ -485,6 +485,32 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .animeCard div{padding:11px 12px}
 .animeCard b{font-size:14.5px;line-height:1.35;display:block}
 .animeCard span{font-size:12.5px;color:var(--muted)}
+
+/* premium refresh */
+.greeting{font-size:17px;font-weight:700;color:var(--text);margin:0 0 10px}
+.greeting span{background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+section.active{animation:tabIn .38s cubic-bezier(.22,1,.36,1)}
+@keyframes tabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.menu-card{animation:cardIn .5s cubic-bezier(.22,1,.36,1) both}
+.menu-card:nth-child(2){animation-delay:.03s}.menu-card:nth-child(3){animation-delay:.06s}
+.menu-card:nth-child(4){animation-delay:.09s}.menu-card:nth-child(5){animation-delay:.12s}
+.menu-card:nth-child(6){animation-delay:.15s}.menu-card:nth-child(7){animation-delay:.18s}
+.menu-card:nth-child(8){animation-delay:.21s}.menu-card:nth-child(n+9){animation-delay:.24s}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.menu-card:hover{transform:translateY(-3px);border-color:rgba(167,139,250,.55);box-shadow:0 14px 34px rgba(0,0,0,.35),0 0 0 1px rgba(167,139,250,.15)}
+.menu-card:active{transform:scale(.98)}
+.card{box-shadow:0 10px 34px rgba(0,0,0,.28)}
+.btn{transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+nav button{transition:background .2s ease,color .2s ease,transform .15s ease}
+nav button:active{transform:scale(.96)}
+#recentWrap{margin:6px 0 18px}
+#recentWrap h3{margin:0 0 10px;font-size:15px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.recentChips{display:flex;gap:9px;flex-wrap:wrap}
+.recentChips button{cursor:pointer;font:inherit;font-weight:700;color:var(--text);background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:999px;padding:11px 17px;transition:transform .15s ease,border-color .15s ease}
+.recentChips button:hover{border-color:rgba(167,139,250,.6)}
+.recentChips button:active{transform:scale(.96)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -555,6 +581,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 <section id="tab-home" class="active">
 <header>
   <img class="heroPhoto" src="/hero.webp" alt="Welcome to the KRYZEN AI">
+  <p class="greeting" id="greeting"></p>
   <p class="kicker">Studio Foto &middot; Chat AI &middot; Tools Premium</p>
   <div class="logo">KRYZEN <em>AI</em></div>
   <p class="tagline">Edit foto jadi HD premium, ngobrol dengan AI, dan buat gambar dari teks — semuanya dalam satu studio, langsung dari browsermu.</p>
@@ -570,6 +597,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
   </div>
 </header>
 
+  <div id="recentWrap"></div>
   <div class="menu-grid">
     <button class="menu-card" onclick="openTab('studio')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg></span><b>Studio Foto</b><span>Edit foto HD premium: filter, slider, crop, teks, bingkai, unduh resolusi penuh.</span><span class="go">Buka Studio →</span></button>
     <button class="menu-card" onclick="openTab('chat')"><span class="ic"><svg class="cardSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></span><b>Chat AI</b><span>Ngobrol dan tanya apa saja ke AI: umum, kreatif, coding, dan bisnis.</span><span class="go">Mulai Chat →</span></button>
@@ -1266,6 +1294,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798010107" defer></script>
+<script src="/app.js?v=1798010373" defer></script>
 </body>
 </html>

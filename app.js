@@ -2125,3 +2125,35 @@ function showSchool(s){
   };
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+/* ---------- Premium: sapaan + terakhir dibuka ---------- */
+(function(){
+  const hour=new Date().getHours();
+  const salam=hour<11?"Selamat pagi":hour<15?"Selamat siang":hour<19?"Selamat sore":"Selamat malam";
+  const user=localStorage.getItem("kryzen-user");
+  const g=$("#greeting");
+  if(g)g.innerHTML=salam+(user?', <span>@'+esc(user)+'</span>':"")+" 👋";
+  function renderRecent(){
+    const wrap=$("#recentWrap");
+    if(!wrap)return;
+    let recent=[];
+    try{recent=JSON.parse(localStorage.getItem("kryzen-recent")||"[]")}catch(e){}
+    recent=recent.filter(t=>TAB_TITLES[t]&&t!=="home");
+    if(!recent.length){wrap.innerHTML="";return}
+    wrap.innerHTML="<h3>Terakhir Dibuka</h3><div class='recentChips'>"+
+      recent.map(t=>"<button data-recent='"+t+"'>"+esc(TAB_TITLES[t])+"</button>").join("")+"</div>";
+    wrap.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>openTab(b.dataset.recent));
+  }
+  renderRecent();
+  const origShowTab=showTab;
+  showTab=function(name,push){
+    origShowTab(name,push);
+    if(name!=="home"&&TAB_TITLES[name]){
+      let recent=[];
+      try{recent=JSON.parse(localStorage.getItem("kryzen-recent")||"[]")}catch(e){}
+      recent=[name,...recent.filter(t=>t!==name)].slice(0,6);
+      localStorage.setItem("kryzen-recent",JSON.stringify(recent));
+    }
+    if(name==="home")renderRecent();
+  };
+})();
