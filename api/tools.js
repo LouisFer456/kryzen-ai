@@ -144,50 +144,40 @@ async function tgMusic(token, chatId, query) {
   const loading = await tgSend(token, chatId, "⏳ <b>Mencari lagu…</b>\n<i>" + tgEsc(query) + "</i>");
   const loadId = loading.result && loading.result.message_id;
   try {
-    const d = await (await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&limit=5&country=ID")).json();
-    const tracks = (d.results || []).filter(x => x.previewUrl);
-    if (!tracks.length) {
+    const d = await (await fetch("https://api.deezer.com/search?q=" + encodeURIComponent(query) + "&limit=5")).json();
+    const t = (d.data || []).find(x => x.preview);
+    if (!t) {
       if (loadId) await tgEdit(token, chatId, loadId, "🎧 Lagu tidak ditemukan. Coba judul atau nama artis lain.", TG_BACK);
       return;
     }
-    const t = tracks[0];
-    const cover = (t.artworkUrl100 || "").replace("100x100", "600x600");
-    const dur = Math.floor((t.trackTimeMillis || 0) / 1000);
-    const durText = Math.floor(dur / 60) + ":" + String(dur % 60).padStart(2, "0");
-    const caption =
-      "🎧 <b>" + tgEsc(t.trackName) + "</b>\n\n" +
-      "<blockquote>🎤 Artis: <b>" + tgEsc(t.artistName) + "</b>\n" +
-      "💿 Album: " + tgEsc(t.collectionName || "-") + "\n" +
-      "⏱ Durasi: " + durText + "\n" +
-      "🎵 Genre: " + tgEsc(t.primaryGenreName || "-") + "</blockquote>\n" +
-      "✨ <i>Preview resmi 30 detik · lagu full di Spotify</i>\n" +
-      "👑 <b>KRYZEN AI</b> by @kryzensz/LouisOffc";
+    const cover = (t.album && (t.album.cover_xl || t.album.cover_big)) || "";
+    const durText = Math.floor(t.duration / 60) + ":" + String(t.duration % 60).padStart(2, "0");
     const kb = [
-      [{ text: "🟢 Spotify", url: "https://open.spotify.com/search/" + encodeURIComponent(t.trackName + " " + t.artistName) },
-       { text: "↗️ Bagikan", url: "https://t.me/share/url?url=" + encodeURIComponent(TG_WEB) + "&text=" + encodeURIComponent("Dengerin " + t.trackName + " di KRYZEN AI") }],
+      [{ text: "🟢 Spotify", url: "https://open.spotify.com/search/" + encodeURIComponent(t.title + " " + t.artist.name) },
+       { text: "↗️ Bagikan", url: "https://t.me/share/url?url=" + encodeURIComponent(TG_WEB) + "&text=" + encodeURIComponent("Dengerin " + t.title + " di KRYZEN AI") }],
       [{ text: "🌐 Website KRYZEN AI", url: TG_WEB }],
       [{ text: "⬅️ Kembali", callback_data: "menu" }],
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
     const richHtml =
       (cover ? '<img src="' + cover + '">' : "") +
-      "<h3>🎧 " + tgEsc(t.trackName) + "</h3>" +
+      '<audio src="' + t.preview + '"></audio>' +
+      "<p>「 <b>KRYZEN Music</b> 」</p>" +
+      "<blockquote>" + tgEsc(t.title) + "</blockquote>" +
       "<table bordered><tr><th>Field</th><th>Value</th></tr>" +
-      "<tr><td>Judul</td><td>" + tgEsc(t.trackName) + "</td></tr>" +
-      "<tr><td>Artis</td><td>" + tgEsc(t.artistName) + "</td></tr>" +
-      "<tr><td>Album</td><td>" + tgEsc(t.collectionName || "-") + "</td></tr>" +
+      "<tr><td>Judul</td><td>" + tgEsc(t.title) + "</td></tr>" +
+      "<tr><td>Artis</td><td>" + tgEsc(t.artist.name) + "</td></tr>" +
+      "<tr><td>Album</td><td>" + tgEsc((t.album && t.album.title) || "-") + "</td></tr>" +
       "<tr><td>Durasi</td><td>" + durText + "</td></tr>" +
-      "<tr><td>Genre</td><td>" + tgEsc(t.primaryGenreName || "-") + "</td></tr></table>" +
-      "<p>✨ <i>Preview resmi 30 detik · lagu full di Spotify</i></p>" +
-      "<p>👑 <b>KRYZEN AI</b> by @kryzensz/LouisOffc</p>";
-    const rich = await tgCall(token, "sendRichMessage", { chat_id: chatId, rich_message: { html: richHtml } });
-    if (!rich.ok && cover) {
-      await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover, caption, parse_mode: "HTML" });
-    }
-    await tgCall(token, "sendAudio", {
-      chat_id: chatId, audio: t.previewUrl, title: t.trackName, performer: t.artistName, duration: 30,
-      reply_markup: { inline_keyboard: kb },
+      "<tr><td>Format</td><td>MP3 · Preview 30 detik</td></tr></table>" +
+      "<p>✨ Developed By: <b>@kryzensz/LouisOffc</b></p>";
+    const rich = await tgCall(token, "sendRichMessage", {
+      chat_id: chatId, rich_message: { html: richHtml }, reply_markup: { inline_keyboard: kb },
     });
+    if (!rich.ok) {
+      if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover });
+      await tgCall(token, "sendAudio", { chat_id: chatId, audio: t.preview, title: t.title, performer: t.artist.name, duration: 30, reply_markup: { inline_keyboard: kb } });
+    }
   } catch (e) {
     if (loadId) await tgEdit(token, chatId, loadId, "🎧 Musik lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK);
   }
