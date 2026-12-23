@@ -15,7 +15,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
   setTimeout(hide,2400);
 })();
 let bmkgLoaded=false;
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1429,6 +1429,8 @@ const MENU_INDEX=[
   ["removebg","Hapus Background Foto","Foto transparan PNG AI"],
   ["berita","Berita Terkini","Detik CNN ANTARA Tempo headline"],
   ["getcontact","Get Contact","Cek nomor HP provider WhatsApp kontak"],
+  ["provider","Cek Provider Nomor","Telkomsel Indosat XL Tri Smartfren operator"],
+  ["umur","Kalkulator Umur & Zodiak","Umur zodiak shio ulang tahun tanggal lahir"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -1542,4 +1544,84 @@ $("#gcVerifyCheck").onclick=async()=>{
     if(!r.ok||!d.ok)throw new Error(d.error||"Gagal memeriksa");
     box.innerHTML="<p class='sub'>"+(d.verified?"✅ Nama tag GetContact sudah AKTIF. Sekarang cek nomor apa pun di atas.":esc(d.message))+"</p>";
   }catch(e){box.innerHTML="<p class='sub'>"+esc(e.message)+"</p>"}
+};
+
+/* ---------- Cek Provider Nomor ---------- */
+const PROVIDER_DETAIL=[
+  [/^0811/,"Telkomsel","Halo (pascabayar)"],
+  [/^0812|^0813|^0821|^0822|^0823|^0852|^0853/,"Telkomsel","simPATI / by.U"],
+  [/^0851/,"Telkomsel","Kartu As / by.U"],
+  [/^0814|^0815|^0816|^0855|^0856|^0857|^0858/,"Indosat Ooredoo Hutchison","IM3 / Mentari"],
+  [/^0817|^0818|^0819|^0859|^0877|^0878/,"XL Axiata","XL"],
+  [/^0831|^0832|^0833|^0838/,"XL Axiata","AXIS"],
+  [/^0895|^0896|^0897|^0898|^0899/,"Indosat Ooredoo Hutchison","Tri (3)"],
+  [/^0881|^0882|^0883|^0884|^0885|^0886|^0887|^0888|^0889/,"Smartfren","Smartfren"],
+  [/^0828/,"Net1 / Ceria","Ceria"],
+  [/^0868/,"Telkomsel","Kartu As (lama)"],
+];
+$("#provBtn").onclick=()=>{
+  const box=$("#provResult");
+  let digits=$("#provNumber").value.replace(/\D/g,"");
+  if(digits.startsWith("62"))digits="0"+digits.slice(2);
+  if(!/^08\d{8,12}$/.test(digits)){
+    box.innerHTML="<p class='sub'>Nomor tidak valid. Tulis nomor HP Indonesia yang benar, contoh 081234567890.</p>";
+    return;
+  }
+  const found=PROVIDER_DETAIL.find(([re])=>re.test(digits));
+  const pretty=digits.replace(/(\d{4})(\d{4})(\d+)/,"$1-$2-$3");
+  box.innerHTML='<p class="gcName">'+esc(found?found[1]:"Provider tidak terdeteksi")+'</p>'+
+    '<div class="infoGrid" style="margin-top:14px">'+
+    '<div class="infoItem"><small>Nomor</small><b>'+esc(pretty)+'</b></div>'+
+    '<div class="infoItem"><small>Awalan</small><b>'+esc(digits.slice(0,4))+'</b></div>'+
+    '<div class="infoItem"><small>Provider</small><b>'+esc(found?found[1]:"-")+'</b></div>'+
+    '<div class="infoItem"><small>Kartu / Layanan</small><b>'+esc(found?found[2]:"-")+'</b></div>'+
+    '</div>';
+};
+$("#provNumber").addEventListener("keydown",e=>{if(e.key==="Enter")$("#provBtn").click()});
+
+/* ---------- Kalkulator Umur & Zodiak ---------- */
+const ZODIAC=[
+  [1,19,"Capricorn","Ambisius, disiplin, pekerja keras."],
+  [2,18,"Aquarius","Kreatif, mandiri, suka hal baru."],
+  [3,20,"Pisces","Peka, imajinatif, penyayang."],
+  [4,19,"Aries","Berani, energik, suka tantangan."],
+  [5,20,"Taurus","Sabar, setia, suka kenyamanan."],
+  [6,20,"Gemini","Cerdas, komunikatif, mudah bosan."],
+  [7,22,"Cancer","Perhatian, intuitif, sayang keluarga."],
+  [8,22,"Leo","Percaya diri, hangat, suka jadi pusat perhatian."],
+  [9,22,"Virgo","Teliti, rapi, analitis."],
+  [10,22,"Libra","Adil, ramah, suka keharmonisan."],
+  [11,21,"Scorpio","Fokus, misterius, penuh semangat."],
+  [12,21,"Sagitarius","Optimis, petualang, blak-blakan."],
+  [12,31,"Capricorn","Ambisius, disiplin, pekerja keras."],
+];
+const SHIO=["Tikus","Kerbau","Macan","Kelinci","Naga","Ular","Kuda","Kambing","Monyet","Ayam","Anjing","Babi"];
+$("#umurBtn").onclick=()=>{
+  const box=$("#umurResult");
+  const val=$("#umurDate").value;
+  if(!val){box.innerHTML="<p class='sub'>Pilih tanggal lahir dulu ya.</p>";return}
+  const birth=new Date(val+"T00:00:00");
+  const now=new Date();now.setHours(0,0,0,0);
+  if(birth>now){box.innerHTML="<p class='sub'>Tanggal lahirnya di masa depan nih, cek lagi ya.</p>";return}
+  let years=now.getFullYear()-birth.getFullYear();
+  let months=now.getMonth()-birth.getMonth();
+  let days=now.getDate()-birth.getDate();
+  if(days<0){months--;days+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}
+  if(months<0){years--;months+=12}
+  const totalDays=Math.floor((now-birth)/86400000);
+  let next=new Date(now.getFullYear(),birth.getMonth(),birth.getDate());
+  if(next<now)next=new Date(now.getFullYear()+1,birth.getMonth(),birth.getDate());
+  const toBirthday=Math.round((next-now)/86400000);
+  const zod=ZODIAC.find(([m,d])=>birth.getMonth()+1<m||(birth.getMonth()+1===m&&birth.getDate()<=d));
+  const shio=SHIO[((birth.getFullYear()-4)%12+12)%12];
+  const hariLahir=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][birth.getDay()];
+  box.innerHTML='<p class="gcName">'+years+' tahun '+months+' bulan '+days+' hari</p>'+
+    '<div class="infoGrid" style="margin-top:14px">'+
+    '<div class="infoItem"><small>Zodiak</small><b>'+esc(zod[2])+'</b></div>'+
+    '<div class="infoItem"><small>Shio</small><b>'+esc(shio)+'</b></div>'+
+    '<div class="infoItem"><small>Hari Lahir</small><b>'+hariLahir+'</b></div>'+
+    '<div class="infoItem"><small>Total Hari Hidup</small><b>'+totalDays.toLocaleString("id-ID")+' hari</b></div>'+
+    '<div class="infoItem"><small>Ulang Tahun Berikutnya</small><b>'+(toBirthday===0?"Hari ini! Selamat ulang tahun 🎉":toBirthday+" hari lagi (umur "+(years+1)+")")+'</b></div>'+
+    '<div class="infoItem"><small>Sifat Zodiak</small><b>'+esc(zod[3])+'</b></div>'+
+    '</div>';
 };
