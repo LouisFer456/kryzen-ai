@@ -169,25 +169,21 @@ async function tgMusic(token, chatId, query) {
       [{ text: "⬅️ Kembali", callback_data: "menu" }],
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
-    if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover });
     try {
       const audioBuf = await (await fetch(t.previewUrl)).arrayBuffer();
       const form = new FormData();
       form.append("chat_id", String(chatId));
-      form.append("title", t.trackName);
-      form.append("performer", t.artistName);
-      form.append("duration", "30");
-      form.append("caption", caption);
-      form.append("parse_mode", "HTML");
-      form.append("reply_markup", JSON.stringify({ inline_keyboard: kb }));
       const safe = (t.artistName + " - " + t.trackName).replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
-      form.append("audio", new Blob([audioBuf], { type: "audio/mpeg" }), safe + ".mp3");
-      if (cover) {
-        const thumb = await (await fetch(cover)).arrayBuffer();
-        form.append("thumbnail", new Blob([thumb], { type: "image/jpeg" }), "cover.jpg");
-      }
-      await fetch("https://api.telegram.org/bot" + token + "/sendAudio", { method: "POST", body: form });
+      form.append("audiofile", new Blob([audioBuf], { type: "audio/mpeg" }), safe + ".mp3");
+      const media = [];
+      if (cover) media.push({ type: "photo", media: cover });
+      media.push({ type: "audio", media: "attach://audiofile", title: t.trackName, performer: t.artistName, duration: 30, caption, parse_mode: "HTML" });
+      form.append("media", JSON.stringify(media));
+      const r = await (await fetch("https://api.telegram.org/bot" + token + "/sendMediaGroup", { method: "POST", body: form })).json();
+      if (!r.ok) throw new Error("album gagal");
+      await tgSend(token, chatId, "👑 <b>KRYZEN AI</b>", kb);
     } catch (e) {
+      if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover, caption, parse_mode: "HTML", reply_markup: { inline_keyboard: kb } });
       await tgCall(token, "sendAudio", { chat_id: chatId, audio: t.previewUrl, title: t.trackName, performer: t.artistName });
     }
   } catch (e) {
