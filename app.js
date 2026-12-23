@@ -2173,3 +2173,169 @@ function showSchool(s){
   tick();
   setInterval(tick,1000);
 })();
+
+/* ---------- Block Blast ---------- */
+(function(){
+  const COLORS=["#f472b6","#a78bfa","#38bdf8","#34d399","#fbbf24","#fb7185","#818cf8","#2dd4bf"];
+  const SHAPES=[
+    [[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
+    [[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[0,1],[1,0],[1,1]],
+    [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+    [[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[1,0]],
+    [[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[1,1],[2,0]],[[0,1],[1,0],[1,1],[2,1]],
+    [[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[2,0]],
+    [[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,0],[2,1]],
+    [[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
+    [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+  ];
+  let board,pieces,score,combo,selected,over;
+  const boardEl=$("#blastBoard"),trayEl=$("#blastTray");
+  if(!boardEl)return;
+  const best=()=>+(localStorage.getItem("kryzen-blast-best")||0);
+  function newGame(){
+    board=Array.from({length:8},()=>Array(8).fill(null));
+    score=0;combo=0;selected=-1;over=false;
+    deal();render();
+    $("#blastMsg").textContent="Seret balok ke papan (atau ketuk balok lalu ketuk kotaknya). Penuhi satu baris atau kolom untuk meledakkannya!";
+  }
+  function deal(){
+    pieces=[0,1,2].map(()=>({
+      cells:SHAPES[Math.floor(Math.random()*SHAPES.length)],
+      color:COLORS[Math.floor(Math.random()*COLORS.length)],
+      used:false
+    }));
+  }
+  function canPlace(piece,r,c){
+    return piece.cells.every(([dr,dc])=>{
+      const rr=r+dr,cc=c+dc;
+      return rr>=0&&rr<8&&cc>=0&&cc<8&&!board[rr][cc];
+    });
+  }
+  function anyMove(){
+    return pieces.some(p=>!p.used&&board.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))));
+  }
+  function render(ghost){
+    boardEl.innerHTML="";
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const d=document.createElement("div");
+      d.className="blastCell"+(board[r][c]?" filled":"");
+      if(board[r][c])d.style.background=board[r][c];
+      d.dataset.r=r;d.dataset.c=c;
+      if(ghost&&ghost.cells.some(([dr,dc])=>ghost.r+dr===r&&ghost.c+dc===c))
+        d.classList.add(ghost.ok?"ghostOk":"ghostBad");
+      d.onclick=()=>{if(selected>=0)tryPlace(selected,r,c)};
+      boardEl.appendChild(d);
+    }
+    trayEl.innerHTML="";
+    pieces.forEach((p,i)=>{
+      const maxR=Math.max(...p.cells.map(x=>x[0]))+1;
+      const maxC=Math.max(...p.cells.map(x=>x[1]))+1;
+      const el=document.createElement("div");
+      el.className="blastPiece"+(p.used?" used":"")+(selected===i?" selected":"");
+      el.style.gridTemplateColumns="repeat("+maxC+",20px)";
+      for(let r=0;r<maxR;r++)for(let c=0;c<maxC;c++){
+        const b=document.createElement("div");
+        if(p.cells.some(([dr,dc])=>dr===r&&dc===c)){b.className="blastBlock";b.style.background=p.color}
+        el.appendChild(b);
+      }
+      el.addEventListener("pointerdown",e=>startDrag(e,i));
+      trayEl.appendChild(el);
+    });
+    $("#blastScore").textContent=score;
+    $("#blastBest").textContent=Math.max(best(),score);
+    $("#blastCombo").textContent=combo>1?"🔥 Combo x"+combo:"";
+  }
+  function tryPlace(i,r,c){
+    const p=pieces[i];
+    if(over||!p||p.used)return false;
+    if(!canPlace(p,r,c)){
+      $("#blastMsg").textContent="Baloknya nggak muat di situ, coba posisi lain.";
+      render();return false;
+    }
+    p.cells.forEach(([dr,dc])=>board[r+dr][c+dc]=p.color);
+    p.used=true;selected=-1;
+    score+=p.cells.length;
+    const fullRows=[],fullCols=[];
+    for(let rr=0;rr<8;rr++)if(board[rr].every(v=>v))fullRows.push(rr);
+    for(let cc=0;cc<8;cc++)if(board.every(row=>row[cc]))fullCols.push(cc);
+    const lines=fullRows.length+fullCols.length;
+    if(lines){
+      combo++;
+      fullRows.forEach(rr=>board[rr]=Array(8).fill(null));
+      fullCols.forEach(cc=>board.forEach(row=>row[cc]=null));
+      const bonus=lines*10+(lines>1?(lines-1)*20:0)+(combo>1?(combo-1)*10:0);
+      score+=bonus;
+      $("#blastMsg").textContent="💥 "+lines+" garis meledak! +"+bonus+" poin"+(combo>1?" (combo x"+combo+")":"");
+    }else combo=0;
+    if(pieces.every(x=>x.used))deal();
+    if(score>best())localStorage.setItem("kryzen-blast-best",score);
+    render();
+    if(!anyMove()){
+      over=true;
+      $("#blastMsg").innerHTML="Game over! Skor akhir <b>"+score+"</b>"+(score>=best()&&score>0?" — rekor baru! 🏆":"")+" Tekan Game Baru untuk main lagi.";
+    }
+    return true;
+  }
+  function cellFromPoint(x,y){
+    const rect=boardEl.getBoundingClientRect();
+    const pad=8,gap=4;
+    const cell=(rect.width-pad*2-gap*7)/8;
+    const c=Math.floor((x-rect.left-pad)/(cell+gap));
+    const r=Math.floor((y-rect.top-pad)/(cell+gap));
+    return {r,c,cell};
+  }
+  function startDrag(e,i){
+    if(over||pieces[i].used)return;
+    e.preventDefault();
+    const p=pieces[i];
+    const maxR=Math.max(...p.cells.map(x=>x[0]))+1;
+    const maxC=Math.max(...p.cells.map(x=>x[1]))+1;
+    let dragEl=null,moved=false;
+    const startX=e.clientX,startY=e.clientY;
+    function move(ev){
+      if(!moved&&Math.hypot(ev.clientX-startX,ev.clientY-startY)<8)return;
+      if(!dragEl){
+        moved=true;selected=-1;
+        const {cell}=cellFromPoint(ev.clientX,ev.clientY);
+        dragEl=document.createElement("div");
+        dragEl.className="blastDrag";
+        dragEl.style.gridTemplateColumns="repeat("+maxC+","+cell+"px)";
+        dragEl.dataset.cell=cell;
+        for(let r=0;r<maxR;r++)for(let c=0;c<maxC;c++){
+          const b=document.createElement("div");
+          if(p.cells.some(([dr,dc])=>dr===r&&dc===c)){
+            b.style.width=cell+"px";b.style.height=cell+"px";
+            b.style.borderRadius="6px";b.style.background=p.color;
+            b.style.boxShadow="inset 0 -3px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25)";
+          }
+          dragEl.appendChild(b);
+        }
+        document.body.appendChild(dragEl);
+      }
+      const cell=+dragEl.dataset.cell;
+      dragEl.style.left=(ev.clientX-cell/2)+"px";
+      dragEl.style.top=(ev.clientY-cell*1.6)+"px";
+      const pos=cellFromPoint(ev.clientX,ev.clientY-cell*1.1);
+      render({cells:p.cells,r:pos.r,c:pos.c,ok:canPlace(p,pos.r,pos.c)});
+    }
+    function up(ev){
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      if(dragEl)dragEl.remove();
+      if(!moved){
+        selected=selected===i?-1:i;
+        render();
+        if(selected>=0)$("#blastMsg").textContent="Balok dipilih. Ketuk kotak di papan untuk menaruhnya.";
+        return;
+      }
+      const {cell}=cellFromPoint(ev.clientX,ev.clientY);
+      const pos=cellFromPoint(ev.clientX,ev.clientY-cell*1.1);
+      if(!tryPlace(i,pos.r,pos.c))render();
+    }
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+  }
+  $("#blastNew").onclick=newGame;
+  newGame();
+})();

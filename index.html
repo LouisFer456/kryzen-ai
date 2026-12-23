@@ -514,6 +514,16 @@ nav button:active{transform:scale(.96)}
 
 .liveClock{font-family:Sora,Inter,sans-serif;font-size:clamp(34px,9vw,52px);font-weight:800;letter-spacing:.04em;margin:2px 0 12px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#e9d5ff,#f9a8d4,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
 .liveClock small{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-top:2px}
+
+.blastCell{border-radius:6px;background:rgba(255,255,255,.055);transition:background .15s ease,transform .15s ease}
+.blastCell.filled{box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25)}
+.blastCell.ghostOk{background:rgba(167,139,250,.45)!important}
+.blastCell.ghostBad{background:rgba(248,113,113,.4)!important}
+.blastPiece{display:grid;gap:3px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.blastPiece.selected{border-color:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.35)}
+.blastPiece.used{opacity:.18;pointer-events:none}
+.blastBlock{width:20px;height:20px;border-radius:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25)}
+.blastDrag{position:fixed;z-index:999;pointer-events:none;display:grid;gap:3px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -941,11 +951,21 @@ nav button:active{transform:scale(.96)}
   <button class="backBtn" onclick="openTab('home')">← Kembali ke Menu</button>
   <div class="card">
     <h2>Game Mini</h2>
-    <p class="sub">Tiga game ringan buat hiburan. Skor tertinggi tersimpan di HP kamu.</p>
+    <p class="sub">Empat game ringan buat hiburan. Skor tertinggi tersimpan di HP kamu.</p>
     <div class="row" id="gameTabs" style="flex-wrap:wrap">
+      <button class="chip" data-game="blast">🧩 Block Blast</button>
       <button class="chip active" data-game="snake">🐍 Ular</button>
       <button class="chip" data-game="word">🔤 Tebak Kata</button>
       <button class="chip" data-game="rps">✊ Batu Gunting Kertas</button>
+    </div>
+
+
+    <div id="game-blast" style="margin-top:18px;display:none">
+      <p class="sub">Skor: <b id="blastScore">0</b> · Terbaik: <b id="blastBest">0</b> <span id="blastCombo" style="color:#f472b6;font-weight:800"></span></p>
+      <div id="blastBoard" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,380px);aspect-ratio:1;margin:14px auto;background:#0b0e1a;border:1px solid var(--line);border-radius:16px;padding:8px;box-sizing:border-box;touch-action:none"></div>
+      <div id="blastTray" style="display:flex;gap:10px;justify-content:center;align-items:flex-start;min-height:92px"></div>
+      <button class="btn primary" id="blastNew" style="width:100%;padding:16px;font-size:17px;font-weight:800;border-radius:16px;margin-top:8px">Game Baru</button>
+      <p class="sub" id="blastMsg" style="margin-top:10px">Seret balok ke papan (atau ketuk balok lalu ketuk kotaknya). Penuhi satu baris atau kolom untuk meledakkannya!</p>
     </div>
 
     <div id="game-snake" style="margin-top:18px">
@@ -1298,6 +1318,6 @@ nav button:active{transform:scale(.96)}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798010590" defer></script>
+<script src="/app.js?v=1798010788" defer></script>
 </body>
 </html>
