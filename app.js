@@ -124,7 +124,7 @@ $("#apkBuild").onclick=()=>{
 let bmkgLoaded=false;
 let animeLoaded=false,animeItems=[];
 let nfLoaded=false,nfItems=[];
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",sekolah:"Data Sekolah",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -1548,6 +1548,7 @@ const MENU_INDEX=[
   ["webapk","Web to APK","Website jadi aplikasi Android install PWA"],
   ["anime","Nonton Anime","Cari anime trailer streaming One Piece Naruto"],
   ["netflix","Netflix","Film serial nonton Stranger Things Wednesday"],
+  ["sekolah","Dump Data Sekolah","NPSN Dapodik alamat akreditasi sekolah"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -2041,3 +2042,86 @@ function showNetflix(s){
 }
 $("#nfBtn").onclick=()=>loadNetflix($("#nfQ").value.trim());
 $("#nfQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nfBtn").click()});
+
+/* ---------- Dump Data Sekolah ---------- */
+const SCH_API="https://api-data-sekolah-indonesia.vercel.app/api/sekolah";
+let schCurrent=null;
+async function schFetch(params){
+  const r=await fetch(SCH_API+"?"+params+"&case=title");
+  if(!r.ok)throw new Error("Server data sekolah error ("+r.status+")");
+  return r.json();
+}
+$("#schBtn").onclick=async()=>{
+  const q=$("#schQ").value.trim();
+  const list=$("#schList"),msg=$("#schMsg");
+  if(!q){msg.textContent="Isi nama sekolah atau NPSN dulu ya.";return}
+  msg.textContent="Mencari data sekolah…";list.innerHTML="";
+  try{
+    if(/^\d{8}$/.test(q)){
+      const d=await schFetch("npsn="+q);
+      if(!d.satuanPendidikan)throw new Error("NPSN tidak ditemukan");
+      showSchool(d.satuanPendidikan);
+      msg.textContent="";
+      return;
+    }
+    const d=await schFetch("keyword="+encodeURIComponent(q));
+    const items=d.data||[];
+    if(!items.length){msg.textContent="Tidak ditemukan. Coba kata kunci lain, misalnya nama sekolah + kota.";return}
+    msg.textContent="Ditemukan "+(d.meta&&d.meta.total?d.meta.total:items.length)+" sekolah. Ketuk untuk data lengkap:";
+    list.innerHTML=items.map((s,i)=>
+      '<button class="gcTag" data-sch="'+i+'" style="width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--text)">'+
+      '<b>'+esc(s.nama)+'</b><span>'+esc(s.npsn)+'</span></button>'
+    ).join("");
+    list.querySelectorAll("[data-sch]").forEach(b=>b.onclick=async()=>{
+      msg.textContent="Mengambil data lengkap…";
+      try{
+        const d2=await schFetch("npsn="+items[+b.dataset.sch].npsn);
+        showSchool(d2.satuanPendidikan);
+        msg.textContent="";
+      }catch(e){msg.textContent=e.message}
+    });
+  }catch(e){msg.textContent=e.message}
+};
+$("#schQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("#schBtn").click()});
+function showSchool(s){
+  schCurrent=s;
+  const box=$("#schDetail");
+  const rows=[
+    ["NPSN",s.npsn],["Nama Sekolah",s.nama],["Jenjang",s.bentukPendidikan],
+    ["Status",s.statusSatuanPendidikan],["Akreditasi",s.akreditasi||"-"],
+    ["Alamat",[s.alamatJalan,s.namaDesa,s.namaKecamatan,s.namaKabupaten,s.namaProvinsi].filter(Boolean).join(", ")],
+    ["Telepon",s.nomorTelepon||"-"],["Email",s.email||"-"],["Website",s.website||"-"],
+    ["Kepala / Yayasan",s.namaYayasan||"-"],
+    ["Tanggal Berdiri",(s.tanggalSkPendirian||"").slice(0,10)||"-"],
+    ["Luas Tanah",s.luasTanahMilik?s.luasTanahMilik+" m²":"-"],
+    ["Listrik / Internet",[s.sumberListrik,s.aksesInternet].filter(Boolean).join(" / ")||"-"],
+    ["Koordinat",(s.lintang&&s.bujur)?s.lintang+", "+s.bujur:"-"],
+  ];
+  box.innerHTML='<p class="gcName">'+esc(s.nama)+'</p>'+
+    '<div class="infoGrid" style="margin-top:14px">'+
+    rows.map(([k,v])=>'<div class="infoItem"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("")+
+    '</div>'+
+    '<div class="row" style="margin-top:14px;flex-wrap:wrap">'+
+    ((s.lintang&&s.bujur)?'<a class="btn primary" style="text-decoration:none" href="https://www.google.com/maps?q='+s.lintang+','+s.bujur+'" target="_blank" rel="noopener">Buka di Google Maps</a>':"")+
+    '<button class="btn" id="schJson">Unduh JSON</button>'+
+    '<button class="btn" id="schCsv">Unduh CSV</button>'+
+    '<button class="btn" id="schCopy">Salin Data</button>'+
+    '</div>';
+  const download=(content,name,type)=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([content],{type}));
+    a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  };
+  $("#schJson").onclick=()=>download(JSON.stringify(s,null,2),"sekolah-"+s.npsn+".json","application/json");
+  $("#schCsv").onclick=()=>{
+    const keys=Object.keys(s);
+    const csv=keys.join(",")+"\n"+keys.map(k=>'"'+String(s[k]??"").replace(/"/g,'""')+'"').join(",");
+    download(csv,"sekolah-"+s.npsn+".csv","text/csv");
+  };
+  $("#schCopy").onclick=async()=>{
+    try{await navigator.clipboard.writeText(rows.map(([k,v])=>k+": "+v).join("\n"));toast("Data sekolah tersalin")}
+    catch(e){toast("Gagal menyalin")}
+  };
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
