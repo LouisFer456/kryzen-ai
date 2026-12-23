@@ -578,6 +578,28 @@ input:focus,textarea:focus,select:focus{border-color:rgba(167,139,250,.8)!import
 ::-webkit-scrollbar-track{background:#0a0a12}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#8b5cf6,#ec4899);border-radius:99px;border:2px solid #0a0a12}
 footer{color:var(--faint)}
+
+/* ===== LITE + RAPI ===== */
+body{background:radial-gradient(820px 460px at 85% -10%,rgba(139,92,246,.18),transparent 60%),radial-gradient(640px 420px at -12% 20%,rgba(56,189,248,.09),transparent 60%),#07070d;background-attachment:scroll}
+body::after{display:none}
+.topbar{backdrop-filter:blur(12px);box-shadow:none}
+nav{backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.38)!important}
+.card,.menu-card,.animeCard{backdrop-filter:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.menu-card{animation:none}
+section.active{animation:tabIn .24s ease}
+.btn,.chip,.backBtn,input[type=text],input[type=search],input[type=number],input[type=date],textarea,select{backdrop-filter:none}
+.logo{filter:none}
+.heroPhoto{box-shadow:0 16px 44px rgba(0,0,0,.45)!important}
+.btn.primary{box-shadow:0 8px 22px rgba(168,85,247,.34)}
+nav button.active,.chip.active{box-shadow:0 6px 18px rgba(168,85,247,.36)}
+main{padding-top:18px}
+.menu-grid{gap:14px}
+@media(max-width:640px){
+  header{padding-top:34px}
+  .card{padding:20px 18px;border-radius:20px}
+  .menu-card{padding:20px}
+  h2{font-size:24px}
+}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7c5cff">
@@ -1372,6 +1394,6 @@ footer{color:var(--faint)}
     <div id="devResult"></div>
   </div>
 </div>
-<script src="/app.js?v=1798011280" defer></script>
+<script src="/app.js?v=1798011369" defer></script>
 </body>
 </html>
