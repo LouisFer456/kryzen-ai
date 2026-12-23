@@ -124,7 +124,7 @@ $("#apkBuild").onclick=()=>{
 let bmkgLoaded=false;
 let animeLoaded=false,animeItems=[];
 let nfLoaded=false,nfItems=[];
-const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",sekolah:"Data Sekolah",developer:"Developer"};
+const TAB_TITLES={home:"Beranda",studio:"Studio Foto",chat:"Chat AI",igstalk:"IG Stalk",ttstalk:"TT Stalk",osint:"OSINT QRIS",tools:"Tools AI",downloader:"Downloader",tourl:"ToURL",music:"Musik & Spotify",plat:"Cek Plat",bmkg:"BMKG",gps:"GPS",phishing:"Cek Phishing",gallery:"Galeri",wahd:"Story HD WA",resi:"Cek Resi",removebg:"Hapus Background",berita:"Berita Terkini",getcontact:"Get Contact",provider:"Cek Provider",umur:"Kalkulator Umur",ssweb:"SS Web",game:"Game Mini",translate:"Translate",webapk:"Web to APK",anime:"Nonton Anime",netflix:"Netflix",sekolah:"Data Sekolah",emas:"Emas & Crypto",kereta:"Jadwal Kereta",developer:"Developer"};
 function showTab(name,push){
   const btn=document.querySelector('nav button[data-tab="'+name+'"]');
   if(!btn)return;
@@ -139,6 +139,7 @@ function showTab(name,push){
   if(name==="berita"&&!beritaLoaded.detik&&typeof loadBerita==="function")loadBerita("detik");
   if(name==="anime"&&!animeLoaded&&typeof loadAnime==="function")loadAnime("");
   if(name==="netflix"&&!nfLoaded&&typeof loadNetflix==="function")loadNetflix("");
+  if(name==="emas"&&typeof loadEmas==="function")loadEmas();
   if(typeof pingActivity==="function")pingActivity(name);
   if(name==="bmkg"&&!bmkgLoaded){bmkgLoaded=true;loadBMKG()}
 }
@@ -1570,6 +1571,8 @@ const MENU_INDEX=[
   ["anime","Nonton Anime","Cari anime trailer streaming One Piece Naruto"],
   ["netflix","Netflix","Film serial nonton Stranger Things Wednesday"],
   ["sekolah","Dump Data Sekolah","NPSN Dapodik alamat akreditasi sekolah"],
+  ["emas","Harga Emas & Crypto","Emas Antam Bitcoin BTC Ethereum USDT harga"],
+  ["kereta","Jadwal Kereta","KAI stasiun tiket kereta api"],
   ["developer","Developer","Pembuat KRYZEN AI WhatsApp"],
 ];
 const msInput=$("#menuSearchInput"),msBox=$("#menuSearchResults"),msClear=$("#menuSearchClear");
@@ -2359,4 +2362,64 @@ function showSchool(s){
   }
   $("#blastNew").onclick=newGame;
   newGame();
+})();
+
+/* ---------- Harga Emas & Crypto ---------- */
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+async function loadEmas(){
+  const grid=$("#emasGrid"),msg=$("#emasMsg");
+  if(!grid)return;
+  msg.textContent="Memuat harga live…";
+  try{
+    const [cryptoRes,goldRes]=await Promise.all([
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether,solana&vs_currencies=idr&include_24hr_change=true"),
+      fetch("https://api.gold-api.com/price/XAU")
+    ]);
+    const c=await cryptoRes.json(),g=await goldRes.json();
+    const usdIdr=c.tether.idr;
+    const goldGram=g.price*usdIdr/31.1035;
+    const item=(name,price,change,sub)=>
+      '<div class="infoItem"><small>'+esc(name)+'</small><b>'+esc(price)+'</b>'+
+      '<span style="display:block;font-size:13px;color:'+(change>=0?"#3ddc97":"#f87171")+'">'+
+      (change===null?esc(sub):(change>=0?"▲ ":"▼ ")+Math.abs(change).toFixed(2)+"% (24 jam)")+'</span></div>';
+    grid.innerHTML=
+      item("Emas per Gram",rp(goldGram),null,"Harga dunia XAU")+
+      item("Emas per Troy Ons","$"+Number(g.price).toLocaleString("en-US",{maximumFractionDigits:0}),null,"XAU/USD live")+
+      item("Bitcoin (BTC)",rp(c.bitcoin.idr),c.bitcoin.idr_24h_change)+
+      item("Ethereum (ETH)",rp(c.ethereum.idr),c.ethereum.idr_24h_change)+
+      item("Solana (SOL)",rp(c.solana.idr),c.solana.idr_24h_change)+
+      item("USDT / Dolar",rp(c.tether.idr),c.tether.idr_24h_change);
+    msg.textContent="Terakhir diperbarui "+new Date().toLocaleTimeString("id-ID")+". Harga emas batangan Antam di toko bisa berbeda karena biaya cetak dan margin.";
+  }catch(e){msg.textContent="Gagal memuat harga, periksa koneksi lalu tekan Perbarui Harga."}
+}
+$("#emasRefresh").onclick=loadEmas;
+
+/* ---------- Jadwal Kereta ---------- */
+const STATIONS=[
+["GMR","Gambir, Jakarta"],["PSE","Pasar Senen, Jakarta"],["JNG","Jatinegara, Jakarta"],
+["BD","Bandung"],["KAC","Kiaracondong, Bandung"],["CN","Cirebon"],["PWT","Purwokerto"],
+["YK","Yogyakarta"],["LPN","Lempuyangan, Yogyakarta"],["SLO","Solo Balapan"],["SMT","Semarang Tawang"],
+["SMC","Semarang Poncol"],["SGU","Surabaya Gubeng"],["SBI","Surabaya Pasarturi"],["ML","Malang"],
+["KTA","Kutoarjo"],["KT","Kertosono"],["MN","Madiun"],["CP","Cilacap"],["BB","Brebes"],
+["TG","Tegal"],["PK","Pekalongan"],["KUT","Kutoarjo"],["CNP","Cirebon Prujakan"],["BKS","Bekasi"],
+["BOO","Bogor"],["DP","Depok"],["TSM","Tasikmalaya"],["JR","Jember"],["BW","Banyuwangi Kota"],
+["MDN","Medan"],["PD","Padang"],["PLB","Palembang"],["TNK","Tanjung Karang, Lampung"]
+];
+(function(){
+  const from=$("#trainFrom"),to=$("#trainTo"),date=$("#trainDate");
+  if(!from)return;
+  const opts=STATIONS.map(([code,name])=>'<option value="'+code+'">'+esc(name)+' ('+code+')</option>').join("");
+  from.innerHTML=opts;to.innerHTML=opts;
+  from.value="PSE";to.value="YK";
+  date.value=new Date().toISOString().slice(0,10);
+  date.min=date.value;
+  $("#trainBtn").onclick=()=>{
+    if(from.value===to.value){toast("Stasiun asal dan tujuan sama");return}
+    const fromName=STATIONS.find(s=>s[0]===from.value)[1];
+    const toName=STATIONS.find(s=>s[0]===to.value)[1];
+    $("#trainInfo").innerHTML='<div class="infoItem"><small>Rute pilihanmu</small><b>'+esc(fromName)+' → '+esc(toName)+'</b>'+
+      '<span style="display:block;font-size:13px;color:var(--muted)">'+esc(date.value)+' · kode '+from.value+' → '+to.value+'</span></div>';
+    window.open("https://booking.kai.id/","_blank","noopener");
+    toast("Membuka booking resmi KAI 🚂");
+  };
 })();
