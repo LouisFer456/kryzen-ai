@@ -308,7 +308,8 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/sholat jakarta</code></td><td>Jadwal sholat</td></tr>" +
         "<tr><td><code>/kurs usd</code></td><td>Kurs mata uang ke Rupiah</td></tr>" +
         "<tr><td><code>/password</code></td><td>Password kuat acak</td></tr>" +
-        "<tr><td><code>/hitung 12*8+5</code></td><td>Kalkulator</td></tr></table>", TG_BACK],
+        "<tr><td><code>/hitung 12*8+5</code></td><td>Kalkulator</td></tr>" +
+        "<tr><td><code>/req isi request</code></td><td>Request fitur ke admin</td></tr></table>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
@@ -401,6 +402,35 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+
+  const reqCmd = text.match(/^\/req\s+([\s\S]+)$/i);
+  if (reqCmd) {
+    const from = msg.from || {};
+    await tgSend(token, 8399873838,
+      "<h2>📩 Request Fitur Baru</h2><hr><blockquote>" + tgEsc(reqCmd[1]) + "</blockquote>" +
+      "<table bordered><tr><th>Dari</th><th>Detail</th></tr>" +
+      "<tr><td>Nama</td><td>" + tgEsc([from.first_name, from.last_name].filter(Boolean).join(" ") || "-") + "</td></tr>" +
+      "<tr><td>Username</td><td>" + (from.username ? "@" + tgEsc(from.username) : "-") + "</td></tr>" +
+      "<tr><td>ID</td><td><code>" + (from.id || "-") + "</code></td></tr></table>");
+    await tgSend(token, chatId, "✅ Request kamu sudah terkirim ke admin. Terima kasih!", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
+  const bcCmd = text.match(/^\/broadcast\s+([\s\S]+)$/i);
+  if (bcCmd) {
+    if (!msg.from || String(msg.from.id) !== "8399873838") {
+      await tgSend(token, chatId, "Perintah broadcast khusus owner.", TG_BACK);
+    } else {
+      const db = await tgLogGet();
+      const ids = Object.keys(db.users || {});
+      let sent = 0;
+      for (const id of ids) {
+        const r = await tgSend(token, id, "<h2>📣 Pengumuman KRYZEN AI</h2><hr><blockquote>" + tgEsc(bcCmd[1]) + "</blockquote><p>👑 <b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc</p>");
+        if (r.ok) sent++;
+      }
+      await tgSend(token, chatId, "✅ Broadcast terkirim ke <b>" + sent + "</b> dari " + ids.length + " pengguna bot.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   const toolCmd = text.match(/^\/(webzip|ss|qr|tr|cuaca|resi|dl|sholat|kurs|password|hitung)(?:\s+([\s\S]+))?$/i);
   if (toolCmd) {
     const kind = toolCmd[1].toLowerCase(), arg = (toolCmd[2] || "").trim();
