@@ -140,7 +140,8 @@ const TG_MAIN = [
   [{ text: "🪙 Emas & Crypto", callback_data: "emas", style: "primary" }, { text: "📱 Cek Provider", callback_data: "provider", style: "success" }],
   [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio", style: "danger" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader", style: "primary" }],
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime", style: "success" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix", style: "danger" }],
-  [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "👑 Premium", callback_data: "premium", style: "success" }],
+  [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "🧰 Tools Bot", callback_data: "toolsbot", style: "danger" }],
+  [{ text: "👑 Premium", callback_data: "premium", style: "success" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
 const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style: "primary" }]];
@@ -199,6 +200,32 @@ async function tgRecord(token, from, feature) {
         "<tr><td>Status</td><td>" + (isNew ? "Pengguna baru" : "Sudah pernah memakai") + "</td></tr></table>");
     }
   } catch (e) {}
+}
+
+function tgZip(files) {
+  const crcTable = [];
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+  const crc32 = buf => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunks = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = Buffer.from(f.name), data = Buffer.isBuffer(f.data) ? f.data : Buffer.from(f.data), crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(0x0800, 6);
+    local.writeUInt32LE(crc, 14); local.writeUInt32LE(data.length, 18); local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    chunks.push(local, name, data);
+    const cen = Buffer.alloc(46);
+    cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt16LE(0x0800, 8);
+    cen.writeUInt32LE(crc, 16); cen.writeUInt32LE(data.length, 20); cen.writeUInt32LE(data.length, 24);
+    cen.writeUInt16LE(name.length, 28); cen.writeUInt32LE(offset, 42);
+    central.push(cen, name);
+    offset += 30 + name.length + data.length;
+  }
+  const cenSize = central.reduce((a, b) => a + b.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(cenSize, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...chunks, ...central, end]);
 }
 async function tgMusic(token, chatId, query) {
   const loading = await tgSend(token, chatId, "🎧 <b>Mencari lagu untukmu…</b>\n<i>" + tgEsc(query) + "</i>");
@@ -270,6 +297,14 @@ async function telegramWebhook(req, res) {
       tt: ["<h2>🎵 TT Stalk</h2><hr><blockquote>Ketik: <code>/tt username</code><br>Contoh: <code>/tt tiktok</code></blockquote>", TG_BACK],
       provider: ["<h2>📱 Cek Provider</h2><hr><blockquote>Ketik: <code>/provider 081234567890</code></blockquote>", TG_BACK],
       tools: ["<h2>✍️ Tools AI</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr><tr><td><code>/caption pantai</code></td><td>Caption</td></tr><tr><td><code>/hashtag kopi</code></td><td>Hashtag</td></tr><tr><td><code>/pantun cinta</code></td><td>Pantun</td></tr><tr><td><code>/quote semangat</code></td><td>Quote</td></tr><tr><td><code>/username budi</code></td><td>Username</td></tr><tr><td><code>/bio barista</code></td><td>Bio</td></tr></table>", TG_BACK],
+      toolsbot: ["<h2>🧰 Tools Bot</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
+        "<tr><td><code>/webzip link</code></td><td>Website jadi file ZIP</td></tr>" +
+        "<tr><td><code>/ss link</code></td><td>Screenshot website</td></tr>" +
+        "<tr><td><code>/qr teks</code></td><td>Buat gambar QR</td></tr>" +
+        "<tr><td><code>/tr en halo</code></td><td>Translate</td></tr>" +
+        "<tr><td><code>/cuaca jakarta</code></td><td>Cuaca kota</td></tr>" +
+        "<tr><td><code>/resi jne NOMOR</code></td><td>Cek resi paket</td></tr>" +
+        "<tr><td><code>/dl linktiktok</code></td><td>Download TikTok</td></tr></table>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
@@ -359,6 +394,65 @@ async function telegramWebhook(req, res) {
   tgRecord(token, msg.from, text ? text.split(/\s+/)[0].slice(0, 40) : (msg.photo ? "kirim foto" : "pesan"));
   if (/^\/(start|menu|help)/i.test(text)) {
     await tgSend(token, chatId, '<img src="' + TG_WEB + '/bot.jpg">\n👋 Halo <b>' + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT, TG_MAIN);
+    return res.status(200).json({ ok: true });
+  }
+
+  const toolCmd = text.match(/^\/(webzip|ss|qr|tr|cuaca|resi|dl)\s+([\s\S]+)$/i);
+  if (toolCmd) {
+    const kind = toolCmd[1].toLowerCase(), arg = toolCmd[2].trim();
+    const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
+    const loadId = loading.result && loading.result.message_id;
+    const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
+    try {
+      if (kind === "ss") {
+        const url = /^https?:\/\//i.test(arg) ? arg : "https://" + arg;
+        await tgCall(token, "sendPhoto", { chat_id: chatId, photo: "https://image.thum.io/get/width/1200/" + url, caption: "📸 " + url, reply_markup: { inline_keyboard: TG_BACK } });
+        if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+      } else if (kind === "qr") {
+        await tgCall(token, "sendPhoto", { chat_id: chatId, photo: "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=" + encodeURIComponent(arg), caption: "🔳 QR: " + arg.slice(0, 200), reply_markup: { inline_keyboard: TG_BACK } });
+        if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+      } else if (kind === "tr") {
+        const m = arg.match(/^(\w{2})\s+([\s\S]+)$/);
+        const target = m ? m[1] : "en", txt = m ? m[2] : arg;
+        const d = await (await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q=" + encodeURIComponent(txt))).json();
+        const out = (d[0] || []).map(x => x[0]).join("");
+        await done("<h2>🌍 Translate</h2><hr><blockquote>" + tgEsc(out) + "</blockquote>");
+      } else if (kind === "cuaca") {
+        const d = await (await fetch("https://wttr.in/" + encodeURIComponent(arg) + "?format=j1")).json();
+        const cur = d.current_condition[0], area = d.nearest_area[0];
+        await done("<h2>🌤 Cuaca " + tgEsc(area.areaName[0].value) + "</h2><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
+          "<tr><td>Kondisi</td><td>" + tgEsc(cur.weatherDesc[0].value) + "</td></tr>" +
+          "<tr><td>Suhu</td><td>" + cur.temp_C + "°C (terasa " + cur.FeelsLikeC + "°C)</td></tr>" +
+          "<tr><td>Kelembapan</td><td>" + cur.humidity + "%</td></tr>" +
+          "<tr><td>Angin</td><td>" + cur.windspeedKmph + " km/jam</td></tr></table>");
+      } else if (kind === "resi") {
+        const m = arg.match(/^(\w+)\s+(\S+)$/);
+        if (!m) await done("Format: <code>/resi jne NOMORRESI</code>");
+        else {
+          const d = await (await fetch(TG_WEB + "/api/resi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ courier: m[1], resi: m[2] }) })).json();
+          await done("<h2>📦 Cek Resi</h2><hr><blockquote>" + tgEsc(JSON.stringify(d).slice(0, 1500)) + "</blockquote>");
+        }
+      } else if (kind === "dl") {
+        const d = await (await fetch(TG_WEB + "/api/download", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: arg }) })).json();
+        const vid = (d.media || []).find(x => x.type === "video");
+        if (!vid) await done("Video tidak ditemukan dari link itu.");
+        else {
+          await tgCall(token, "sendVideo", { chat_id: chatId, video: vid.url, caption: "⬇️ " + (d.title || "Video TikTok"), reply_markup: { inline_keyboard: TG_BACK } });
+          if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+        }
+      } else if (kind === "webzip") {
+        const url = /^https?:\/\//i.test(arg) ? arg : "https://" + arg;
+        const html = await (await fetch(TG_WEB + "/api/media?mode=web&url=" + encodeURIComponent(url))).text();
+        const zip = tgZip([{ name: "index.html", data: html }, { name: "README.txt", data: "Dibuat dengan KRYZEN AI dari " + url }]);
+        const form = new FormData();
+        form.append("chat_id", String(chatId));
+        form.append("caption", "🗜 Web to ZIP: " + url);
+        form.append("reply_markup", JSON.stringify({ inline_keyboard: TG_BACK }));
+        form.append("document", new Blob([zip], { type: "application/zip" }), "website.zip");
+        await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
+        if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+      }
+    } catch (e) { await done("Lagi tidak bisa diproses. Coba lagi ya."); }
     return res.status(200).json({ ok: true });
   }
   const musicCmd = text.match(/^\/musik\s+(.+)/i);
