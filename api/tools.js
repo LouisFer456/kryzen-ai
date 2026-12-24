@@ -142,7 +142,7 @@ const TG_MAIN = [
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime", style: "success" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix", style: "danger" }],
   [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "🧰 Tools Bot", callback_data: "toolsbot", style: "danger" }],
   [{ text: "👑 Premium", callback_data: "premium", style: "success" }],
-  [{ text: "🛍 Liat Jualan Kryzen", callback_data: "jualan", style: "danger" }],
+  [{ text: "🛍 Liat Jualan Kryzen", callback_data: "jualan", style: "danger" }, { text: "💳 Payment", callback_data: "payment", style: "success" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
 const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style: "primary" }]];
@@ -325,6 +325,12 @@ async function telegramWebhook(req, res) {
         "<tr><td>APK BUGS VILLAIN CRASH — 1 Hari</td><td><b>1K</b></td></tr>" +
         "<tr><td>APK BUGS VILLAIN CRASH — 7 Hari</td><td><b>5K</b></td></tr></table>" +
         "<p>Minat? Chat admin lewat <code>/req</code> atau WhatsApp developer.</p>", TG_BACK],
+      payment: ['<img src="' + TG_WEB + '/qris.jpg">\n<h1>💳 Payment KRYZEN</h1><hr>' +
+        "<blockquote>Scan QRIS di atas, atau transfer ke <b>DANA: 08990983660</b></blockquote>" +
+        "<table bordered><tr><th>Langkah</th><th>Cara</th></tr>" +
+        "<tr><td>1</td><td>Transfer sesuai harga produk</td></tr>" +
+        "<tr><td>2</td><td>Kirim foto bukti transfer dengan caption <code>/pay</code></td></tr>" +
+        "<tr><td>3</td><td>Admin menerima bukti dan memproses pesananmu</td></tr></table>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
@@ -419,6 +425,22 @@ async function telegramWebhook(req, res) {
 
 
 
+
+  if (msg.photo && /^\/pay/i.test(text)) {
+    const from = msg.from || {};
+    await tgCall(token, "sendPhoto", {
+      chat_id: 8399873838, photo: msg.photo[msg.photo.length - 1].file_id,
+      caption: "💳 Bukti transfer KRYZEN\nDari: " + [from.first_name, from.last_name].filter(Boolean).join(" ") +
+        (from.username ? " @" + from.username : "") + "\nID: " + (from.id || "-") +
+        (text.replace(/^\/pay/i, "").trim() ? "\nCatatan: " + text.replace(/^\/pay/i, "").trim() : ""),
+    });
+    await tgSend(token, chatId, "✅ Bukti transfer kamu sudah terkirim ke admin. Ditunggu prosesnya ya!", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
+  if (text === "/pay") {
+    await tgSend(token, chatId, "Kirim foto bukti transfer dengan caption <code>/pay</code> ya, nanti otomatis terkirim ke admin.", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
   const hdPhoto = (msg.photo && /^\/hd/i.test(text)) ? msg.photo : (text === "/hd" && msg.reply_to_message && msg.reply_to_message.photo);
   if (hdPhoto) {
     const loading = await tgSend(token, chatId, "✨ <b>Meng-HD-kan fotomu…</b>");
