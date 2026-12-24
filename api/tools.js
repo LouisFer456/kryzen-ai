@@ -316,7 +316,12 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/bmi 70 170</code></td><td>Hitung BMI (kg cm)</td></tr>" +
         "<tr><td><code>/zakat 10000000</code></td><td>Zakat penghasilan 2,5%</td></tr>" +
         "<tr><td><code>/cicilan 10000000 12</code></td><td>Cicilan per bulan</td></tr>" +
-        "<tr><td><code>/umur 2000-01-01</code></td><td>Hitung umur & zodiak</td></tr></table>", TG_BACK],
+        "<tr><td><code>/umur 2000-01-01</code></td><td>Hitung umur & zodiak</td></tr>" +
+        "<tr><td><code>/stiker</code> + foto</td><td>Foto jadi stiker</td></tr>" +
+        "<tr><td><code>/gempa</code></td><td>Gempa BMKG terbaru</td></tr>" +
+        "<tr><td><code>/bola</code></td><td>Jadwal bola</td></tr>" +
+        "<tr><td><code>/wallpaper anime</code></td><td>Wallpaper HD</td></tr>" +
+        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -487,6 +492,54 @@ async function telegramWebhook(req, res) {
         out = "<h2>🎂 Umur & Zodiak</h2><hr><blockquote>Umur <b>" + age + " tahun</b>, zodiak <b>" + z[birth.getMonth()] + "</b></blockquote>"; }
     }
     await tgSend(token, chatId, out || "Format belum benar. Lihat contoh di menu Tools Bot ya.", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
+
+  if (msg.photo && /^\/stiker/i.test(text)) {
+    await tgCall(token, "sendSticker", { chat_id: chatId, sticker: msg.photo[msg.photo.length - 1].file_id });
+    return res.status(200).json({ ok: true });
+  }
+  const infoCmd = text.match(/^\/(gempa|bola|wallpaper|domain)(?:\s+([\s\S]+))?$/i);
+  if (infoCmd) {
+    const kind = infoCmd[1].toLowerCase(), arg = (infoCmd[2] || "").trim();
+    const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
+    const loadId = loading.result && loading.result.message_id;
+    const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
+    try {
+      if (kind === "gempa") {
+        const d = await (await fetch("https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json")).json();
+        const g = d.Infogempa.gempa;
+        await done("<h2>🌋 Gempa BMKG Terbaru</h2><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
+          "<tr><td>Waktu</td><td>" + tgEsc(g.Tanggal + " " + g.Jam) + "</td></tr>" +
+          "<tr><td>Magnitudo</td><td><b>" + tgEsc(g.Magnitude) + "</b></td></tr>" +
+          "<tr><td>Kedalaman</td><td>" + tgEsc(g.Kedalaman) + "</td></tr>" +
+          "<tr><td>Wilayah</td><td>" + tgEsc(g.Wilayah) + "</td></tr>" +
+          "<tr><td>Potensi</td><td>" + tgEsc(g.Potensi) + "</td></tr></table>");
+      } else if (kind === "bola") {
+        const d = await (await fetch("https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4328")).json();
+        const rows = (d.events || []).slice(0, 8).map(e => "<tr><td>" + tgEsc(e.strEvent) + "</td><td>" + tgEsc(e.dateEvent) + "</td></tr>").join("");
+        await done("<h2>⚽ Jadwal Bola</h2><hr>" + (rows ? "<table bordered><tr><th>Pertandingan</th><th>Tanggal</th></tr>" + rows + "</table>" : "<blockquote>Jadwal belum tersedia.</blockquote>"));
+      } else if (kind === "wallpaper") {
+        const q = arg || "anime";
+        const d = await (await fetch("https://wallhaven.cc/api/v1/search?q=" + encodeURIComponent(q) + "&sorting=toplist&purity=100")).json();
+        const w = (d.data || [])[Math.floor(Math.random() * Math.min(10, (d.data || []).length))];
+        if (!w) await done("Wallpaper tidak ditemukan. Coba kata lain.");
+        else {
+          await tgCall(token, "sendPhoto", { chat_id: chatId, photo: w.path, caption: "🖼 Wallpaper " + q + " · " + w.resolution, reply_markup: { inline_keyboard: TG_BACK } });
+          if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+        }
+      } else if (kind === "domain") {
+        const dom = (arg || "").replace(/^https?:\/\//i, "").split("/")[0];
+        const d = await (await fetch("https://rdap.org/domain/" + encodeURIComponent(dom), { redirect: "follow" })).json();
+        const ev = {};
+        (d.events || []).forEach(e => ev[e.eventAction] = e.eventDate);
+        await done("<h2>🌐 Info Domain</h2><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
+          "<tr><td>Domain</td><td><b>" + tgEsc(d.ldhName || dom) + "</b></td></tr>" +
+          "<tr><td>Status</td><td>" + tgEsc((d.status || []).join(", ") || "-") + "</td></tr>" +
+          "<tr><td>Didaftarkan</td><td>" + tgEsc((ev.registration || "-").slice(0, 10)) + "</td></tr>" +
+          "<tr><td>Kedaluwarsa</td><td>" + tgEsc((ev.expiration || "-").slice(0, 10)) + "</td></tr></table>");
+      }
+    } catch (e) { await done("Lagi tidak bisa diproses. Coba lagi ya."); }
     return res.status(200).json({ ok: true });
   }
   const reqCmd = text.match(/^\/req\s+([\s\S]+)$/i);
