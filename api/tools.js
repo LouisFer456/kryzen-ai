@@ -320,16 +320,23 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
-  const sendCh = text.match(/^\/sendtomych\s+([\s\S]+)$/i);
+  const sendCh = text.match(/^\/sendtomych(?:\s+([\s\S]+))?$/i);
   if (sendCh) {
     const db = await tgLogGet();
     if (!db.ownerChatId || String(db.ownerChatId) !== String(chatId)) {
       await tgSend(token, chatId, "Perintah ini khusus owner. Daftar dulu pakai <code>/daftarowner PIN</code>.", TG_BACK);
     } else if (!db.channelId) {
       await tgSend(token, chatId, "Channel belum terdaftar. Ketik <code>/setchannel PIN @usernamechannel</code> dulu, dan jadikan bot admin di channel itu.", TG_BACK);
-    } else {
+    } else if (sendCh[1]) {
       const r = await tgSend(token, db.channelId, sendCh[1]);
       await tgSend(token, chatId, r.ok ? "✅ Terkirim ke channel." : "❌ Gagal kirim. Pastikan bot admin channel dan username channel benar.", TG_BACK);
+    } else if (msg.reply_to_message) {
+      const r = await tgCall(token, "copyMessage", {
+        chat_id: db.channelId, from_chat_id: chatId, message_id: msg.reply_to_message.message_id,
+      });
+      await tgSend(token, chatId, r.ok ? "✅ Pesan itu terkirim ke channel." : "❌ Gagal kirim. Pastikan bot admin channel dan username channel benar.", TG_BACK);
+    } else {
+      await tgSend(token, chatId, "Cara pakai: <code>/sendtomych isi pesan</code>, atau reply pesan bot lalu ketik <code>/sendtomych</code> buat meneruskan pesan itu ke channel.", TG_BACK);
     }
     return res.status(200).json({ ok: true });
   }
