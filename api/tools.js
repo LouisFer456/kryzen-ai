@@ -321,7 +321,8 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/gempa</code></td><td>Gempa BMKG terbaru</td></tr>" +
         "<tr><td><code>/bola</code></td><td>Jadwal bola</td></tr>" +
         "<tr><td><code>/wallpaper anime</code></td><td>Wallpaper HD</td></tr>" +
-        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr></table>", TG_BACK],
+        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
+        "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -560,6 +561,33 @@ async function telegramWebhook(req, res) {
           "<tr><td>Kedaluwarsa</td><td>" + tgEsc((ev.expiration || "-").slice(0, 10)) + "</td></tr></table>");
       }
     } catch (e) { await done("Lagi tidak bisa diproses. Coba lagi ya."); }
+    return res.status(200).json({ ok: true });
+  }
+
+  const bratCmd = text.match(/^\/brat\s+([\s\S]+)$/i);
+  if (bratCmd) {
+    try {
+      const words = bratCmd[1].trim().split(/\s+/);
+      const lines = []; let line = "";
+      for (const w of words) { if ((line + " " + w).trim().length > 14) { lines.push(line.trim()); line = w; } else line += " " + w; }
+      if (line.trim()) lines.push(line.trim());
+      const escXml = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const fontSize = lines.length > 4 ? 54 : 72;
+      const startY = 256 - ((lines.length - 1) * fontSize * 0.6);
+      const svg = '<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="512" height="512" fill="#ffffff"/>' +
+        lines.map((l, i) => '<text x="256" y="' + (startY + i * fontSize * 1.2) + '" font-family="Arial, sans-serif" font-size="' + fontSize + '" fill="#000000" text-anchor="middle">' + escXml(l) + "</text>").join("") +
+        "</svg>";
+      const sharp = (await import("sharp")).default;
+      const webp = await sharp(Buffer.from(svg)).webp().toBuffer();
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("sticker", new Blob([webp], { type: "image/webp" }), "brat.webp");
+      const r = await (await fetch("https://api.telegram.org/bot" + token + "/sendSticker", { method: "POST", body: form })).json();
+      if (!r.ok) throw new Error("brat gagal");
+    } catch (e) {
+      await tgSend(token, chatId, "Stiker brat gagal dibuat. Coba teks lain ya.", TG_BACK);
+    }
     return res.status(200).json({ ok: true });
   }
   const reqCmd = text.match(/^\/req\s+([\s\S]+)$/i);
