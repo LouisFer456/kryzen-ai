@@ -111,15 +111,26 @@ async function tgCall(token, method, body) {
   }).catch(() => null);
   return r ? r.json().catch(() => ({})) : {};
 }
-function tgSend(token, chatId, text, keyboard) {
-  const body = { chat_id: chatId, text: String(text).slice(0, 4000), parse_mode: "HTML" };
+const tgRichHtml = text => String(text).slice(0, 12000).split(/\n{2,}/).map(part =>
+  /^<(blockquote|h\d|table|img|audio|ul|ol)/.test(part.trim()) ? part.replace(/\n/g, "<br>") : "<p>" + part.replace(/\n/g, "<br>") + "</p>"
+).join("");
+async function tgSend(token, chatId, text, keyboard) {
+  const body = { chat_id: chatId, rich_message: { html: tgRichHtml(text) } };
   if (keyboard) body.reply_markup = { inline_keyboard: keyboard };
-  return tgCall(token, "sendMessage", body);
+  const r = await tgCall(token, "sendRichMessage", body);
+  if (r.ok) return r;
+  const fallback = { chat_id: chatId, text: String(text).slice(0, 4000), parse_mode: "HTML" };
+  if (keyboard) fallback.reply_markup = { inline_keyboard: keyboard };
+  return tgCall(token, "sendMessage", fallback);
 }
-function tgEdit(token, chatId, messageId, text, keyboard) {
-  const body = { chat_id: chatId, message_id: messageId, text: String(text).slice(0, 4000), parse_mode: "HTML" };
+async function tgEdit(token, chatId, messageId, text, keyboard) {
+  const body = { chat_id: chatId, message_id: messageId, rich_message: { html: tgRichHtml(text) } };
   if (keyboard) body.reply_markup = { inline_keyboard: keyboard };
-  return tgCall(token, "editMessageText", body);
+  const r = await tgCall(token, "editMessageText", body);
+  if (r.ok) return r;
+  const fallback = { chat_id: chatId, message_id: messageId, text: String(text).slice(0, 4000), parse_mode: "HTML" };
+  if (keyboard) fallback.reply_markup = { inline_keyboard: keyboard };
+  return tgCall(token, "editMessageText", fallback);
 }
 const tgEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const TG_MAIN = [
@@ -202,7 +213,7 @@ async function telegramWebhook(req, res) {
     const chatId = cb.message.chat.id, mid = cb.message.message_id, data = cb.data || "";
     tgCall(token, "answerCallbackQuery", { callback_query_id: cb.id });
     const pages = {
-      menu: [TG_HOME_TEXT, TG_MAIN],
+      menu: ['<img src="' + TG_WEB + '/bot.jpg">\n' + TG_HOME_TEXT, TG_MAIN],
       chat: ["🤖 <b>Chat AI</b>\n\n<blockquote>Ketik pesan apa saja, AI KRYZEN menjawab langsung di sini.\n\nContoh: <i>buatkan pantun tentang kopi</i></blockquote>", TG_BACK],
       musik: ["🎧 <b>Musik KRYZEN AI</b>\n\n<blockquote>Ketik perintahnya:\n<code>/musik judul lagu</code>\n\nContoh: <code>/musik What If I Call</code>\n\nCover, info lagu, dan audio preview langsung dikirim ke sini.</blockquote>", TG_BACK],
       ig: ["🔍 <b>IG Stalk</b>\n\n<blockquote>Ketik: <code>/ig username</code>\nContoh: <code>/ig instagram</code></blockquote>", TG_BACK],
@@ -212,20 +223,9 @@ async function telegramWebhook(req, res) {
       premium: ["👑 <b>KRYZEN AI PREMIUM</b>\n\n<blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.\n\n✨ Menu tombol lengkap\n🤖 Chat AI langsung\n🎧 Musik, Stalk, Berita, Emas & Crypto di Telegram\n🌐 30+ fitur di " + "</blockquote>\n🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a>", TG_BACK],
     };
     if (pages[data]) {
-      if (cb.message.photo) {
-        const body = { chat_id: chatId, message_id: mid, caption: pages[data][0].slice(0, 1000), parse_mode: "HTML", reply_markup: { inline_keyboard: pages[data][1] } };
-        await tgCall(token, "editMessageCaption", body);
-      } else {
-        await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
-      }
+      await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
     } else if (data === "berita" || data === "emas") {
-      const editCb = async (txt, kb) => {
-        if (cb.message.photo) {
-          const body = { chat_id: chatId, message_id: mid, caption: txt.slice(0, 1000), parse_mode: "HTML" };
-          if (kb) body.reply_markup = { inline_keyboard: kb };
-          await tgCall(token, "editMessageCaption", body);
-        } else await tgEdit(token, chatId, mid, txt, kb);
-      };
+      const editCb = async (txt, kb) => { await tgEdit(token, chatId, mid, txt, kb); };
       await editCb("⏳ <b>Memuat…</b>");
       try {
         if (data === "berita") {
@@ -253,11 +253,7 @@ async function telegramWebhook(req, res) {
   const text = String(msg.text || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
   if (/^\/(start|menu|help)/i.test(text)) {
-    await tgCall(token, "sendPhoto", {
-      chat_id: chatId, photo: TG_WEB + "/bot.jpg",
-      caption: ("👋 Halo <b>" + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT).slice(0, 1000),
-      parse_mode: "HTML", reply_markup: { inline_keyboard: TG_MAIN },
-    });
+    await tgSend(token, chatId, '<img src="' + TG_WEB + '/bot.jpg">\n👋 Halo <b>' + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT, TG_MAIN);
     return res.status(200).json({ ok: true });
   }
   const musicCmd = text.match(/^\/musik\s+(.+)/i);
