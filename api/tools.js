@@ -134,19 +134,19 @@ async function tgEdit(token, chatId, messageId, text, keyboard) {
 }
 const tgEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const TG_MAIN = [
-  [{ text: "🤖 Chat AI", callback_data: "chat" }, { text: "🎧 Musik", callback_data: "musik" }],
+  [{ text: "🤖 Chat AI", callback_data: "chat", style: "primary" }, { text: "🎧 Musik", callback_data: "musik", style: "success" }],
   [{ text: "🔍 IG Stalk", callback_data: "ig" }, { text: "🎵 TT Stalk", callback_data: "tt" }],
   [{ text: "✍️ Tools AI", callback_data: "tools" }, { text: "📰 Berita", callback_data: "berita" }],
   [{ text: "🪙 Emas & Crypto", callback_data: "emas" }, { text: "📱 Cek Provider", callback_data: "provider" }],
   [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader" }],
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix" }],
-  [{ text: "🎮 Game Mini", url: TG_WEB + "/#game" }, { text: "👑 Premium", callback_data: "premium" }],
-  [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB }],
+  [{ text: "🎮 Game Mini", url: TG_WEB + "/#game" }, { text: "👑 Premium", callback_data: "premium", style: "success" }],
+  [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
-const TG_BACK = [[{ text: "⬅️ Kembali", callback_data: "menu" }]];
+const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style: "primary" }]];
 const TG_HOME_TEXT =
-  "<h2>👑 KRYZEN AI</h2>" +
-  "<p><i>Premium Bot</i> · by <b>@kryzensz/LouisOffc</b></p>" +
+  "<h1>👑 KRYZEN AI</h1>" +
+  "<p>✨ <i>Premium Bot</i> ✨<br>by <b>@kryzensz/LouisOffc</b></p>" +
   "<hr>" +
   "<blockquote>✨ Semua fitur website ada di tombol bawah ini.<br>💬 Ketik pesan apa saja buat ngobrol dengan AI.<br>🎧 Cari lagu: <code>/musik judul lagu</code></blockquote>" +
   "<table bordered><tr><th>Menu</th><th>Isi</th></tr>" +
@@ -201,7 +201,7 @@ async function tgRecord(token, from, feature) {
   } catch (e) {}
 }
 async function tgMusic(token, chatId, query) {
-  const loading = await tgSend(token, chatId, "⏳ <b>Mencari lagu…</b>\n<i>" + tgEsc(query) + "</i>");
+  const loading = await tgSend(token, chatId, "🎧 <b>Mencari lagu untukmu…</b>\n<i>" + tgEsc(query) + "</i>");
   const loadId = loading.result && loading.result.message_id;
   try {
     const d = await (await fetch("https://api.deezer.com/search?q=" + encodeURIComponent(query) + "&limit=5")).json();
@@ -276,7 +276,7 @@ async function telegramWebhook(req, res) {
       await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
     } else if (data === "berita" || data === "emas") {
       const editCb = async (txt, kb) => { await tgEdit(token, chatId, mid, txt, kb); };
-      await editCb("⏳ <b>Memuat…</b>");
+      await editCb("✨ <b>Memuat data terbaru…</b>");
       try {
         if (data === "berita") {
           const d = await (await fetch(TG_WEB + "/api/berita?source=detik")).json();
@@ -328,7 +328,7 @@ async function telegramWebhook(req, res) {
   const cmd = text.match(/^\/(ig|tt|provider|caption|hashtag|pantun|quote|username|bio)\s+(.+)/i);
   if (cmd) {
     const kind = cmd[1].toLowerCase(), arg = cmd[2].trim();
-    const loading = await tgSend(token, chatId, "⏳ <b>Memproses…</b>");
+    const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
     const loadId = loading.result && loading.result.message_id;
     const done = async (txt) => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -356,7 +356,7 @@ async function telegramWebhook(req, res) {
   }
   if (/^\/web/i.test(text)) { await tgSend(token, chatId, TG_HOME_TEXT, TG_MAIN); return res.status(200).json({ ok: true }); }
   if (msg.photo && msg.photo.length) {
-    const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi melihat fotomu…</b>");
+    const loading = await tgSend(token, chatId, "👀 <b>KRYZEN AI lagi melihat fotomu…</b>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const fileId = msg.photo[msg.photo.length - 1].file_id;
@@ -377,7 +377,7 @@ async function telegramWebhook(req, res) {
   const imageIntent = /\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan|potret)\b/i.test(text) &&
     /\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|mau|pengen|tolong|coba|create|draw|make|ubah|jadikan|ganti|edit|tambah|tulis|tulisan)\b/i.test(text);
   if (imageIntent) {
-    const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi membuat fotomu…</b><br><i>" + tgEsc(text) + "</i>");
+    const loading = await tgSend(token, chatId, "🎨 <b>KRYZEN AI lagi membuat fotomu…</b><br><i>" + tgEsc(text) + "</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const orient = /portrait|vertikal|story|9:16/i.test(text) ? "portrait" : /landscape|horizontal|16:9|lebar/i.test(text) ? "landscape" : "square";
@@ -410,7 +410,7 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
   if (text) {
-    const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi mikir…</b>");
+    const loading = await tgSend(token, chatId, "🤖 <b>KRYZEN AI lagi mikir…</b>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const d = await (await fetch(TG_WEB + "/api/chat", {
