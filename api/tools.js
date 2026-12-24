@@ -339,7 +339,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
         "<tr><td><code>/ocr</code> + foto</td><td>Baca teks dari foto</td></tr>" +
         "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
-        "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 4x</td></tr>" +
+        "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
         "<tr><td><code>/kbbi premium</code></td><td>Kamus KBBI</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -639,40 +639,37 @@ async function telegramWebhook(req, res) {
     try {
       const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
       const photoBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
-      const upForm = new FormData();
-      upForm.append("reqtype", "fileupload");
-      upForm.append("fileToUpload", new Blob([photoBuf], { type: "image/jpeg" }), "foto.jpg");
-      const imgUrl = (await (await fetch("https://catbox.moe/user/api.php", { method: "POST", body: upForm })).text()).trim();
-      if (!/^https:\/\//.test(imgUrl)) throw new Error("upload gagal");
       if (kind === "ocr") {
-        const d = await (await fetch("https://api.ikyyxd.my.id/tools/ocr?url=" + encodeURIComponent(imgUrl))).json();
-        const out = d.result && d.result.text;
-        if (!out) throw new Error("ocr kosong");
-        if (loadId) await tgEdit(token, chatId, loadId, "<h2>🔤 Hasil OCR</h2><hr><blockquote>" + tgEsc(out) + "</blockquote>", TG_BACK);
+        const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: [
+          { type: "text", text: "Baca semua teks yang ada di foto ini persis seperti tertulis. Balas hanya teksnya saja." },
+          { type: "image_url", image_url: { url: "data:image/jpeg;base64," + photoBuf.toString("base64") } }
+        ] }] }) })).json();
+        if (!d.reply) throw new Error("ocr kosong");
+        if (loadId) await tgEdit(token, chatId, loadId, "<h2>🔤 Hasil OCR</h2><hr><blockquote>" + tgEsc(d.reply) + "</blockquote>", TG_BACK);
       } else if (kind === "upscale") {
-        const d = await (await fetch("https://api.ikyyxd.my.id/tools/upscale?url=" + encodeURIComponent(imgUrl))).json();
-        const out = d.result && d.result.downloadUrl;
-        if (!out) throw new Error("upscale gagal");
-        await tgCall(token, "sendPhoto", { chat_id: chatId, photo: out, caption: "⭐ Foto HD 4x — KRYZEN AI", reply_markup: { inline_keyboard: TG_BACK } });
+        const sharp = (await import("sharp")).default;
+        const meta = await sharp(photoBuf).metadata();
+        const out = await sharp(photoBuf).resize(Math.min((meta.width || 512) * 2, 4096), null, { kernel: "lanczos3" }).sharpen().jpeg({ quality: 92 }).toBuffer();
+        const form = new FormData();
+        form.append("chat_id", String(chatId));
+        form.append("caption", "⭐ Foto HD 2x — KRYZEN AI");
+        form.append("document", new Blob([out], { type: "image/jpeg" }), "kryzen-hd.jpg");
+        await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
         if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
       } else {
-        const d = await (await fetch("https://api.ikyyxd.my.id/tools/removebg?url=" + encodeURIComponent(imgUrl))).json();
-        if (!d.resultsImage) throw new Error("removebg gagal");
-        await tgCall(token, "sendPhoto", { chat_id: chatId, photo: d.resultsImage, caption: "⭐ Background terhapus — KRYZEN AI", reply_markup: { inline_keyboard: TG_BACK } });
-        if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+        if (loadId) await tgEdit(token, chatId, loadId, "<h2>⭐ Hapus Background</h2><hr><blockquote>Fitur ini jalan di website KRYZEN AI, hasilnya PNG transparan.</blockquote>", [[{ text: "🖼 Buka Hapus Background", url: TG_WEB + "/#removebg", style: "success" }], ...TG_BACK]);
       }
     } catch (e) {
       if (loadId) await tgEdit(token, chatId, loadId, "Lagi tidak bisa diproses. Coba foto lain ya.", TG_BACK);
     }
     return res.status(200).json({ ok: true });
   }
-
   const kbbiCmd = text.match(/^\/kbbi\s+([\s\S]+)$/i);
   if (kbbiCmd) {
     try {
-      const d = await (await fetch("https://api.ikyyxd.my.id/search/kbbi?kata=" + encodeURIComponent(kbbiCmd[1].trim()))).json();
-      if (!d.result) throw new Error("kbbi kosong");
-      await tgSend(token, chatId, "<h2>📖 KBBI: " + tgEsc(d.result.kata) + "</h2><hr><blockquote>" + tgEsc(d.result.arti) + "</blockquote>", TG_BACK);
+      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Jelaskan arti kata \"" + kbbiCmd[1].trim() + "\" menurut KBBI, singkat dan jelas. Balas hanya artinya saja." }] }) })).json();
+      if (!d.reply) throw new Error("kbbi kosong");
+      await tgSend(token, chatId, "<h2>📖 KBBI: " + tgEsc(kbbiCmd[1].trim()) + "</h2><hr><blockquote>" + tgEsc(d.reply) + "</blockquote>", TG_BACK);
     } catch (e) { await tgSend(token, chatId, "Kata tidak ditemukan di KBBI.", TG_BACK); }
     return res.status(200).json({ ok: true });
   }
@@ -684,21 +681,6 @@ async function telegramWebhook(req, res) {
     const loading = await tgSend(token, chatId, "📱 <b>Membuat APK " + tgEsc(nama) + "…</b>\n<i>Tunggu sebentar, lagi dibangun.</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
-      const ik = await (await fetch("https://api.ikyyxd.my.id/tools/web2apk?url=" + encodeURIComponent(url) + "&icon=" + encodeURIComponent(url.replace(/\/$/, "") + "/icon-512.png") + "&name=" + encodeURIComponent(nama) + "&package=app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web")).json().catch(() => null);
-      if (ik && ik.status && ik.result && ik.result.downloadUrl) {
-        const apk = Buffer.from(await (await fetch(ik.result.downloadUrl)).arrayBuffer());
-        if (apk.length > 10000) {
-          const form = new FormData();
-          form.append("chat_id", String(chatId));
-          form.append("caption", "📱 APK " + nama + " siap di-install!");
-          form.append("document", new Blob([apk], { type: "application/vnd.android.package-archive" }), nama.replace(/\s+/g, "-") + ".apk");
-          const sent = await (await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form })).json();
-          if (sent.ok) {
-            if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
-            return res.status(200).json({ ok: true });
-          }
-        }
-      }
       const cx = new FormData();
       cx.append("app_name", nama);
       cx.append("package_name", "app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web");
