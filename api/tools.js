@@ -632,6 +632,25 @@ async function telegramWebhook(req, res) {
     const loading = await tgSend(token, chatId, "📱 <b>Membuat APK " + tgEsc(nama) + "…</b>\n<i>Tunggu sebentar, lagi dibangun.</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
+      const cx = new FormData();
+      cx.append("app_name", nama);
+      cx.append("package_name", "app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web");
+      cx.append("url", url);
+      const cxRes = await fetch("https://app-creator-x.ueu.workers.dev/api/v1/build", { method: "POST", body: cx });
+      if (cxRes.ok) {
+        const apk = Buffer.from(await cxRes.arrayBuffer());
+        if (apk.length > 10000) {
+          const form = new FormData();
+          form.append("chat_id", String(chatId));
+          form.append("caption", "📱 APK " + nama + " siap di-install!");
+          form.append("document", new Blob([apk], { type: "application/vnd.android.package-archive" }), nama.replace(/\s+/g, "-") + ".apk");
+          const sent = await (await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form })).json();
+          if (sent.ok) {
+            if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+            return res.status(200).json({ ok: true });
+          }
+        }
+      }
       const job = await (await fetch("https://pwabuilder-cloudapk.azurewebsites.net/enqueuePackageJob", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
