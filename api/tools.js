@@ -574,9 +574,10 @@ async function telegramWebhook(req, res) {
       const escXml = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const fontSize = lines.length > 4 ? 54 : 72;
       const startY = 256 - ((lines.length - 1) * fontSize * 0.6);
-      const svg = '<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">' +
+      const fontBuf = Buffer.from(await (await fetch(TG_WEB + "/brat.ttf")).arrayBuffer());
+      const svg = '<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg"><style>@font-face{font-family:Brat;src:url(data:font/ttf;base64,' + fontBuf.toString("base64") + ')}</style>' +
         '<rect width="512" height="512" fill="#ffffff"/>' +
-        lines.map((l, i) => '<text x="256" y="' + (startY + i * fontSize * 1.2) + '" font-family="Arial, sans-serif" font-size="' + fontSize + '" fill="#000000" text-anchor="middle">' + escXml(l) + "</text>").join("") +
+        lines.map((l, i) => '<text x="256" y="' + (startY + i * fontSize * 1.2) + '" font-family="Brat" font-size="' + fontSize + '" fill="#000000" text-anchor="middle">' + escXml(l) + "</text>").join("") +
         "</svg>";
       const sharp = (await import("sharp")).default;
       const webp = await sharp(Buffer.from(svg)).webp().toBuffer();
