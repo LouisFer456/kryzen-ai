@@ -576,20 +576,17 @@ async function telegramWebhook(req, res) {
   const bratCmd = text.match(/^\/brat\s+([\s\S]+)$/i);
   if (bratCmd) {
     try {
-      const words = bratCmd[1].trim().split(/\s+/);
-      const lines = []; let line = "";
-      for (const w of words) { if ((line + " " + w).trim().length > 14) { lines.push(line.trim()); line = w; } else line += " " + w; }
-      if (line.trim()) lines.push(line.trim());
-      const escXml = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const fontSize = lines.length > 4 ? 54 : 72;
-      const startY = 256 - ((lines.length - 1) * fontSize * 0.6);
-      const fontBuf = Buffer.from(await (await fetch(TG_WEB + "/brat.ttf")).arrayBuffer());
-      const svg = '<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg"><style>@font-face{font-family:Brat;src:url(data:font/ttf;base64,' + fontBuf.toString("base64") + ')}</style>' +
-        '<rect width="512" height="512" fill="#ffffff"/>' +
-        lines.map((l, i) => '<text x="256" y="' + (startY + i * fontSize * 1.2) + '" font-family="Brat" font-size="' + fontSize + '" fill="#000000" text-anchor="middle">' + escXml(l) + "</text>").join("") +
-        "</svg>";
+      const fs = await import("fs");
+      const fontPath = "/tmp/brat.ttf";
+      if (!fs.existsSync(fontPath)) {
+        const fontBuf = Buffer.from(await (await fetch(TG_WEB + "/brat.ttf")).arrayBuffer());
+        fs.writeFileSync(fontPath, fontBuf);
+      }
       const sharp = (await import("sharp")).default;
-      const webp = await sharp(Buffer.from(svg)).webp().toBuffer();
+      const txt = bratCmd[1].trim().slice(0, 120);
+      const webp = await sharp({ create: { width: 512, height: 512, channels: 4, background: "#ffffff" } })
+        .composite([{ input: { text: { text: txt, fontfile: fontPath, width: 460, height: 460, align: "centre", rgba: true } }, top: 26, left: 26 }])
+        .webp().toBuffer();
       const form = new FormData();
       form.append("chat_id", String(chatId));
       form.append("sticker", new Blob([webp], { type: "image/webp" }), "brat.webp");
@@ -600,7 +597,6 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
-
   const miscCmd = text.match(/^\/(ping|id|gps|cekpolusi|ceksuhu|cekphising|cekplat|emas|resep)(?:\s+([\s\S]+))?$/i);
   if (miscCmd) {
     const kind = miscCmd[1].toLowerCase(), arg = (miscCmd[2] || "").trim();
