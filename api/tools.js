@@ -294,6 +294,59 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
   if (/^\/web/i.test(text)) { await tgSend(token, chatId, TG_HOME_TEXT, TG_MAIN); return res.status(200).json({ ok: true }); }
+  if (msg.photo && msg.photo.length) {
+    const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi melihat fotomu…</b>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const fileId = msg.photo[msg.photo.length - 1].file_id;
+      const info = await tgCall(token, "getFile", { file_id: fileId });
+      const path = info.result && info.result.file_path;
+      const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + path)).arrayBuffer());
+      const dataUrl = "data:image/jpeg;base64," + buf.toString("base64");
+      const d = await (await fetch(TG_WEB + "/api/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "Umum", messages: [{ role: "user", content: text || "Jelaskan foto ini dengan detail dalam Bahasa Indonesia.", image: dataUrl }] }),
+      })).json();
+      if (loadId) await tgEdit(token, chatId, loadId, "<h2>🤖 KRYZEN AI</h2><hr><blockquote>" + tgEsc(d.reply || "Maaf, foto belum bisa dibaca.") + "</blockquote>", TG_BACK);
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Maaf, foto belum bisa dibaca. Coba kirim lagi ya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
+  const imageIntent = /\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan|potret)\b/i.test(text) &&
+    /\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|mau|pengen|tolong|coba|create|draw|make)\b/i.test(text);
+  if (imageIntent) {
+    const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi membuat fotomu…</b><br><i>" + tgEsc(text) + "</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const orient = /portrait|vertikal|story|9:16/i.test(text) ? "portrait" : /landscape|horizontal|16:9|lebar/i.test(text) ? "landscape" : "square";
+      const d = await (await fetch(TG_WEB + "/api/generate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: text, style: "Fotorealistik", orientation: orient }),
+      })).json();
+      if (!d.image) throw new Error("sibuk");
+      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+      const caption = "<h2>🖼 Foto KRYZEN AI</h2><hr><blockquote>" + tgEsc(text) + "</blockquote><p>👑 <b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc</p>";
+      if (/^https?:/.test(d.image)) {
+        const rich = await tgCall(token, "sendRichMessage", {
+          chat_id: chatId, rich_message: { html: '<img src="' + d.image + '">' + caption },
+          reply_markup: { inline_keyboard: TG_BACK },
+        });
+        if (!rich.ok) throw new Error("rich gagal");
+      } else {
+        const base64 = String(d.image).split(",")[1] || "";
+        const form = new FormData();
+        form.append("chat_id", String(chatId));
+        form.append("caption", "🖼 " + text.slice(0, 900));
+        form.append("reply_markup", JSON.stringify({ inline_keyboard: TG_BACK }));
+        form.append("photo", new Blob([Buffer.from(base64, "base64")], { type: "image/png" }), "kryzen-ai.png");
+        await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
+      }
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Server gambar lagi sibuk. Kirim perintah yang sama sekali lagi ya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   if (text) {
     const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi mikir…</b>");
     const loadId = loading.result && loading.result.message_id;
