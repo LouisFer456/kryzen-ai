@@ -454,13 +454,15 @@ async function igStalk(username) {
     ["https://www.instagram.com/" + encodeURIComponent(username) + "/", "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"],
     ["https://www.instagram.com/" + encodeURIComponent(username) + "/", "WhatsApp/2.23.20.0"],
   ];
-  for (const [url, ua] of attempts) {
-    try {
-      const r = await fetch(url, { headers: { "User-Agent": ua }, redirect: "follow" });
-      const text = await r.text();
-      if (/Followers,/.test(text)) { html = text; break; }
-      if (!html) html = text;
-    } catch (e) { /* coba berikutnya */ }
+  for (let round = 0; round < 3 && !/Followers,/.test(html); round++) {
+    for (const [url, ua] of attempts) {
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": ua }, redirect: "follow" });
+        const text = await r.text();
+        if (/Followers,/.test(text)) { html = text; break; }
+        if (!html || round === 2) html = text;
+      } catch (e) { /* coba berikutnya */ }
+    }
   }
   const og = (prop) => {
     const m = html.match(new RegExp('property="og:' + prop + '" content="([^"]*)"', "i"));
