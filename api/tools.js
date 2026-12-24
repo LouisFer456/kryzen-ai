@@ -339,8 +339,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
         "<tr><td><code>/ocr</code> + foto</td><td>Baca teks dari foto</td></tr>" +
         "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
-        "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
-        "<tr><td><code>/kbbi premium</code></td><td>Kamus KBBI</td></tr></table>", TG_BACK],
+        "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -659,15 +658,6 @@ async function telegramWebhook(req, res) {
     } catch (e) {
       if (loadId) await tgEdit(token, chatId, loadId, "Lagi tidak bisa diproses. Coba foto lain ya.", TG_BACK);
     }
-    return res.status(200).json({ ok: true });
-  }
-  const kbbiCmd = text.match(/^\/kbbi\s+([\s\S]+)$/i);
-  if (kbbiCmd) {
-    try {
-      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Jelaskan arti kata \"" + kbbiCmd[1].trim() + "\" menurut KBBI, singkat dan jelas. Balas hanya artinya saja." }] }) })).json();
-      if (!d.reply) throw new Error("kbbi kosong");
-      await tgSend(token, chatId, "<h2>📖 KBBI: " + tgEsc(kbbiCmd[1].trim()) + "</h2><hr><blockquote>" + tgEsc(d.reply) + "</blockquote>", TG_BACK);
-    } catch (e) { await tgSend(token, chatId, "Kata tidak ditemukan di KBBI.", TG_BACK); }
     return res.status(200).json({ ok: true });
   }
   const apkCmd = text.match(/^\/webtoapk\s+(\S+)(?:\s+([\s\S]+))?$/i);
