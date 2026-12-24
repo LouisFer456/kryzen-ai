@@ -344,7 +344,8 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
         "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
         "<tr><td><code>/spotify monokrom</code></td><td>Lirik lagu Spotify</td></tr>" +
-        "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr></table>", TG_BACK],
+        "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr>" +
+        "<tr><td><code>/niat subuh</code></td><td>Niat sholat + arti</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -666,7 +667,7 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  const premCmd = text.match(/^\/(spotify|kisahnabi)\s+([\s\S]+)$/i);
+  const premCmd = text.match(/^\/(spotify|kisahnabi|niat)\s+([\s\S]+)$/i);
   if (premCmd) {
     const kind = premCmd[1].toLowerCase(), arg = premCmd[2].trim();
     const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
@@ -677,6 +678,10 @@ async function telegramWebhook(req, res) {
         const r = d.result && d.result[0];
         if (!r || !r.plainLyrics) throw new Error("lirik kosong");
         if (loadId) await tgEdit(token, chatId, loadId, "<h1>🎤 Lirik: " + tgEsc(r.trackName) + "</h1><hr><p>✨ <i>" + tgEsc(r.artistName) + "</i></p><blockquote>" + tgEsc(r.plainLyrics.slice(0, 3500)) + "</blockquote>", TG_BACK);
+      } else if (kind === "niat") {
+        const d = await (await fetch("https://api.ikyyxd.my.id/islamic/niatsholat?sholat=" + encodeURIComponent(arg))).json();
+        if (!d.result) throw new Error("niat kosong");
+        if (loadId) await tgEdit(token, chatId, loadId, "<h1>🕌 Niat Sholat " + tgEsc(arg) + "</h1><hr><blockquote>" + tgEsc(d.result.arab) + "</blockquote><p><i>" + tgEsc(d.result.latin) + "</i></p><p>" + tgEsc(d.result.arti) + "</p>", TG_BACK);
       } else {
         const d = await (await fetch("https://api.ikyyxd.my.id/islamic/kisahnabi?nabi=" + encodeURIComponent(arg))).json();
         if (!d.result) throw new Error("kisah kosong");
