@@ -334,12 +334,13 @@ async function telegramWebhook(req, res) {
         });
         if (!rich.ok) throw new Error("rich gagal");
       } else {
+        const mime = (String(d.image).match(/^data:([^;]+);/) || [])[1] || "image/jpeg";
         const base64 = String(d.image).split(",")[1] || "";
         const form = new FormData();
         form.append("chat_id", String(chatId));
         form.append("caption", "🖼 " + text.slice(0, 900));
         form.append("reply_markup", JSON.stringify({ inline_keyboard: TG_BACK }));
-        form.append("photo", new Blob([Buffer.from(base64, "base64")], { type: "image/png" }), "kryzen-ai.png");
+        form.append("photo", new Blob([Buffer.from(base64, "base64")], { type: mime }), "kryzen-ai." + (mime.includes("png") ? "png" : "jpg"));
         await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
       }
     } catch (e) {
