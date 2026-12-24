@@ -543,7 +543,10 @@ async function telegramWebhook(req, res) {
       } else if (kind === "domain") {
         const dom = (arg || "").replace(/^https?:\/\//i, "").split("/")[0];
         let d = {};
-        try { d = await (await fetch("https://rdap.org/domain/" + encodeURIComponent(dom), { redirect: "follow", headers: { Accept: "application/rdap+json" } })).json(); } catch (e) {}
+        const parts = dom.split(".");
+        const rootDom = parts.length > 2 ? parts.slice(-2).join(".") : dom;
+        try { d = await (await fetch("https://rdap.org/domain/" + encodeURIComponent(rootDom), { redirect: "follow", headers: { Accept: "application/rdap+json" } })).json(); } catch (e) {}
+        if (d.ldhName && rootDom !== dom) d.ldhName = dom + " (subdomain dari " + rootDom + ")";
         if (!d.ldhName) {
           const dns = await (await fetch("https://dns.google/resolve?name=" + encodeURIComponent(dom) + "&type=A")).json();
           d = { ldhName: dom, status: dns.Answer ? ["aktif (DNS ketemu)"] : ["tidak ketemu di DNS"], events: [] };
