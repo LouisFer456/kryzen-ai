@@ -297,11 +297,42 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
+  if (body.channel_post && body.channel_post.chat) {
+    try {
+      const db = await tgLogGet();
+      db.channelId = body.channel_post.chat.id;
+      db.channelTitle = body.channel_post.chat.title || "";
+      await tgLogPut(db);
+    } catch (e) {}
+    return res.status(200).json({ ok: true });
+  }
   const msg = body.message || body.edited_message;
   if (!msg || !msg.chat) return res.status(200).json({ ok: true });
   const chatId = msg.chat.id;
   const text = String(msg.text || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
+  const setCh = text.match(/^\/setchannel\s+(\d+)\s+(@[\w]+|-?\d+)$/i);
+  if (setCh) {
+    if (setCh[1] !== (process.env.DEV_PANEL_PIN || "")) await tgSend(token, chatId, "PIN salah.", TG_BACK);
+    else {
+      const db = await tgLogGet(); db.channelId = setCh[2]; await tgLogPut(db);
+      await tgSend(token, chatId, "<h2>📣 Channel terdaftar</h2><hr><blockquote>Channel: <b>" + tgEsc(setCh[2]) + "</b><br>Sekarang kirim <code>/sendtomych isi pesan</code> buat posting ke channel itu. Pastikan bot jadi admin channel.</blockquote>", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
+  const sendCh = text.match(/^\/sendtomych\s+([\s\S]+)$/i);
+  if (sendCh) {
+    const db = await tgLogGet();
+    if (!db.ownerChatId || String(db.ownerChatId) !== String(chatId)) {
+      await tgSend(token, chatId, "Perintah ini khusus owner. Daftar dulu pakai <code>/daftarowner PIN</code>.", TG_BACK);
+    } else if (!db.channelId) {
+      await tgSend(token, chatId, "Channel belum terdaftar. Ketik <code>/setchannel PIN @usernamechannel</code> dulu, dan jadikan bot admin di channel itu.", TG_BACK);
+    } else {
+      const r = await tgSend(token, db.channelId, sendCh[1]);
+      await tgSend(token, chatId, r.ok ? "✅ Terkirim ke channel." : "❌ Gagal kirim. Pastikan bot admin channel dan username channel benar.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   const ownerCmd = text.match(/^\/(daftarowner|pengguna)\s+(\d+)$/i);
   if (ownerCmd) {
     if (ownerCmd[2] !== (process.env.DEV_PANEL_PIN || "")) {
@@ -439,7 +470,7 @@ module.exports = async (req, res) => {
     if (!me.ok) return res.status(200).json({ ok: false, error: "token ditolak Telegram" });
     const wh = await (await fetch("https://api.telegram.org/bot" + token + "/setWebhook", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: "https://kryzen-ai.vercel.app/api/tools?telegram=1", allowed_updates: ["message", "callback_query"] }),
+      body: JSON.stringify({ url: "https://kryzen-ai.vercel.app/api/tools?telegram=1", allowed_updates: ["message", "callback_query", "channel_post"] }),
     })).json().catch(() => ({}));
     await fetch("https://api.telegram.org/bot" + token + "/setMyCommands", {
       method: "POST", headers: { "Content-Type": "application/json" },
