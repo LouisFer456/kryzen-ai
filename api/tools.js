@@ -141,7 +141,7 @@ const TG_MAIN = [
   [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio", style: "danger" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader", style: "primary" }],
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime", style: "success" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix", style: "danger" }],
   [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "🧰 Tools Bot", callback_data: "toolsbot", style: "danger" }],
-  [{ text: "👑 Premium", callback_data: "premium", style: "success" }],
+  [{ text: "👑 Premium", callback_data: "premium", style: "success" }, { text: "⭐ Premium Fitures", callback_data: "premiumfitures", style: "danger" }],
   [{ text: "🛍 Liat Jualan Kryzen", callback_data: "jualan", style: "danger" }, { text: "💳 Payment", callback_data: "payment", style: "success" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
@@ -299,7 +299,6 @@ async function telegramWebhook(req, res) {
       provider: ["<h2>📱 Cek Provider</h2><hr><blockquote>Ketik: <code>/provider 081234567890</code></blockquote>", TG_BACK],
       tools: ["<h2>✍️ Tools AI</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr><tr><td><code>/caption pantai</code></td><td>Caption</td></tr><tr><td><code>/hashtag kopi</code></td><td>Hashtag</td></tr><tr><td><code>/pantun cinta</code></td><td>Pantun</td></tr><tr><td><code>/quote semangat</code></td><td>Quote</td></tr><tr><td><code>/username budi</code></td><td>Username</td></tr><tr><td><code>/bio barista</code></td><td>Bio</td></tr></table>", TG_BACK],
       toolsbot: ["<h2>🧰 Tools Bot</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
-        "<tr><td><code>/webzip link</code></td><td>Website jadi file ZIP</td></tr>" +
         "<tr><td><code>/ss link</code></td><td>Screenshot website</td></tr>" +
         "<tr><td><code>/qr teks</code></td><td>Buat gambar QR</td></tr>" +
         "<tr><td><code>/translate en halo</code></td><td>Translate</td></tr>" +
@@ -321,20 +320,23 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/gempa</code></td><td>Gempa BMKG terbaru</td></tr>" +
         "<tr><td><code>/bola</code></td><td>Jadwal bola</td></tr>" +
         "<tr><td><code>/wallpaper anime</code></td><td>Wallpaper HD</td></tr>" +
-        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
         "<tr><td><code>/ping</code></td><td>Cek bot aktif</td></tr>" +
         "<tr><td><code>/id</code></td><td>Info akun Telegram kamu</td></tr>" +
-        "<tr><td><code>/gps jakarta</code></td><td>Lokasi & koordinat</td></tr>" +
         "<tr><td><code>/cekpolusi jakarta</code></td><td>Kualitas udara</td></tr>" +
         "<tr><td><code>/ceksuhu jakarta</code></td><td>Suhu kota</td></tr>" +
-        "<tr><td><code>/cekphising link</code></td><td>Cek link phishing</td></tr>" +
         "<tr><td><code>/cekplat B1234ABC</code></td><td>Wilayah plat nomor</td></tr>" +
         "<tr><td><code>/emas</code></td><td>Harga emas & crypto</td></tr>" +
         "<tr><td><code>/resep ayam</code></td><td>Cari resep masakan</td></tr>" +
         "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr>" +
         "<tr><td><code>/suara halo semua</code></td><td>Teks jadi voice note</td></tr>" +
         "<tr><td><code>/spin andi,budi,citra</code></td><td>Undian acak</td></tr>" +
-        "<tr><td><code>/webtoapk link nama</code></td><td>Website jadi APK</td></tr></table>", TG_BACK],
+        "</table>", TG_BACK],
+      premiumfitures: ["<h2>👑 Premium Fitures</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
+        "<tr><td><code>/webzip link</code></td><td>Website jadi file ZIP</td></tr>" +
+        "<tr><td><code>/webtoapk link nama</code></td><td>Website jadi APK</td></tr>" +
+        "<tr><td><code>/gps jakarta</code></td><td>Lokasi & koordinat</td></tr>" +
+        "<tr><td><code>/cekphising link</code></td><td>Cek link phishing</td></tr>" +
+        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
