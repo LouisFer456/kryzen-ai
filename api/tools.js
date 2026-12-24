@@ -496,7 +496,19 @@ async function telegramWebhook(req, res) {
   }
 
   if (msg.photo && /^\/stiker/i.test(text)) {
-    await tgCall(token, "sendSticker", { chat_id: chatId, sticker: msg.photo[msg.photo.length - 1].file_id });
+    try {
+      const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
+      const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const sharp = (await import("sharp")).default;
+      const webp = await sharp(buf).resize(512, 512, { fit: "inside" }).webp().toBuffer();
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("sticker", new Blob([webp], { type: "image/webp" }), "stiker.webp");
+      const r = await (await fetch("https://api.telegram.org/bot" + token + "/sendSticker", { method: "POST", body: form })).json();
+      if (!r.ok) throw new Error("stiker gagal");
+    } catch (e) {
+      await tgSend(token, chatId, "Stiker gagal dibuat. Coba foto lain ya.", TG_BACK);
+    }
     return res.status(200).json({ ok: true });
   }
   const infoCmd = text.match(/^\/(gempa|bola|wallpaper|domain)(?:\s+([\s\S]+))?$/i);
@@ -530,7 +542,12 @@ async function telegramWebhook(req, res) {
         }
       } else if (kind === "domain") {
         const dom = (arg || "").replace(/^https?:\/\//i, "").split("/")[0];
-        const d = await (await fetch("https://rdap.org/domain/" + encodeURIComponent(dom), { redirect: "follow" })).json();
+        let d = {};
+        try { d = await (await fetch("https://rdap.org/domain/" + encodeURIComponent(dom), { redirect: "follow", headers: { Accept: "application/rdap+json" } })).json(); } catch (e) {}
+        if (!d.ldhName) {
+          const dns = await (await fetch("https://dns.google/resolve?name=" + encodeURIComponent(dom) + "&type=A")).json();
+          d = { ldhName: dom, status: dns.Answer ? ["aktif (DNS ketemu)"] : ["tidak ketemu di DNS"], events: [] };
+        }
         const ev = {};
         (d.events || []).forEach(e => ev[e.eventAction] = e.eventDate);
         await done("<h2>🌐 Info Domain</h2><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
