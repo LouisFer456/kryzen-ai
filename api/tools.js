@@ -150,7 +150,7 @@ const TG_HOME_TEXT =
   "<h1>👑 KRYZEN AI</h1>" +
   "<p>✨ <i>Premium Bot</i> ✨<br>by <b>@kryzensz/LouisOffc</b></p>" +
   "<hr>" +
-  "<blockquote>✨ Semua fitur website ada di tombol bawah ini.<br>💬 Ketik pesan apa saja buat ngobrol dengan AI.<br>🎧 Cari lagu: <code>/musik judul lagu</code></blockquote>" +
+  "<blockquote>✨ Semua fitur website ada di tombol bawah ini.<br>💬 Chat AI: ketik <code>/ai pertanyaanmu</code>.<br>🎧 Cari lagu: <code>/musik judul lagu</code></blockquote>" +
   "<table bordered><tr><th>Menu</th><th>Isi</th></tr>" +
   "<tr><td>🤖 Chat AI</td><td>Tanya apa saja</td></tr>" +
   "<tr><td>🎧 Musik</td><td>Cari & putar lagu</td></tr>" +
@@ -292,7 +292,7 @@ async function telegramWebhook(req, res) {
     tgRecord(token, cb.from, "tombol " + data);
     const pages = {
       menu: ['<img src="' + TG_WEB + '/bot.jpg">\n' + TG_HOME_TEXT, TG_MAIN],
-      chat: ["<h2>🤖 Chat AI</h2><hr><blockquote>Ketik pesan apa saja, AI KRYZEN menjawab langsung di sini.</blockquote><details><summary>💡 Contoh pertanyaan</summary><p><i>buatkan pantun tentang kopi</i><br><i>jelaskan fotosintesis</i><br><i>buatkan caption pantai</i></p></details>", TG_BACK],
+      chat: ["<h2>🤖 Chat AI</h2><hr><blockquote>Ketik <code>/ai pertanyaanmu</code>, AI KRYZEN menjawab langsung di sini.</blockquote><details><summary>💡 Contoh pertanyaan</summary><p><i>buatkan pantun tentang kopi</i><br><i>jelaskan fotosintesis</i><br><i>buatkan caption pantai</i></p></details>", TG_BACK],
       musik: ["<h2>🎧 Musik KRYZEN AI</h2><hr><blockquote>Ketik: <code>/musik judul lagu</code></blockquote><table bordered><tr><th>Contoh</th><th>Hasil</th></tr><tr><td><code>/musik monokrom</code></td><td>Cover + pemutar + info lagu</td></tr></table>", TG_BACK],
       ig: ["<h2>🔍 IG Stalk</h2><hr><blockquote>Ketik: <code>/ig username</code><br>Contoh: <code>/ig instagram</code></blockquote>", TG_BACK],
       tt: ["<h2>🎵 TT Stalk</h2><hr><blockquote>Ketik: <code>/tt username</code><br>Contoh: <code>/tt tiktok</code></blockquote>", TG_BACK],
@@ -372,6 +372,8 @@ async function telegramWebhook(req, res) {
   const chatId = msg.chat.id;
   const text = String(msg.text || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
+  const aiCmd = text.match(/^\/ai(?:\s+([\s\S]+))?$/i);
+  const aiText = aiCmd ? (aiCmd[1] || "").trim() : null;
   const setCh = text.match(/^\/setchannel\s+(\d+)\s+(@[\w]+|-?\d+)$/i);
   if (setCh) {
     if (setCh[1] !== (process.env.DEV_PANEL_PIN || "")) await tgSend(token, chatId, "PIN salah.", TG_BACK);
@@ -642,7 +644,7 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
   if (/^\/web/i.test(text)) { await tgSend(token, chatId, TG_HOME_TEXT, TG_MAIN); return res.status(200).json({ ok: true }); }
-  if (msg.photo && msg.photo.length) {
+  if (msg.photo && msg.photo.length && aiText !== null) {
     const loading = await tgSend(token, chatId, "👀 <b>KRYZEN AI lagi melihat fotomu…</b>");
     const loadId = loading.result && loading.result.message_id;
     try {
@@ -653,7 +655,7 @@ async function telegramWebhook(req, res) {
       const dataUrl = "data:image/jpeg;base64," + buf.toString("base64");
       const d = await (await fetch(TG_WEB + "/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "Umum", messages: [{ role: "user", content: text || "Jelaskan foto ini dengan detail dalam Bahasa Indonesia.", image: dataUrl }] }),
+        body: JSON.stringify({ mode: "Umum", messages: [{ role: "user", content: aiText || "Jelaskan foto ini dengan detail dalam Bahasa Indonesia.", image: dataUrl }] }),
       })).json();
       if (loadId) await tgEdit(token, chatId, loadId, "<h2>🤖 KRYZEN AI</h2><hr><blockquote>" + tgEsc(d.reply || "Maaf, foto belum bisa dibaca.") + "</blockquote>", TG_BACK);
     } catch (e) {
@@ -661,20 +663,20 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
-  const imageIntent = /\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan|potret)\b/i.test(text) &&
-    /\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|mau|pengen|tolong|coba|create|draw|make|ubah|jadikan|ganti|edit|tambah|tulis|tulisan)\b/i.test(text);
+  const imageIntent = aiText !== null && /\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan|potret)\b/i.test(aiText) &&
+    /\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|mau|pengen|tolong|coba|create|draw|make|ubah|jadikan|ganti|edit|tambah|tulis|tulisan)\b/i.test(aiText);
   if (imageIntent) {
-    const loading = await tgSend(token, chatId, "🎨 <b>KRYZEN AI lagi membuat fotomu…</b><br><i>" + tgEsc(text) + "</i>");
+    const loading = await tgSend(token, chatId, "🎨 <b>KRYZEN AI lagi membuat fotomu…</b><br><i>" + tgEsc(aiText) + "</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
-      const orient = /portrait|vertikal|story|9:16/i.test(text) ? "portrait" : /landscape|horizontal|16:9|lebar/i.test(text) ? "landscape" : "square";
+      const orient = /portrait|vertikal|story|9:16/i.test(aiText) ? "portrait" : /landscape|horizontal|16:9|lebar/i.test(aiText) ? "landscape" : "square";
       const d = await (await fetch(TG_WEB + "/api/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: text, style: "Fotorealistik", orientation: orient }),
+        body: JSON.stringify({ prompt: aiText, style: "Fotorealistik", orientation: orient }),
       })).json();
       if (!d.image) throw new Error("sibuk");
       if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
-      const caption = "<h2>🖼 Foto KRYZEN AI</h2><hr><blockquote>" + tgEsc(text) + "</blockquote><p>👑 <b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc</p>";
+      const caption = "<h2>🖼 Foto KRYZEN AI</h2><hr><blockquote>" + tgEsc(aiText) + "</blockquote><p>👑 <b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc</p>";
       if (/^https?:/.test(d.image)) {
         const rich = await tgCall(token, "sendRichMessage", {
           chat_id: chatId, rich_message: { html: '<img src="' + d.image + '">' + caption },
@@ -686,7 +688,7 @@ async function telegramWebhook(req, res) {
         const base64 = String(d.image).split(",")[1] || "";
         const form = new FormData();
         form.append("chat_id", String(chatId));
-        form.append("caption", "🖼 " + text.slice(0, 900));
+        form.append("caption", "🖼 " + aiText.slice(0, 900));
         form.append("reply_markup", JSON.stringify({ inline_keyboard: TG_BACK }));
         form.append("photo", new Blob([Buffer.from(base64, "base64")], { type: mime }), "kryzen-ai." + (mime.includes("png") ? "png" : "jpg"));
         await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
@@ -696,7 +698,8 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
-  if (text) {
+  if (aiText !== null) {
+    if (!aiText) { await tgSend(token, chatId, "Ketik <code>/ai pertanyaanmu</code> ya. Contoh: <code>/ai halo</code>", TG_BACK); return res.status(200).json({ ok: true }); }
     const loading = await tgSend(token, chatId, "🤖 <b>KRYZEN AI lagi mikir…</b>");
     const loadId = loading.result && loading.result.message_id;
     try {
