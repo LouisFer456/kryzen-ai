@@ -295,13 +295,13 @@ async function telegramWebhook(req, res) {
     tgRecord(token, cb.from, "tombol " + data);
     const pages = {
       menu: ['<img src="' + TG_WEB + '/bot.jpg">\n' + TG_HOME_TEXT, TG_MAIN],
-      chat: ["<h2>🤖 Chat AI</h2><hr><blockquote>Ketik <code>/ai pertanyaanmu</code>, AI KRYZEN menjawab langsung di sini.</blockquote><details><summary>💡 Contoh pertanyaan</summary><p><i>buatkan pantun tentang kopi</i><br><i>jelaskan fotosintesis</i><br><i>buatkan caption pantai</i></p></details>", TG_BACK],
-      musik: ["<h2>🎧 Musik KRYZEN AI</h2><hr><blockquote>Ketik: <code>/musik judul lagu</code></blockquote><table bordered><tr><th>Contoh</th><th>Hasil</th></tr><tr><td><code>/musik monokrom</code></td><td>Cover + pemutar + info lagu</td></tr></table>", TG_BACK],
-      ig: ["<h2>🔍 IG Stalk</h2><hr><blockquote>Ketik: <code>/ig username</code><br>Contoh: <code>/ig instagram</code></blockquote>", TG_BACK],
-      tt: ["<h2>🎵 TT Stalk</h2><hr><blockquote>Ketik: <code>/tt username</code><br>Contoh: <code>/tt tiktok</code></blockquote>", TG_BACK],
-      provider: ["<h2>📱 Cek Provider</h2><hr><blockquote>Ketik: <code>/provider 081234567890</code></blockquote>", TG_BACK],
-      tools: ["<h2>✍️ Tools AI</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr><tr><td><code>/caption pantai</code></td><td>Caption</td></tr><tr><td><code>/hashtag kopi</code></td><td>Hashtag</td></tr><tr><td><code>/pantun cinta</code></td><td>Pantun</td></tr><tr><td><code>/quote semangat</code></td><td>Quote</td></tr><tr><td><code>/username budi</code></td><td>Username</td></tr><tr><td><code>/bio barista</code></td><td>Bio</td></tr></table>", TG_BACK],
-      toolsbot: ["<h2>🧰 Tools Bot</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
+      chat: ["<h1>🤖 Chat AI KRYZEN</h1><hr><p>✨ <i>Tanya apa saja, dijawab langsung</i></p><blockquote>Ketik <code>/ai pertanyaanmu</code>, AI KRYZEN menjawab langsung di sini.</blockquote><details><summary>💡 Contoh pertanyaan</summary><p><i>buatkan pantun tentang kopi</i><br><i>jelaskan fotosintesis</i><br><i>buatkan caption pantai</i></p></details>", TG_BACK],
+      musik: ["<h1>🎧 Musik KRYZEN AI</h1><hr><p>✨ <i>Cover, pemutar, dan info lagu dalam satu pesan</i></p><blockquote>Ketik: <code>/musik judul lagu</code></blockquote><table bordered><tr><th>Contoh</th><th>Hasil</th></tr><tr><td><code>/musik monokrom</code></td><td>Cover + pemutar + info lagu</td></tr></table>", TG_BACK],
+      ig: ["<h1>🔍 IG Stalk</h1><hr><p>✨ <i>Lihat profil Instagram publik</i></p><blockquote>Ketik: <code>/ig username</code><br>Contoh: <code>/ig instagram</code></blockquote>", TG_BACK],
+      tt: ["<h1>🎵 TT Stalk</h1><hr><p>✨ <i>Lihat profil TikTok publik</i></p><blockquote>Ketik: <code>/tt username</code><br>Contoh: <code>/tt tiktok</code></blockquote>", TG_BACK],
+      provider: ["<h1>📱 Cek Provider</h1><hr><p>✨ <i>Provider awal dari awalan nomor</i></p><blockquote>Ketik: <code>/provider 081234567890</code></blockquote>", TG_BACK],
+      tools: ["<h1>✍️ Tools AI</h1><hr><p>✨ <i>Caption, hashtag, pantun, quote, username, bio</i></p><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr><tr><td><code>/caption pantai</code></td><td>Caption</td></tr><tr><td><code>/hashtag kopi</code></td><td>Hashtag</td></tr><tr><td><code>/pantun cinta</code></td><td>Pantun</td></tr><tr><td><code>/quote semangat</code></td><td>Quote</td></tr><tr><td><code>/username budi</code></td><td>Username</td></tr><tr><td><code>/bio barista</code></td><td>Bio</td></tr></table>", TG_BACK],
+      toolsbot: ["<h1>🧰 Tools Bot</h1><hr><p>✨ <i>Perkakas kecil untuk kebutuhan sehari-hari</i></p><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
         "<tr><td><code>/ss link</code></td><td>Screenshot website</td></tr>" +
         "<tr><td><code>/qr teks</code></td><td>Buat gambar QR</td></tr>" +
         "<tr><td><code>/translate en halo</code></td><td>Translate</td></tr>" +
@@ -334,7 +334,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/suara halo semua</code></td><td>Teks jadi voice note</td></tr>" +
         "<tr><td><code>/spin andi,budi,citra</code></td><td>Undian acak</td></tr>" +
         "</table>", TG_BACK],
-      premiumfitures: ["<h2>👑 Premium Fitures</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
+      premiumfitures: ["<h1>⭐ Premium Fitures</h1><hr><p>✨ <i>Fitur langka dan berguna, khusus KRYZEN</i></p><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
         "<tr><td><code>/webzip link</code></td><td>Website jadi file ZIP</td></tr>" +
         "<tr><td><code>/webtoapk link nama</code></td><td>Website jadi APK</td></tr>" +
         "<tr><td><code>/gps jakarta</code></td><td>Lokasi & koordinat</td></tr>" +
@@ -357,7 +357,7 @@ async function telegramWebhook(req, res) {
         "<tr><td>1</td><td>Transfer sesuai harga produk</td></tr>" +
         "<tr><td>2</td><td>Kirim foto bukti transfer dengan caption <code>/pay</code></td></tr>" +
         "<tr><td>3</td><td>Admin menerima bukti dan memproses pesananmu</td></tr></table>", TG_BACK],
-      premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
+      premium: ["<h1>👑 KRYZEN AI PREMIUM</h1><hr><p>✨ <i>Semua fitur, tanpa bayar</i></p><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
       await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
