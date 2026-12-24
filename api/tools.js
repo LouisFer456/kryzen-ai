@@ -394,7 +394,15 @@ module.exports = async (req, res) => {
     }).catch(() => {});
     await fetch("https://api.telegram.org/bot" + token + "/setChatMenuButton", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ menu_button: { type: "commands" } }),
+      body: JSON.stringify({ menu_button: { type: "web_app", text: "Open App", web_app: { url: "https://kryzen-ai.vercel.app" } } }),
+    }).catch(() => {});
+    await fetch("https://api.telegram.org/bot" + token + "/setMyShortDescription", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ short_description: "Penuhi kebutuhan anda dengan menggunakan KRYZEN AI 🔥" }),
+    }).catch(() => {});
+    await fetch("https://api.telegram.org/bot" + token + "/setMyDescription", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ description: "👑 KRYZEN AI Premium Bot by @kryzensz/LouisOffc\n\n🤖 Chat AI & buat foto prompt bebas\n🎧 Musik, IG/TT Stalk, Berita, Emas & Crypto\n🌐 30+ fitur di kryzen-ai.vercel.app\n\nTekan Open App buat buka website, atau /start buat menu bot." }),
     }).catch(() => {});
     let photoOk = false;
     try {
