@@ -638,7 +638,12 @@ async function telegramWebhook(req, res) {
     const loadId = loading.result && loading.result.message_id;
     try {
       const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
-      const imgUrl = TG_WEB + "/api/media?url=" + encodeURIComponent("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path);
+      const photoBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const upForm = new FormData();
+      upForm.append("reqtype", "fileupload");
+      upForm.append("fileToUpload", new Blob([photoBuf], { type: "image/jpeg" }), "foto.jpg");
+      const imgUrl = (await (await fetch("https://catbox.moe/user/api.php", { method: "POST", body: upForm })).text()).trim();
+      if (!/^https:\/\//.test(imgUrl)) throw new Error("upload gagal");
       if (kind === "ocr") {
         const d = await (await fetch("https://api.ikyyxd.my.id/tools/ocr?url=" + encodeURIComponent(imgUrl))).json();
         const out = d.result && d.result.text;
