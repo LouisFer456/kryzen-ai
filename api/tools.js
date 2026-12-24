@@ -344,7 +344,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
         "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
         "<tr><td><code>/lirik monokrom</code></td><td>Lirik lagu lengkap</td></tr>" +
-        "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr>"</table>", TG_BACK],
+        "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
