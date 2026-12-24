@@ -627,11 +627,48 @@ async function telegramWebhook(req, res) {
   const apkCmd = text.match(/^\/webtoapk\s+(\S+)(?:\s+([\s\S]+))?$/i);
   if (apkCmd) {
     const url = /^https?:\/\//i.test(apkCmd[1]) ? apkCmd[1] : "https://" + apkCmd[1];
-    const nama = (apkCmd[2] || "Aplikasi").trim();
-    await tgSend(token, chatId,
-      "<h2>📱 Web to APK</h2><hr><blockquote><b>" + tgEsc(nama) + "</b><br>" + tgEsc(url) + "</blockquote>" +
-      "<p>Ketuk tombol di bawah, lalu di PWABuilder pilih <b>Package for Stores → Android</b> buat unduh APK-nya. Website harus publik dan bisa dibuka.</p>",
-      [[{ text: "📦 Buat APK Sekarang", url: "https://www.pwabuilder.com/reportcard?site=" + encodeURIComponent(url), style: "success" }], ...TG_BACK]);
+    const nama = (apkCmd[2] || "Aplikasi").trim().slice(0, 30);
+    const host = new URL(url).hostname;
+    const loading = await tgSend(token, chatId, "📱 <b>Membuat APK " + tgEsc(nama) + "…</b>\n<i>Tunggu sebentar, lagi dibangun.</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const job = await (await fetch("https://pwabuilder-cloudapk.azurewebsites.net/enqueuePackageJob", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageId: "app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web",
+          host, name: nama, launcherName: nama, appVersion: "1.0.0.0", appVersionCode: 1,
+          display: "standalone", themeColor: "#0b0714", navigationColor: "#0b0714", backgroundColor: "#0b0714",
+          startUrl: "/", iconUrl: url.replace(/\/$/, "") + "/icon-512.png",
+          maskableIconUrl: url.replace(/\/$/, "") + "/icon-512.png",
+          webManifestUrl: url.replace(/\/$/, "") + "/manifest.webmanifest",
+          fallbackType: "customtabs", splashScreenFadeOutDuration: 300,
+          features: { locationDelegation: { enabled: true }, playBilling: { enabled: false } },
+          signingMode: "new",
+          signing: { alias: "kryzen", fullName: "Kryzen", organization: "Kryzen", organizationalUnit: "Kryzen", countryCode: "ID", keyPassword: "kryzen123", storePassword: "kryzen123" }
+        })
+      })).json();
+      if (!job.id) throw new Error("job gagal");
+      let zip = null;
+      for (let i = 0; i < 10 && !zip; i++) {
+        await new Promise(r => setTimeout(r, 5000));
+        const st = await (await fetch("https://pwabuilder-cloudapk.azurewebsites.net/getPackageJob?id=" + job.id, { headers: { Authorization: "Bearer " + job.accessToken } })).json().catch(() => ({}));
+        if (st.status === "Completed" || st.state === "Completed") {
+          const dl = await fetch("https://pwabuilder-cloudapk.azurewebsites.net/downloadPackageZip?id=" + job.id, { headers: { Authorization: "Bearer " + job.accessToken } });
+          if (dl.ok) zip = Buffer.from(await dl.arrayBuffer());
+        } else if (st.status === "Failed" || st.state === "Failed") break;
+      }
+      if (!zip) throw new Error("apk belum jadi");
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("caption", "📱 APK " + nama + " siap! Di dalam ZIP ada file .apk buat di-install.");
+      form.append("document", new Blob([zip], { type: "application/zip" }), nama.replace(/\s+/g, "-") + "-apk.zip");
+      await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
+      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    } catch (e) {
+      const txt = "<h2>📱 Web to APK</h2><hr><blockquote>APK <b>" + tgEsc(nama) + "</b> belum bisa dibangun otomatis — website-nya mungkin belum punya manifest/ikon PWA.</blockquote><p>Ketuk tombol di bawah buat buat manual, link-nya sudah terisi.</p>";
+      const kb = [[{ text: "📦 Buat APK di PWABuilder", url: "https://www.pwabuilder.com/reportcard?site=" + encodeURIComponent(url), style: "success" }], ...TG_BACK];
+      if (loadId) await tgEdit(token, chatId, loadId, txt, kb); else await tgSend(token, chatId, txt, kb);
+    }
     return res.status(200).json({ ok: true });
   }
   const miscCmd = text.match(/^\/(ping|id|gps|cekpolusi|ceksuhu|cekphising|cekplat|emas|resep)(?:\s+([\s\S]+))?$/i);
