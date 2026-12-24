@@ -338,7 +338,9 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/cekphising link</code></td><td>Cek link phishing</td></tr>" +
         "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
         "<tr><td><code>/ocr</code> + foto</td><td>Baca teks dari foto</td></tr>" +
-        "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr></table>", TG_BACK],
+        "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
+        "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 4x</td></tr>" +
+        "<tr><td><code>/kbbi premium</code></td><td>Kamus KBBI</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -629,7 +631,7 @@ async function telegramWebhook(req, res) {
   }
 
 
-  const premPhoto = msg.photo && text.match(/^\/(ocr|removebg)/i);
+  const premPhoto = msg.photo && text.match(/^\/(ocr|removebg|upscale)/i);
   if (premPhoto) {
     const kind = premPhoto[1].toLowerCase();
     const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b>");
@@ -642,6 +644,12 @@ async function telegramWebhook(req, res) {
         const out = d.result && d.result.text;
         if (!out) throw new Error("ocr kosong");
         if (loadId) await tgEdit(token, chatId, loadId, "<h2>🔤 Hasil OCR</h2><hr><blockquote>" + tgEsc(out) + "</blockquote>", TG_BACK);
+      } else if (kind === "upscale") {
+        const d = await (await fetch("https://api.ikyyxd.my.id/tools/upscale?url=" + encodeURIComponent(imgUrl))).json();
+        const out = d.result && d.result.downloadUrl;
+        if (!out) throw new Error("upscale gagal");
+        await tgCall(token, "sendPhoto", { chat_id: chatId, photo: out, caption: "⭐ Foto HD 4x — KRYZEN AI", reply_markup: { inline_keyboard: TG_BACK } });
+        if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
       } else {
         const d = await (await fetch("https://api.ikyyxd.my.id/tools/removebg?url=" + encodeURIComponent(imgUrl))).json();
         if (!d.resultsImage) throw new Error("removebg gagal");
@@ -651,6 +659,16 @@ async function telegramWebhook(req, res) {
     } catch (e) {
       if (loadId) await tgEdit(token, chatId, loadId, "Lagi tidak bisa diproses. Coba foto lain ya.", TG_BACK);
     }
+    return res.status(200).json({ ok: true });
+  }
+
+  const kbbiCmd = text.match(/^\/kbbi\s+([\s\S]+)$/i);
+  if (kbbiCmd) {
+    try {
+      const d = await (await fetch("https://api.ikyyxd.my.id/search/kbbi?kata=" + encodeURIComponent(kbbiCmd[1].trim()))).json();
+      if (!d.result) throw new Error("kbbi kosong");
+      await tgSend(token, chatId, "<h2>📖 KBBI: " + tgEsc(d.result.kata) + "</h2><hr><blockquote>" + tgEsc(d.result.arti) + "</blockquote>", TG_BACK);
+    } catch (e) { await tgSend(token, chatId, "Kata tidak ditemukan di KBBI.", TG_BACK); }
     return res.status(200).json({ ok: true });
   }
   const apkCmd = text.match(/^\/webtoapk\s+(\S+)(?:\s+([\s\S]+))?$/i);
