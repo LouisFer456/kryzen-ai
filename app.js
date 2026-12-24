@@ -1,4 +1,8 @@
 "use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4000)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 try{const tg=window.Telegram.WebApp;if(tg.initData){document.documentElement.classList.add("telegram-miniapp");tg.ready();tg.expand();tg.setHeaderColor("#0b0714");tg.BackButton.onClick(()=>history.back());addEventListener("hashchange",()=>location.hash&&location.hash!="#beranda"?tg.BackButton.show():tg.BackButton.hide())}}catch(e){}
 /* ---------- Tabs ---------- */
 // Splash welcome: tampil setiap buka/refresh, ketuk untuk skip
