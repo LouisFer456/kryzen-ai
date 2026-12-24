@@ -627,8 +627,8 @@ async function telegramWebhook(req, res) {
   const apkCmd = text.match(/^\/webtoapk\s+(\S+)(?:\s+([\s\S]+))?$/i);
   if (apkCmd) {
     const url = /^https?:\/\//i.test(apkCmd[1]) ? apkCmd[1] : "https://" + apkCmd[1];
-    const nama = (apkCmd[2] || "Aplikasi").trim().slice(0, 30);
     const host = new URL(url).hostname;
+    const nama = (apkCmd[2] || host.replace(/^www\./, "").split(".")[0]).trim().slice(0, 30);
     const loading = await tgSend(token, chatId, "📱 <b>Membuat APK " + tgEsc(nama) + "…</b>\n<i>Tunggu sebentar, lagi dibangun.</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
@@ -636,6 +636,10 @@ async function telegramWebhook(req, res) {
       cx.append("app_name", nama);
       cx.append("package_name", "app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web");
       cx.append("url", url);
+      try {
+        const iconRes = await fetch(url.replace(/\/$/, "") + "/icon-512.png");
+        if (iconRes.ok) cx.append("icon", new Blob([Buffer.from(await iconRes.arrayBuffer())], { type: "image/png" }), "icon.png");
+      } catch (e) {}
       const cxRes = await fetch("https://app-creator-x.ueu.workers.dev/api/v1/build", { method: "POST", body: cx });
       if (cxRes.ok) {
         const apk = Buffer.from(await cxRes.arrayBuffer());
