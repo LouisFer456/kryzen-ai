@@ -135,12 +135,12 @@ async function tgEdit(token, chatId, messageId, text, keyboard) {
 const tgEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const TG_MAIN = [
   [{ text: "🤖 Chat AI", callback_data: "chat", style: "primary" }, { text: "🎧 Musik", callback_data: "musik", style: "success" }],
-  [{ text: "🔍 IG Stalk", callback_data: "ig" }, { text: "🎵 TT Stalk", callback_data: "tt" }],
-  [{ text: "✍️ Tools AI", callback_data: "tools" }, { text: "📰 Berita", callback_data: "berita" }],
-  [{ text: "🪙 Emas & Crypto", callback_data: "emas" }, { text: "📱 Cek Provider", callback_data: "provider" }],
-  [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader" }],
-  [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix" }],
-  [{ text: "🎮 Game Mini", url: TG_WEB + "/#game" }, { text: "👑 Premium", callback_data: "premium", style: "success" }],
+  [{ text: "🔍 IG Stalk", callback_data: "ig", style: "danger" }, { text: "🎵 TT Stalk", callback_data: "tt", style: "primary" }],
+  [{ text: "✍️ Tools AI", callback_data: "tools", style: "success" }, { text: "📰 Berita", callback_data: "berita", style: "danger" }],
+  [{ text: "🪙 Emas & Crypto", callback_data: "emas", style: "primary" }, { text: "📱 Cek Provider", callback_data: "provider", style: "success" }],
+  [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio", style: "danger" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader", style: "primary" }],
+  [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime", style: "success" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix", style: "danger" }],
+  [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "👑 Premium", callback_data: "premium", style: "success" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
 const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style: "primary" }]];
@@ -213,9 +213,9 @@ async function tgMusic(token, chatId, query) {
     const cover = (t.album && (t.album.cover_xl || t.album.cover_big)) || "";
     const durText = Math.floor(t.duration / 60) + ":" + String(t.duration % 60).padStart(2, "0");
     const kb = [
-      [{ text: "🟢 Spotify", url: "https://open.spotify.com/search/" + encodeURIComponent(t.title + " " + t.artist.name) },
+      [{ text: "🟢 Spotify", url: "https://open.spotify.com/search/" + encodeURIComponent(t.title + " " + t.artist.name), style: "success" },
        { text: "↗️ Bagikan", url: "https://t.me/share/url?url=" + encodeURIComponent(TG_WEB) + "&text=" + encodeURIComponent("Dengerin " + t.title + " di KRYZEN AI") }],
-      [{ text: "🌐 Website KRYZEN AI", url: TG_WEB }],
+      [{ text: "🌐 Website KRYZEN AI", url: TG_WEB, style: "danger" }],
       [{ text: "⬅️ Kembali", callback_data: "menu" }],
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
