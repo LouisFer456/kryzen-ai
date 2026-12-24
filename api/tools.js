@@ -142,6 +142,7 @@ const TG_MAIN = [
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime", style: "success" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix", style: "danger" }],
   [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "🧰 Tools Bot", callback_data: "toolsbot", style: "danger" }],
   [{ text: "👑 Premium", callback_data: "premium", style: "success" }],
+  [{ text: "🛍 Liat Jualan Kryzen", callback_data: "jualan", style: "danger" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
 const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style: "primary" }]];
@@ -316,6 +317,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/zakat 10000000</code></td><td>Zakat penghasilan 2,5%</td></tr>" +
         "<tr><td><code>/cicilan 10000000 12</code></td><td>Cicilan per bulan</td></tr>" +
         "<tr><td><code>/umur 2000-01-01</code></td><td>Hitung umur & zodiak</td></tr></table>", TG_BACK],
+      jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><blockquote><b>PT FUNCTION XTC</b></blockquote>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
