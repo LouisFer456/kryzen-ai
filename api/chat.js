@@ -349,31 +349,42 @@ module.exports = async (req, res) => {
     let upstream = null, data = {}, usedModel = model;
     for (const tryModel of modelsToTry) {
       usedModel = tryModel;
-      upstream = await fetch(`${base}/chat/completions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: tryModel,
-          messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...upstreamMessages],
-          temperature: 0.8,
-          ...(hasImage ? { max_completion_tokens: 1024 } : {}),
-        }),
-      });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        upstream = await fetch(`${base}/chat/completions`, {
+          method: "POST",
+          signal: ctrl.signal,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: tryModel,
+            messages: [{ role: "system", content: SYSTEM_PROMPTS[mode] }, ...upstreamMessages],
+            temperature: 0.8,
+            ...(hasImage ? { max_completion_tokens: 1024 } : {}),
+          }),
+        });
+      } catch {
+        upstream = null;
+        data = {};
+        break;
+      } finally {
+        clearTimeout(timer);
+      }
       data = await upstream.json().catch(() => ({}));
       if (upstream.ok) break;
       if (![400, 404, 422].includes(upstream.status)) break;
     }
-    if (!upstream.ok) {
+    if (!upstream || !upstream.ok) {
       // Jangan tampilkan error mentah ke pengguna; tetap beri jawaban demo.
       return res.status(200).json({
         reply:
           (demoReply(messages, mode) || fallbackReply("", mode)) +
           "\n\n(Catatan: API AI eksternal sedang tidak merespons, periksa AI_API_KEY / AI_MODEL di Vercel.)",
         provider: "demo",
-        upstreamStatus: upstream.status,
+        upstreamStatus: upstream ? upstream.status : 0,
         upstreamError: data && data.error ? String(data.error.message || data.error.code || "").slice(0, 300) : "",
       });
     }
