@@ -157,6 +157,49 @@ const TG_HOME_TEXT =
   "<tr><td>🪙 Harga</td><td>Emas & Crypto live</td></tr></table>" +
   "<details><summary>✨ Cara pakai bot</summary><p>Tekan tombol menu, atau ketik perintah langsung seperti <code>/musik monokrom</code>, <code>/ig instagram</code>, <code>/provider 0812xxxx</code>.</p></details>" +
   "<footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>";
+
+async function tgLogGet() {
+  try {
+    const { get } = await import("@vercel/blob");
+    const r = await get("kryzen-bot-log.json", { access: "private", storeId: process.env.BLOB_STORE_ID || "store_jUY3j7EXOi1YYLue" });
+    if (!r || !r.stream) return { ownerChatId: null, users: {}, activity: [] };
+    return JSON.parse(await new Response(r.stream).text());
+  } catch (e) { return { ownerChatId: null, users: {}, activity: [] }; }
+}
+async function tgLogPut(db) {
+  const { put } = await import("@vercel/blob");
+  await put("kryzen-bot-log.json", JSON.stringify(db), {
+    access: "private", storeId: process.env.BLOB_STORE_ID || "store_jUY3j7EXOi1YYLue",
+    addRandomSuffix: false, allowOverwrite: true, contentType: "application/json",
+  });
+}
+async function tgRecord(token, from, feature) {
+  try {
+    if (!from || !from.id) return;
+    const db = await tgLogGet();
+    const id = String(from.id);
+    const now = new Date().toISOString();
+    const isNew = !db.users[id];
+    db.users[id] = {
+      name: [from.first_name, from.last_name].filter(Boolean).join(" "),
+      username: from.username || "",
+      firstSeen: (db.users[id] && db.users[id].firstSeen) || now,
+      lastSeen: now, lastFeature: feature,
+      count: ((db.users[id] && db.users[id].count) || 0) + 1,
+    };
+    db.activity.unshift({ id, feature, at: now });
+    db.activity = db.activity.slice(0, 200);
+    await tgLogPut(db);
+    if (db.ownerChatId && String(db.ownerChatId) !== id) {
+      await tgSend(token, db.ownerChatId,
+        "<h3>👀 Ada yang memakai bot</h3><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
+        "<tr><td>Nama</td><td>" + tgEsc(db.users[id].name || "-") + "</td></tr>" +
+        "<tr><td>Username</td><td>" + (db.users[id].username ? "@" + tgEsc(db.users[id].username) : "-") + "</td></tr>" +
+        "<tr><td>Fitur</td><td>" + tgEsc(feature) + "</td></tr>" +
+        "<tr><td>Status</td><td>" + (isNew ? "Pengguna baru" : "Sudah pernah memakai") + "</td></tr></table>");
+    }
+  } catch (e) {}
+}
 async function tgMusic(token, chatId, query) {
   const loading = await tgSend(token, chatId, "⏳ <b>Mencari lagu…</b>\n<i>" + tgEsc(query) + "</i>");
   const loadId = loading.result && loading.result.message_id;
@@ -218,6 +261,7 @@ async function telegramWebhook(req, res) {
   if (cb && cb.message) {
     const chatId = cb.message.chat.id, mid = cb.message.message_id, data = cb.data || "";
     tgCall(token, "answerCallbackQuery", { callback_query_id: cb.id });
+    tgRecord(token, cb.from, "tombol " + data);
     const pages = {
       menu: ['<img src="' + TG_WEB + '/bot.jpg">\n' + TG_HOME_TEXT, TG_MAIN],
       chat: ["<h2>🤖 Chat AI</h2><hr><blockquote>Ketik pesan apa saja, AI KRYZEN menjawab langsung di sini.</blockquote><details><summary>💡 Contoh pertanyaan</summary><p><i>buatkan pantun tentang kopi</i><br><i>jelaskan fotosintesis</i><br><i>buatkan caption pantai</i></p></details>", TG_BACK],
@@ -258,6 +302,23 @@ async function telegramWebhook(req, res) {
   const chatId = msg.chat.id;
   const text = String(msg.text || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
+  const ownerCmd = text.match(/^\/(daftarowner|pengguna)\s+(\d+)$/i);
+  if (ownerCmd) {
+    if (ownerCmd[2] !== (process.env.DEV_PANEL_PIN || "")) {
+      await tgSend(token, chatId, "PIN salah.", TG_BACK);
+    } else if (/daftarowner/i.test(ownerCmd[1])) {
+      const db = await tgLogGet(); db.ownerChatId = chatId; await tgLogPut(db);
+      await tgSend(token, chatId, "<h2>👑 Owner terdaftar</h2><hr><blockquote>Mulai sekarang, setiap ada yang memakai bot, kamu dapat notifikasi di sini. Ketik <code>/pengguna PIN</code> buat lihat daftar pengguna bot.</blockquote>", TG_BACK);
+    } else {
+      const db = await tgLogGet();
+      const rows = Object.entries(db.users).sort((a, b) => String(b[1].lastSeen).localeCompare(String(a[1].lastSeen))).slice(0, 30)
+        .map(([, u]) => "<tr><td>" + tgEsc(u.name || "-") + (u.username ? " @" + tgEsc(u.username) : "") + "</td><td>" + tgEsc(u.lastFeature || "-") + "</td><td>" + u.count + "x</td></tr>").join("");
+      await tgSend(token, chatId, "<h2>👀 Pengguna Bot</h2><hr><p>Total pengguna: <b>" + Object.keys(db.users).length + "</b></p>" +
+        (rows ? "<table bordered><tr><th>Pengguna</th><th>Terakhir</th><th>Pakai</th></tr>" + rows + "</table>" : "<blockquote>Belum ada yang memakai bot.</blockquote>"), TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
+  tgRecord(token, msg.from, text ? text.split(/\s+/)[0].slice(0, 40) : (msg.photo ? "kirim foto" : "pesan"));
   if (/^\/(start|menu|help)/i.test(text)) {
     await tgSend(token, chatId, '<img src="' + TG_WEB + '/bot.jpg">\n👋 Halo <b>' + tgEsc(name) + "</b>!\n\n" + TG_HOME_TEXT, TG_MAIN);
     return res.status(200).json({ ok: true });
