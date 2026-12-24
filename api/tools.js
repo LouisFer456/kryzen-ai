@@ -343,7 +343,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/ocr</code> + foto</td><td>Baca teks dari foto</td></tr>" +
         "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
         "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
-        "<tr><td><code>/lirik monokrom</code></td><td>Lirik lagu lengkap</td></tr>" +
+        "<tr><td><code>/spotify monokrom</code></td><td>Lirik lagu Spotify</td></tr>" +
         "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -666,13 +666,13 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  const premCmd = text.match(/^\/(lirik|kisahnabi)\s+([\s\S]+)$/i);
+  const premCmd = text.match(/^\/(spotify|kisahnabi)\s+([\s\S]+)$/i);
   if (premCmd) {
     const kind = premCmd[1].toLowerCase(), arg = premCmd[2].trim();
     const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
-      if (kind === "lirik") {
+      if (kind === "spotify") {
         const d = await (await fetch("https://api.ikyyxd.my.id/search/lyrics?apikey=kyzz&query=" + encodeURIComponent(arg))).json();
         const r = d.result && d.result[0];
         if (!r || !r.plainLyrics) throw new Error("lirik kosong");
