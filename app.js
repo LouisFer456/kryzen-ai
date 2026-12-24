@@ -6,7 +6,7 @@ try{const tg=window.Telegram.WebApp;if(tg.initData){tg.ready();tg.expand();tg.se
   const splash=$("#splash"); if(!splash) return;
   const hide=()=>{splash.classList.add("hide"); setTimeout(()=>splash.remove(),650)};
   splash.addEventListener("click",hide);
-  setTimeout(hide,3400);
+  setTimeout(hide,window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData?600:3400);
 })();
 /* ---------- Splash: partikel + bintang jatuh ---------- */
 (function(){
