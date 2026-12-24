@@ -149,6 +149,7 @@ const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style
 const TG_HOME_TEXT =
   "<h1>👑 KRYZEN AI</h1>" +
   "<p>✨ <i>Premium Bot</i> ✨<br>by <b>@kryzensz/LouisOffc</b></p>" +
+  "<blockquote>🔥 <b>Bot serba bisa:</b> Chat AI, Musik, Stalk, Downloader, Tools, Premium Fitures — semua dalam satu tempat.</blockquote>" +
   "<hr>" +
   "<blockquote>✨ Semua fitur website ada di tombol bawah ini.<br>💬 Chat AI: ketik <code>/ai pertanyaanmu</code>.<br>🎧 Cari lagu: <code>/musik judul lagu</code></blockquote>" +
   "<table bordered><tr><th>Menu</th><th>Isi</th></tr>" +
@@ -156,7 +157,9 @@ const TG_HOME_TEXT =
   "<tr><td>🎧 Musik</td><td>Cari & putar lagu</td></tr>" +
   "<tr><td>🔍 Stalk</td><td>IG & TikTok</td></tr>" +
   "<tr><td>📰 Berita</td><td>Berita terkini</td></tr>" +
-  "<tr><td>🪙 Harga</td><td>Emas & Crypto live</td></tr></table>" +
+  "<tr><td>🪙 Harga</td><td>Emas & Crypto live</td></tr>" +
+  "<tr><td>⭐ Premium Fitures</td><td>Web to APK, OCR, Upscale</td></tr>" +
+  "<tr><td>🧰 Tools Bot</td><td>30+ perintah berguna</td></tr></table>" +
   "<details><summary>✨ Cara pakai bot</summary><p>Tekan tombol menu, atau ketik perintah langsung seperti <code>/musik monokrom</code>, <code>/ig instagram</code>, <code>/provider 0812xxxx</code>.</p></details>" +
   "<footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>";
 
@@ -532,7 +535,7 @@ async function telegramWebhook(req, res) {
   const infoCmd = text.match(/^\/(gempa|bola|wallpaper|domain)(?:\s+([\s\S]+))?$/i);
   if (infoCmd) {
     const kind = infoCmd[1].toLowerCase(), arg = (infoCmd[2] || "").trim();
-    const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -633,7 +636,7 @@ async function telegramWebhook(req, res) {
   const premPhoto = msg.photo && text.match(/^\/(ocr|removebg|upscale)/i);
   if (premPhoto) {
     const kind = premPhoto[1].toLowerCase();
-    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b>");
+    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
@@ -808,7 +811,7 @@ async function telegramWebhook(req, res) {
   const toolCmd = text.match(/^\/(webzip|ss|qr|translate|cuaca|resi|dl|sholat|kurs|password|hitung)(?:\s+([\s\S]+))?$/i);
   if (toolCmd) {
     const kind = toolCmd[1].toLowerCase(), arg = (toolCmd[2] || "").trim();
-    const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -909,7 +912,7 @@ async function telegramWebhook(req, res) {
   const cmd = text.match(/^\/(ig|tt|provider|caption|hashtag|pantun|quote|username|bio)\s+(.+)/i);
   if (cmd) {
     const kind = cmd[1].toLowerCase(), arg = cmd[2].trim();
-    const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     const done = async (txt) => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -1001,7 +1004,7 @@ async function telegramWebhook(req, res) {
   }
   if (aiText !== null) {
     if (!aiText) { await tgSend(token, chatId, "Ketik <code>/ai pertanyaanmu</code> ya. Contoh: <code>/ai halo</code>", TG_BACK); return res.status(200).json({ ok: true }); }
-    const loading = await tgSend(token, chatId, "🤖 <b>KRYZEN AI lagi mikir…</b>");
+    const loading = await tgSend(token, chatId, "🤖 <b>KRYZEN AI lagi mikir…</b><br><i>▰▰▰▱▱▱ menyusun jawaban terbaik</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const d = await (await fetch(TG_WEB + "/api/chat", {
