@@ -1,4 +1,23 @@
 "use strict";
+/* ---------- Telegram Mini App ---------- */
+(function(){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(!tg||!tg.initData)return;
+  document.documentElement.classList.add("telegram-miniapp");
+  try{tg.ready();tg.expand();tg.setHeaderColor("#0b0714");tg.setBackgroundColor("#0b0714")}catch(e){}
+  try{
+    const user=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    if(user&&user.first_name&&!localStorage.getItem("kryzen-token")){
+      setTimeout(()=>toast("Halo "+user.first_name+", selamat datang di KRYZEN AI 👑"),3600);
+    }
+  }catch(e){}
+  try{
+    tg.BackButton.onClick(()=>{if(location.hash&&location.hash!=="#beranda")history.back();else tg.close()});
+    const sync=()=>{if(location.hash&&location.hash!=="#beranda")tg.BackButton.show();else tg.BackButton.hide()};
+    addEventListener("hashchange",sync);sync();
+  }catch(e){}
+})();
+
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let toastTimer;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4000)}
