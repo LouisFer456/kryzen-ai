@@ -1,5 +1,5 @@
 "use strict";
-try{const tg=window.Telegram.WebApp;if(tg.initData){tg.ready();tg.expand();tg.setHeaderColor("#0b0714");tg.BackButton.onClick(()=>history.back());addEventListener("hashchange",()=>location.hash&&location.hash!="#beranda"?tg.BackButton.show():tg.BackButton.hide())}}catch(e){}
+try{const tg=window.Telegram.WebApp;if(tg.initData){document.documentElement.classList.add("telegram-miniapp");tg.ready();tg.expand();tg.setHeaderColor("#0b0714");tg.BackButton.onClick(()=>history.back());addEventListener("hashchange",()=>location.hash&&location.hash!="#beranda"?tg.BackButton.show():tg.BackButton.hide())}}catch(e){}
 /* ---------- Tabs ---------- */
 // Splash welcome: tampil setiap buka/refresh, ketuk untuk skip
 (function(){
