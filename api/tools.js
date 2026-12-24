@@ -370,7 +370,7 @@ async function telegramWebhook(req, res) {
   const msg = body.message || body.edited_message;
   if (!msg || !msg.chat) return res.status(200).json({ ok: true });
   const chatId = msg.chat.id;
-  const text = String(msg.text || "").trim();
+  const text = String(msg.text || msg.caption || "").trim();
   const name = (msg.from && msg.from.first_name) || "Cok";
   const aiCmd = text.match(/^\/ai(?:\s+([\s\S]+))?$/i);
   const aiText = aiCmd ? (aiCmd[1] || "").trim() : null;
