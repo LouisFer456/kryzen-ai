@@ -336,7 +336,9 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/webtoapk link nama</code></td><td>Website jadi APK</td></tr>" +
         "<tr><td><code>/gps jakarta</code></td><td>Lokasi & koordinat</td></tr>" +
         "<tr><td><code>/cekphising link</code></td><td>Cek link phishing</td></tr>" +
-        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr></table>", TG_BACK],
+        "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
+        "<tr><td><code>/ocr</code> + foto</td><td>Baca teks dari foto</td></tr>" +
+        "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -626,6 +628,31 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+
+  const premPhoto = msg.photo && text.match(/^\/(ocr|removebg)/i);
+  if (premPhoto) {
+    const kind = premPhoto[1].toLowerCase();
+    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
+      const imgUrl = TG_WEB + "/api/media?url=" + encodeURIComponent("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path);
+      if (kind === "ocr") {
+        const d = await (await fetch("https://api.ikyyxd.my.id/tools/ocr?url=" + encodeURIComponent(imgUrl))).json();
+        const out = d.result && d.result.text;
+        if (!out) throw new Error("ocr kosong");
+        if (loadId) await tgEdit(token, chatId, loadId, "<h2>🔤 Hasil OCR</h2><hr><blockquote>" + tgEsc(out) + "</blockquote>", TG_BACK);
+      } else {
+        const d = await (await fetch("https://api.ikyyxd.my.id/tools/removebg?url=" + encodeURIComponent(imgUrl))).json();
+        if (!d.resultsImage) throw new Error("removebg gagal");
+        await tgCall(token, "sendPhoto", { chat_id: chatId, photo: d.resultsImage, caption: "⭐ Background terhapus — KRYZEN AI", reply_markup: { inline_keyboard: TG_BACK } });
+        if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+      }
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Lagi tidak bisa diproses. Coba foto lain ya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   const apkCmd = text.match(/^\/webtoapk\s+(\S+)(?:\s+([\s\S]+))?$/i);
   if (apkCmd) {
     const url = /^https?:\/\//i.test(apkCmd[1]) ? apkCmd[1] : "https://" + apkCmd[1];
@@ -634,6 +661,21 @@ async function telegramWebhook(req, res) {
     const loading = await tgSend(token, chatId, "📱 <b>Membuat APK " + tgEsc(nama) + "…</b>\n<i>Tunggu sebentar, lagi dibangun.</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
+      const ik = await (await fetch("https://api.ikyyxd.my.id/tools/web2apk?url=" + encodeURIComponent(url) + "&icon=" + encodeURIComponent(url.replace(/\/$/, "") + "/icon-512.png") + "&name=" + encodeURIComponent(nama) + "&package=app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web")).json().catch(() => null);
+      if (ik && ik.status && ik.result && ik.result.downloadUrl) {
+        const apk = Buffer.from(await (await fetch(ik.result.downloadUrl)).arrayBuffer());
+        if (apk.length > 10000) {
+          const form = new FormData();
+          form.append("chat_id", String(chatId));
+          form.append("caption", "📱 APK " + nama + " siap di-install!");
+          form.append("document", new Blob([apk], { type: "application/vnd.android.package-archive" }), nama.replace(/\s+/g, "-") + ".apk");
+          const sent = await (await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form })).json();
+          if (sent.ok) {
+            if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+            return res.status(200).json({ ok: true });
+          }
+        }
+      }
       const cx = new FormData();
       cx.append("app_name", nama);
       cx.append("package_name", "app." + host.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20) + ".web");
