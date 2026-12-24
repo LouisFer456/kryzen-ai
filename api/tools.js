@@ -309,7 +309,8 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/kurs usd</code></td><td>Kurs mata uang ke Rupiah</td></tr>" +
         "<tr><td><code>/password</code></td><td>Password kuat acak</td></tr>" +
         "<tr><td><code>/hitung 12*8+5</code></td><td>Kalkulator</td></tr>" +
-        "<tr><td><code>/req isi request</code></td><td>Request fitur ke admin</td></tr></table>", TG_BACK],
+        "<tr><td><code>/req isi request</code></td><td>Request fitur ke admin</td></tr>" +
+        "<tr><td><code>/broadcast isi pesan</code></td><td>Pengumuman ke semua pengguna (khusus owner)</td></tr></table>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
