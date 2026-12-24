@@ -160,20 +160,31 @@ async function tgMusic(token, chatId, query) {
     ];
     if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
     const richHtml =
-      (cover ? '<img src="' + cover + '">' : "") +
-      '<audio src="' + t.preview + '"></audio>' +
-      "<p>「 <b>KRYZEN Music</b> 」</p>" +
-      "<blockquote>" + tgEsc(t.title) + "</blockquote>" +
-      "<table bordered><tr><th>Field</th><th>Value</th></tr>" +
+      (cover ? '<img src="tg://photo?id=cover">' : "") +
+      '<audio src="tg://audio?id=song"></audio>' +
+      "<h3>🎧 Musik KRYZEN AI</h3>" +
+      "<blockquote><b>" + tgEsc(t.title) + "</b> — " + tgEsc(t.artist.name) + "</blockquote>" +
+      "<table bordered><tr><th>Info Lagu</th><th>Detail</th></tr>" +
       "<tr><td>Judul</td><td>" + tgEsc(t.title) + "</td></tr>" +
       "<tr><td>Artis</td><td>" + tgEsc(t.artist.name) + "</td></tr>" +
       "<tr><td>Album</td><td>" + tgEsc((t.album && t.album.title) || "-") + "</td></tr>" +
       "<tr><td>Durasi</td><td>" + durText + "</td></tr>" +
-      "<tr><td>Format</td><td>MP3 · Preview 30 detik</td></tr></table>" +
-      "<p>✨ Developed By: <b>@kryzensz/LouisOffc</b></p>";
-    const rich = await tgCall(token, "sendRichMessage", {
-      chat_id: chatId, rich_message: { html: richHtml }, reply_markup: { inline_keyboard: kb },
-    });
+      "<tr><td>Preview</td><td>MP3 · 30 detik</td></tr></table>" +
+      "<p>👑 <b>KRYZEN AI</b> · Made by @kryzensz/LouisOffc</p>";
+    let rich = { ok: false };
+    try {
+      const audioBuf = await (await fetch(t.preview)).arrayBuffer();
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      const media = [];
+      if (cover) media.push({ id: "cover", media: { type: "photo", media: cover } });
+      media.push({ id: "song", media: { type: "audio", media: "attach://songfile", title: t.title, performer: t.artist.name, duration: 30 } });
+      form.append("rich_message", JSON.stringify({ html: richHtml, media }));
+      form.append("reply_markup", JSON.stringify({ inline_keyboard: kb }));
+      const safe = (t.artist.name + " - " + t.title).replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
+      form.append("songfile", new Blob([audioBuf], { type: "audio/mpeg" }), safe + ".mp3");
+      rich = await (await fetch("https://api.telegram.org/bot" + token + "/sendRichMessage", { method: "POST", body: form })).json();
+    } catch (e) {}
     if (!rich.ok) {
       if (cover) await tgCall(token, "sendPhoto", { chat_id: chatId, photo: cover });
       await tgCall(token, "sendAudio", { chat_id: chatId, audio: t.preview, title: t.title, performer: t.artist.name, duration: 30, reply_markup: { inline_keyboard: kb } });
