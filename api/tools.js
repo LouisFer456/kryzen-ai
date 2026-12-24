@@ -331,7 +331,9 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/cekplat B1234ABC</code></td><td>Wilayah plat nomor</td></tr>" +
         "<tr><td><code>/emas</code></td><td>Harga emas & crypto</td></tr>" +
         "<tr><td><code>/resep ayam</code></td><td>Cari resep masakan</td></tr>" +
-        "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr></table>", TG_BACK],
+        "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr>" +
+        "<tr><td><code>/suara halo semua</code></td><td>Teks jadi voice note</td></tr>" +
+        "<tr><td><code>/spin andi,budi,citra</code></td><td>Undian acak</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -597,6 +599,29 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
+
+  const suaraCmd = text.match(/^\/suara\s+([\s\S]+)$/i);
+  if (suaraCmd) {
+    try {
+      const tts = await fetch("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=" + encodeURIComponent(suaraCmd[1].slice(0, 200)));
+      if (!tts.ok) throw new Error("tts gagal");
+      const buf = Buffer.from(await tts.arrayBuffer());
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("voice", new Blob([buf], { type: "audio/mpeg" }), "suara.mp3");
+      form.append("caption", "🎙️ " + suaraCmd[1].slice(0, 200));
+      const r = await (await fetch("https://api.telegram.org/bot" + token + "/sendVoice", { method: "POST", body: form })).json();
+      if (!r.ok) throw new Error("voice gagal");
+    } catch (e) { await tgSend(token, chatId, "Voice note gagal dibuat. Coba teks lebih pendek ya.", TG_BACK); }
+    return res.status(200).json({ ok: true });
+  }
+  const spinCmd = text.match(/^\/spin\s+([\s\S]+)$/i);
+  if (spinCmd) {
+    const items = spinCmd[1].split(",").map(x => x.trim()).filter(Boolean);
+    const win = items[Math.floor(Math.random() * items.length)];
+    await tgSend(token, chatId, "<h2>🎡 Spin KRYZEN</h2><hr><blockquote>Pemenangnya: <b>" + tgEsc(win || "-") + "</b> 🎉</blockquote><p>Dari " + items.length + " pilihan.</p>", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
   const miscCmd = text.match(/^\/(ping|id|gps|cekpolusi|ceksuhu|cekphising|cekplat|emas|resep)(?:\s+([\s\S]+))?$/i);
   if (miscCmd) {
     const kind = miscCmd[1].toLowerCase(), arg = (miscCmd[2] || "").trim();
@@ -714,7 +739,11 @@ async function telegramWebhook(req, res) {
         if (!m) await done("Format: <code>/resi jne NOMORRESI</code>");
         else {
           const d = await (await fetch(TG_WEB + "/api/resi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ courier: m[1], resi: m[2] }) })).json();
-          await done("<h2>📦 Cek Resi</h2><hr><blockquote>" + tgEsc(JSON.stringify(d).slice(0, 1500)) + "</blockquote>");
+          const info = (d.data && (d.data.summary || d.data.detail)) || {};
+          await done("<h2>📦 Cek Resi</h2><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
+            "<tr><td>Ekspedisi</td><td>" + tgEsc(m[1].toUpperCase()) + "</td></tr>" +
+            "<tr><td>Nomor</td><td><code>" + tgEsc(m[2]) + "</code></td></tr>" +
+            "<tr><td>Status</td><td><b>" + tgEsc(info.status || d.status || d.message || "tidak ketemu") + "</b></td></tr></table>");
         }
       } else if (kind === "dl") {
         const d = await (await fetch(TG_WEB + "/api/download", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: arg }) })).json();
