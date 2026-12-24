@@ -304,7 +304,11 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/tr en halo</code></td><td>Translate</td></tr>" +
         "<tr><td><code>/cuaca jakarta</code></td><td>Cuaca kota</td></tr>" +
         "<tr><td><code>/resi jne NOMOR</code></td><td>Cek resi paket</td></tr>" +
-        "<tr><td><code>/dl linktiktok</code></td><td>Download TikTok</td></tr></table>", TG_BACK],
+        "<tr><td><code>/dl linktiktok</code></td><td>Download TikTok</td></tr>" +
+        "<tr><td><code>/sholat jakarta</code></td><td>Jadwal sholat</td></tr>" +
+        "<tr><td><code>/kurs usd</code></td><td>Kurs mata uang ke Rupiah</td></tr>" +
+        "<tr><td><code>/password</code></td><td>Password kuat acak</td></tr>" +
+        "<tr><td><code>/hitung 12*8+5</code></td><td>Kalkulator</td></tr></table>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
@@ -397,9 +401,9 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  const toolCmd = text.match(/^\/(webzip|ss|qr|tr|cuaca|resi|dl)\s+([\s\S]+)$/i);
+  const toolCmd = text.match(/^\/(webzip|ss|qr|tr|cuaca|resi|dl|sholat|kurs|password|hitung)(?:\s+([\s\S]+))?$/i);
   if (toolCmd) {
-    const kind = toolCmd[1].toLowerCase(), arg = toolCmd[2].trim();
+    const kind = toolCmd[1].toLowerCase(), arg = (toolCmd[2] || "").trim();
     const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
     const loadId = loading.result && loading.result.message_id;
     const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
@@ -451,6 +455,34 @@ async function telegramWebhook(req, res) {
         form.append("document", new Blob([zip], { type: "application/zip" }), "website.zip");
         await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
         if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+
+      } else if (kind === "sholat") {
+        const city = arg || "jakarta";
+        const found = await (await fetch("https://api.myquran.com/v2/sholat/kota/cari/" + encodeURIComponent(city))).json();
+        if (!found.data || !found.data.length) await done("Kota tidak ditemukan. Contoh: <code>/sholat jakarta</code>");
+        else {
+          const now = new Date();
+          const ymd = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0");
+          const d = await (await fetch("https://api.myquran.com/v2/sholat/jadwal/" + found.data[0].id + "/" + ymd)).json();
+          const j = d.data.jadwal;
+          await done("<h2>🕌 Jadwal Sholat " + tgEsc(found.data[0].lokasi) + "</h2><hr><table bordered><tr><th>Waktu</th><th>Jam</th></tr>" +
+            ["imsak","subuh","terbit","dhuha","dzuhur","ashar","maghrib","isya"].map(k => "<tr><td>" + k[0].toUpperCase() + k.slice(1) + "</td><td><b>" + j[k] + "</b></td></tr>").join("") + "</table>");
+        }
+      } else if (kind === "kurs") {
+        const cur = (arg || "usd").toUpperCase();
+        const d = await (await fetch("https://open.er-api.com/v6/latest/" + cur)).json();
+        if (!d.rates || !d.rates.IDR) await done("Mata uang tidak dikenal. Contoh: <code>/kurs usd</code>, <code>/kurs sgd</code>");
+        else await done("<h2>💱 Kurs " + cur + "</h2><hr><blockquote>1 " + cur + " = <b>Rp" + Math.round(d.rates.IDR).toLocaleString("id-ID") + "</b></blockquote>");
+      } else if (kind === "password") {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*";
+        const pw = Array.from({ length: 16 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+        await done("<h2>🔐 Password Kuat</h2><hr><blockquote><code>" + tgEsc(pw) + "</code></blockquote><p>Ketuk buat menyalin. Jangan bagikan ke siapa pun.</p>");
+      } else if (kind === "hitung") {
+        if (!/^[\d\s+\-*/().%]+$/.test(arg)) await done("Format: <code>/hitung 12*8+5</code>");
+        else {
+          const result = Function('"use strict";return (' + arg + ")")();
+          await done("<h2>🧮 Kalkulator</h2><hr><blockquote>" + tgEsc(arg) + " = <b>" + result + "</b></blockquote>");
+        }
       }
     } catch (e) { await done("Lagi tidak bisa diproses. Coba lagi ya."); }
     return res.status(200).json({ ok: true });
