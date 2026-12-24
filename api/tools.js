@@ -502,10 +502,15 @@ async function telegramWebhook(req, res) {
           body: JSON.stringify({ platform: kind, username: arg.replace(/^@/, "") }),
         })).json();
         const p = d.profile || d;
+        const fmt = v => v == null || v === "" ? "-" : (typeof v === "number" ? v.toLocaleString("id-ID") : v);
         await done(p && p.username
-          ? (kind === "ig" ? "🔍 <b>IG Stalk</b>" : "🎵 <b>TT Stalk</b>") + "\n\n<blockquote>@" + tgEsc(p.username) +
-            "\n" + tgEsc(p.fullName || p.name || "") + "\n👥 Followers: <b>" + (p.followers ?? "-") + "</b>" +
-            "\n➡️ Following: <b>" + (p.following ?? "-") + "</b>" + (p.bio ? "\n📝 " + tgEsc(p.bio) : "") + "</blockquote>"
+          ? (kind === "ig" ? "<h2>🔍 IG Stalk</h2>" : "<h2>🎵 TT Stalk</h2>") + "<hr><blockquote><b>@" + tgEsc(p.username) + "</b>" +
+            "<br>" + tgEsc(p.fullName || p.name || "") + (p.bio ? "<br>📝 " + tgEsc(p.bio) : "") + "</blockquote>" +
+            "<table bordered><tr><th>Info</th><th>Jumlah</th></tr>" +
+            "<tr><td>👥 Followers</td><td><b>" + fmt(p.followersText ?? p.followers) + "</b></td></tr>" +
+            "<tr><td>➡️ Following</td><td><b>" + fmt(p.followingText ?? p.following) + "</b></td></tr>" +
+            "<tr><td>" + (kind === "ig" ? "🖼 Posts" : "🎬 Video") + "</td><td><b>" + fmt(p.postsText ?? p.posts) + "</b></td></tr>" +
+            (kind === "tt" ? "<tr><td>❤️ Likes</td><td><b>" + fmt(p.likes) + "</b></td></tr>" : "") + "</table>"
           : "Profil tidak ditemukan atau dibatasi platform.");
       } else if (kind === "provider") {
         const num = arg.replace(/\D/g, "").replace(/^62/, "0");
