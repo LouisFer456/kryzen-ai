@@ -640,10 +640,7 @@ async function telegramWebhook(req, res) {
       const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
       const photoBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
       if (kind === "ocr") {
-        const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: [
-          { type: "text", text: "Baca semua teks yang ada di foto ini persis seperti tertulis. Balas hanya teksnya saja." },
-          { type: "image_url", image_url: { url: "data:image/jpeg;base64," + photoBuf.toString("base64") } }
-        ] }] }) })).json();
+        const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Baca semua teks yang ada di foto ini persis seperti tertulis. Balas hanya teksnya saja.", image: "data:image/jpeg;base64," + photoBuf.toString("base64") }] }) })).json();
         if (!d.reply) throw new Error("ocr kosong");
         if (loadId) await tgEdit(token, chatId, loadId, "<h2>🔤 Hasil OCR</h2><hr><blockquote>" + tgEsc(d.reply) + "</blockquote>", TG_BACK);
       } else if (kind === "upscale") {
