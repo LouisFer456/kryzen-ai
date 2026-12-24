@@ -145,12 +145,18 @@ const TG_MAIN = [
 ];
 const TG_BACK = [[{ text: "⬅️ Kembali", callback_data: "menu" }]];
 const TG_HOME_TEXT =
-  "👑 <b>KRYZEN AI</b> <i>Premium Bot</i>\n" +
-  "by <b>@kryzensz/LouisOffc</b>\n\n" +
-  "<blockquote>✨ Semua fitur website ada di tombol bawah ini.\n" +
-  "💬 Ketik pesan apa saja buat ngobrol dengan AI.\n" +
-  "🎧 Cari lagu: <code>/musik judul lagu</code></blockquote>\n" +
-  "🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a>";
+  "<h2>👑 KRYZEN AI</h2>" +
+  "<p><i>Premium Bot</i> · by <b>@kryzensz/LouisOffc</b></p>" +
+  "<hr>" +
+  "<blockquote>✨ Semua fitur website ada di tombol bawah ini.<br>💬 Ketik pesan apa saja buat ngobrol dengan AI.<br>🎧 Cari lagu: <code>/musik judul lagu</code></blockquote>" +
+  "<table bordered><tr><th>Menu</th><th>Isi</th></tr>" +
+  "<tr><td>🤖 Chat AI</td><td>Tanya apa saja</td></tr>" +
+  "<tr><td>🎧 Musik</td><td>Cari & putar lagu</td></tr>" +
+  "<tr><td>🔍 Stalk</td><td>IG & TikTok</td></tr>" +
+  "<tr><td>📰 Berita</td><td>Berita terkini</td></tr>" +
+  "<tr><td>🪙 Harga</td><td>Emas & Crypto live</td></tr></table>" +
+  "<details><summary>✨ Cara pakai bot</summary><p>Tekan tombol menu, atau ketik perintah langsung seperti <code>/musik monokrom</code>, <code>/ig instagram</code>, <code>/provider 0812xxxx</code>.</p></details>" +
+  "<footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>";
 async function tgMusic(token, chatId, query) {
   const loading = await tgSend(token, chatId, "⏳ <b>Mencari lagu…</b>\n<i>" + tgEsc(query) + "</i>");
   const loadId = loading.result && loading.result.message_id;
@@ -214,13 +220,13 @@ async function telegramWebhook(req, res) {
     tgCall(token, "answerCallbackQuery", { callback_query_id: cb.id });
     const pages = {
       menu: ['<img src="' + TG_WEB + '/bot.jpg">\n' + TG_HOME_TEXT, TG_MAIN],
-      chat: ["🤖 <b>Chat AI</b>\n\n<blockquote>Ketik pesan apa saja, AI KRYZEN menjawab langsung di sini.\n\nContoh: <i>buatkan pantun tentang kopi</i></blockquote>", TG_BACK],
-      musik: ["🎧 <b>Musik KRYZEN AI</b>\n\n<blockquote>Ketik perintahnya:\n<code>/musik judul lagu</code>\n\nContoh: <code>/musik What If I Call</code>\n\nCover, info lagu, dan audio preview langsung dikirim ke sini.</blockquote>", TG_BACK],
-      ig: ["🔍 <b>IG Stalk</b>\n\n<blockquote>Ketik: <code>/ig username</code>\nContoh: <code>/ig instagram</code></blockquote>", TG_BACK],
-      tt: ["🎵 <b>TT Stalk</b>\n\n<blockquote>Ketik: <code>/tt username</code>\nContoh: <code>/tt tiktok</code></blockquote>", TG_BACK],
-      provider: ["📱 <b>Cek Provider</b>\n\n<blockquote>Ketik: <code>/provider 081234567890</code></blockquote>", TG_BACK],
-      tools: ["✍️ <b>Tools AI</b>\n\n<blockquote><code>/caption pantai sore</code>\n<code>/hashtag kopi</code>\n<code>/pantun cinta</code>\n<code>/quote semangat</code>\n<code>/username budi gaming</code>\n<code>/bio barista</code></blockquote>", TG_BACK],
-      premium: ["👑 <b>KRYZEN AI PREMIUM</b>\n\n<blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.\n\n✨ Menu tombol lengkap\n🤖 Chat AI langsung\n🎧 Musik, Stalk, Berita, Emas & Crypto di Telegram\n🌐 30+ fitur di " + "</blockquote>\n🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a>", TG_BACK],
+      chat: ["<h2>🤖 Chat AI</h2><hr><blockquote>Ketik pesan apa saja, AI KRYZEN menjawab langsung di sini.</blockquote><details><summary>💡 Contoh pertanyaan</summary><p><i>buatkan pantun tentang kopi</i><br><i>jelaskan fotosintesis</i><br><i>buatkan caption pantai</i></p></details>", TG_BACK],
+      musik: ["<h2>🎧 Musik KRYZEN AI</h2><hr><blockquote>Ketik: <code>/musik judul lagu</code></blockquote><table bordered><tr><th>Contoh</th><th>Hasil</th></tr><tr><td><code>/musik monokrom</code></td><td>Cover + pemutar + info lagu</td></tr></table>", TG_BACK],
+      ig: ["<h2>🔍 IG Stalk</h2><hr><blockquote>Ketik: <code>/ig username</code><br>Contoh: <code>/ig instagram</code></blockquote>", TG_BACK],
+      tt: ["<h2>🎵 TT Stalk</h2><hr><blockquote>Ketik: <code>/tt username</code><br>Contoh: <code>/tt tiktok</code></blockquote>", TG_BACK],
+      provider: ["<h2>📱 Cek Provider</h2><hr><blockquote>Ketik: <code>/provider 081234567890</code></blockquote>", TG_BACK],
+      tools: ["<h2>✍️ Tools AI</h2><hr><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr><tr><td><code>/caption pantai</code></td><td>Caption</td></tr><tr><td><code>/hashtag kopi</code></td><td>Hashtag</td></tr><tr><td><code>/pantun cinta</code></td><td>Pantun</td></tr><tr><td><code>/quote semangat</code></td><td>Quote</td></tr><tr><td><code>/username budi</code></td><td>Username</td></tr><tr><td><code>/bio barista</code></td><td>Bio</td></tr></table>", TG_BACK],
+      premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
       await tgEdit(token, chatId, mid, pages[data][0], pages[data][1]);
@@ -231,17 +237,17 @@ async function telegramWebhook(req, res) {
         if (data === "berita") {
           const d = await (await fetch(TG_WEB + "/api/berita?source=detik")).json();
           const items = (d.items || []).slice(0, 5);
-          await editCb("📰 <b>Berita Terkini</b>\n\n<blockquote>" +
-            items.map((x, i) => (i + 1) + ". <a href=\"" + tgEsc(x.link) + "\">" + tgEsc(x.title) + "</a>").join("\n\n") + "</blockquote>", TG_BACK);
+          await editCb("<h2>📰 Berita Terkini</h2><hr><table bordered><tr><th>No</th><th>Judul</th></tr>" +
+            items.map((x, i) => "<tr><td>" + (i + 1) + "</td><td><a href=\"" + tgEsc(x.link) + "\">" + tgEsc(x.title) + "</a></td></tr>").join("") + "</table>", TG_BACK);
         } else {
           const c = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=idr&include_24hr_change=true")).json();
           const g = await (await fetch("https://api.gold-api.com/price/XAU")).json();
           const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
-          await editCb("🪙 <b>Harga Live</b>\n\n<blockquote>" +
-            "🥇 Emas/gram: <b>" + rp(g.price * c.tether.idr / 31.1035) + "</b>\n" +
-            "₿ Bitcoin: <b>" + rp(c.bitcoin.idr) + "</b> (" + c.bitcoin.idr_24h_change.toFixed(2) + "%)\n" +
-            "Ξ Ethereum: <b>" + rp(c.ethereum.idr) + "</b> (" + c.ethereum.idr_24h_change.toFixed(2) + "%)\n" +
-            "💵 USDT: <b>" + rp(c.tether.idr) + "</b></blockquote>", TG_BACK);
+          await editCb("<h2>🪙 Harga Live</h2><hr><table bordered><tr><th>Aset</th><th>Harga</th><th>24 Jam</th></tr>" +
+            "<tr><td>🥇 Emas/gram</td><td><b>" + rp(g.price * c.tether.idr / 31.1035) + "</b></td><td>-</td></tr>" +
+            "<tr><td>₿ Bitcoin</td><td><b>" + rp(c.bitcoin.idr) + "</b></td><td>" + c.bitcoin.idr_24h_change.toFixed(2) + "%</td></tr>" +
+            "<tr><td>Ξ Ethereum</td><td><b>" + rp(c.ethereum.idr) + "</b></td><td>" + c.ethereum.idr_24h_change.toFixed(2) + "%</td></tr>" +
+            "<tr><td>💵 USDT</td><td><b>" + rp(c.tether.idr) + "</b></td><td>" + c.tether.idr_24h_change.toFixed(2) + "%</td></tr></table>", TG_BACK);
         }
       } catch (e) { await editCb("Lagi tidak bisa dimuat. Coba lagi ya.", TG_BACK); }
     }
