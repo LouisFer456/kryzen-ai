@@ -310,7 +310,12 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/password</code></td><td>Password kuat acak</td></tr>" +
         "<tr><td><code>/hitung 12*8+5</code></td><td>Kalkulator</td></tr>" +
         "<tr><td><code>/req isi request</code></td><td>Request fitur ke admin</td></tr>" +
-        "<tr><td><code>/broadcast isi pesan</code></td><td>Pengumuman ke semua pengguna (khusus owner)</td></tr></table>", TG_BACK],
+        "<tr><td><code>/broadcast isi pesan</code></td><td>Pengumuman ke semua pengguna (khusus owner)</td></tr>" +
+        "<tr><td><code>/hd</code> + foto</td><td>Foto HD tanpa kompres</td></tr>" +
+        "<tr><td><code>/bmi 70 170</code></td><td>Hitung BMI (kg cm)</td></tr>" +
+        "<tr><td><code>/zakat 10000000</code></td><td>Zakat penghasilan 2,5%</td></tr>" +
+        "<tr><td><code>/cicilan 10000000 12</code></td><td>Cicilan per bulan</td></tr>" +
+        "<tr><td><code>/umur 2000-01-01</code></td><td>Hitung umur & zodiak</td></tr></table>", TG_BACK],
       premium: ["<h2>👑 KRYZEN AI PREMIUM</h2><hr><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
@@ -404,6 +409,53 @@ async function telegramWebhook(req, res) {
   }
 
 
+
+  const hdPhoto = (msg.photo && /^\/hd/i.test(text)) ? msg.photo : (text === "/hd" && msg.reply_to_message && msg.reply_to_message.photo);
+  if (hdPhoto) {
+    const loading = await tgSend(token, chatId, "✨ <b>Meng-HD-kan fotomu…</b>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const fileId = hdPhoto[hdPhoto.length - 1].file_id;
+      const info = await tgCall(token, "getFile", { file_id: fileId });
+      const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("caption", "🖼 Foto HD KRYZEN AI — ukuran penuh tanpa kompres Telegram");
+      form.append("reply_markup", JSON.stringify({ inline_keyboard: TG_BACK }));
+      form.append("document", new Blob([buf], { type: "image/jpeg" }), "kryzen-hd.jpg");
+      await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
+      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Foto gagal diproses. Coba kirim lagi ya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
+  const adultCmd = text.match(/^\/(bmi|zakat|cicilan|umur)\s+([\s\S]+)$/i);
+  if (adultCmd) {
+    const kind = adultCmd[1].toLowerCase(), arg = adultCmd[2].trim();
+    let out = "";
+    if (kind === "bmi") {
+      const m = arg.match(/([\d.]+)\s+([\d.]+)/);
+      if (m) { const bmi = Number(m[1]) / Math.pow(Number(m[2]) / 100, 2);
+        out = "<h2>⚖️ BMI</h2><hr><blockquote>BMI kamu <b>" + bmi.toFixed(1) + "</b> — " + (bmi < 18.5 ? "kurang berat" : bmi < 25 ? "normal ✅" : bmi < 30 ? "kelebihan berat" : "obesitas") + "</blockquote>"; }
+    } else if (kind === "zakat") {
+      const n = Number(arg.replace(/\D/g, ""));
+      if (n) out = "<h2>🕌 Zakat Penghasilan</h2><hr><blockquote>Dari Rp" + n.toLocaleString("id-ID") + ", zakat 2,5% = <b>Rp" + Math.round(n * 0.025).toLocaleString("id-ID") + "</b></blockquote>";
+    } else if (kind === "cicilan") {
+      const m = arg.match(/([\d.]+)\s+(\d+)(?:\s+([\d.]+))?/);
+      if (m) { const pokok = Number(m[1]), tenor = Number(m[2]), bunga = Number(m[3] || 0) / 100 / 12;
+        const per = bunga ? pokok * bunga / (1 - Math.pow(1 + bunga, -tenor)) : pokok / tenor;
+        out = "<h2>💳 Cicilan</h2><hr><blockquote>Pinjaman Rp" + pokok.toLocaleString("id-ID") + " selama " + tenor + " bulan = <b>Rp" + Math.round(per).toLocaleString("id-ID") + "/bulan</b></blockquote>"; }
+    } else if (kind === "umur") {
+      const birth = new Date(arg);
+      if (!isNaN(birth)) { const now = new Date(); let age = now.getFullYear() - birth.getFullYear();
+        if (now < new Date(now.getFullYear(), birth.getMonth(), birth.getDate())) age--;
+        const z = ["Capricorn","Aquarius","Pisces","Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius"];
+        out = "<h2>🎂 Umur & Zodiak</h2><hr><blockquote>Umur <b>" + age + " tahun</b>, zodiak <b>" + z[birth.getMonth()] + "</b></blockquote>"; }
+    }
+    await tgSend(token, chatId, out || "Format belum benar. Lihat contoh di menu Tools Bot ya.", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
   const reqCmd = text.match(/^\/req\s+([\s\S]+)$/i);
   if (reqCmd) {
     const from = msg.from || {};
