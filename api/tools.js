@@ -322,6 +322,15 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/bola</code></td><td>Jadwal bola</td></tr>" +
         "<tr><td><code>/wallpaper anime</code></td><td>Wallpaper HD</td></tr>" +
         "<tr><td><code>/domain google.com</code></td><td>Cek info domain</td></tr>" +
+        "<tr><td><code>/ping</code></td><td>Cek bot aktif</td></tr>" +
+        "<tr><td><code>/id</code></td><td>Info akun Telegram kamu</td></tr>" +
+        "<tr><td><code>/gps jakarta</code></td><td>Lokasi & koordinat</td></tr>" +
+        "<tr><td><code>/cekpolusi jakarta</code></td><td>Kualitas udara</td></tr>" +
+        "<tr><td><code>/ceksuhu jakarta</code></td><td>Suhu kota</td></tr>" +
+        "<tr><td><code>/cekphising link</code></td><td>Cek link phishing</td></tr>" +
+        "<tr><td><code>/cekplat B1234ABC</code></td><td>Wilayah plat nomor</td></tr>" +
+        "<tr><td><code>/emas</code></td><td>Harga emas & crypto</td></tr>" +
+        "<tr><td><code>/resep ayam</code></td><td>Cari resep masakan</td></tr>" +
         "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -589,6 +598,54 @@ async function telegramWebhook(req, res) {
     } catch (e) {
       await tgSend(token, chatId, "Stiker brat gagal dibuat. Coba teks lain ya.", TG_BACK);
     }
+    return res.status(200).json({ ok: true });
+  }
+
+  const miscCmd = text.match(/^\/(ping|id|gps|cekpolusi|ceksuhu|cekphising|cekplat|emas|resep)(?:\s+([\s\S]+))?$/i);
+  if (miscCmd) {
+    const kind = miscCmd[1].toLowerCase(), arg = (miscCmd[2] || "").trim();
+    try {
+      if (kind === "ping") await tgSend(token, chatId, "🏓 <b>Pong!</b> Bot KRYZEN AI aktif.", TG_BACK);
+      else if (kind === "id") {
+        const f = msg.from || {};
+        await tgSend(token, chatId, "<h2>🪪 Info Akun</h2><hr><table bordered><tr><th>Info</th><th>Detail</th></tr>" +
+          "<tr><td>Nama</td><td>" + tgEsc([f.first_name, f.last_name].filter(Boolean).join(" ")) + "</td></tr>" +
+          "<tr><td>Username</td><td>" + (f.username ? "@" + tgEsc(f.username) : "-") + "</td></tr>" +
+          "<tr><td>ID</td><td><code>" + f.id + "</code></td></tr></table>", TG_BACK);
+      } else if (kind === "gps") {
+        const d = await (await fetch("https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(arg) + "&format=json&limit=1", { headers: { "User-Agent": "KRYZEN-AI-Bot" } })).json();
+        if (!d.length) await tgSend(token, chatId, "Lokasi tidak ditemukan.", TG_BACK);
+        else await tgSend(token, chatId, "<h2>🛰️ Lokasi</h2><hr><blockquote>" + tgEsc(d[0].display_name) + "<br>Koordinat: <code>" + d[0].lat + ", " + d[0].lon + "</code></blockquote>", [[{ text: "🗺 Buka Google Maps", url: "https://www.google.com/maps?q=" + d[0].lat + "," + d[0].lon, style: "primary" }], ...TG_BACK]);
+      } else if (kind === "cekpolusi") {
+        const d = await (await fetch("https://api.waqi.info/feed/" + encodeURIComponent(arg || "jakarta") + "/?token=demo")).json();
+        const aqi = d.data && d.data.aqi;
+        await tgSend(token, chatId, "<h2>🌫️ Kualitas Udara " + tgEsc(arg || "jakarta") + "</h2><hr><blockquote>AQI: <b>" + aqi + "</b> — " + (aqi <= 50 ? "baik ✅" : aqi <= 100 ? "sedang" : aqi <= 150 ? "tidak sehat untuk sensitif" : "tidak sehat ⚠️") + "</blockquote>", TG_BACK);
+      } else if (kind === "ceksuhu") {
+        const d = await (await fetch("https://wttr.in/" + encodeURIComponent(arg || "jakarta") + "?format=j1")).json();
+        const c = d.current_condition[0];
+        await tgSend(token, chatId, "<h2>🌡️ Suhu " + tgEsc(arg || "jakarta") + "</h2><hr><blockquote><b>" + c.temp_C + "°C</b> (terasa " + c.FeelsLikeC + "°C), " + tgEsc(c.weatherDesc[0].value) + ", kelembapan " + c.humidity + "%</blockquote>", TG_BACK);
+      } else if (kind === "cekphising") {
+        const d = await (await fetch(TG_WEB + "/api/phishing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: arg }) })).json();
+        await tgSend(token, chatId, "<h2>🎣 Cek Phishing</h2><hr><blockquote>" + tgEsc(arg) + "<br>Hasil: <b>" + tgEsc(d.verdict || "-") + "</b> (skor " + (d.score ?? "-") + "/100)</blockquote>", TG_BACK);
+      } else if (kind === "cekplat") {
+        const code = (arg.match(/^[A-Za-z]+/) || [""])[0].toUpperCase();
+        const map = { B: "Jakarta & sekitarnya", D: "Bandung", F: "Bogor", A: "Banten", E: "Cirebon", G: "Pekalongan", H: "Semarang", K: "Pati", L: "Surabaya", M: "Madura", N: "Malang", P: "Besuki", S: "Bojonegoro", T: "Karawang", W: "Sidoarjo", Z: "Garut", AA: "Magelang", AB: "Yogyakarta", AD: "Solo", AE: "Madiun", AG: "Kediri", BA: "Sumatera Barat", BB: "Sumatera Utara (Tapanuli)", BD: "Bengkulu", BE: "Lampung", BG: "Sumatera Selatan", BH: "Jambi", BK: "Sumatera Utara", BL: "Aceh", BM: "Riau", BN: "Bangka Belitung", BP: "Kepulauan Riau", DA: "Kalimantan Selatan", DB: "Sulawesi Utara", DC: "Sulawesi Barat", DD: "Sulawesi Selatan", DN: "Sulawesi Tengah", DR: "NTB", DT: "Sulawesi Tenggara", DW: "Sulawesi Selatan", EA: "NTB (Sumbawa)", EB: "NTT (Flores)", ED: "NTT (Sumba)", KB: "Kalimantan Barat", KH: "Kalimantan Tengah", KT: "Kalimantan Timur", KU: "Kalimantan Utara", PA: "Papua", PB: "Papua Barat" };
+        await tgSend(token, chatId, "<h2>🚗 Cek Plat</h2><hr><blockquote>Plat <b>" + tgEsc(arg.toUpperCase()) + "</b> wilayah: <b>" + (map[code] || "tidak dikenali") + "</b><br><i>Data pemilik hanya ada di Samsat/Korlantas.</i></blockquote>", TG_BACK);
+      } else if (kind === "emas") {
+        const c = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=idr")).json();
+        const g = await (await fetch("https://api.gold-api.com/price/XAU")).json();
+        const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+        await tgSend(token, chatId, "<h2>🪙 Emas & Crypto</h2><hr><table bordered><tr><th>Aset</th><th>Harga</th></tr>" +
+          "<tr><td>🥇 Emas/gram</td><td><b>" + rp(g.price * c.tether.idr / 31.1035) + "</b></td></tr>" +
+          "<tr><td>₿ Bitcoin</td><td><b>" + rp(c.bitcoin.idr) + "</b></td></tr>" +
+          "<tr><td>Ξ Ethereum</td><td><b>" + rp(c.ethereum.idr) + "</b></td></tr></table>", TG_BACK);
+      } else if (kind === "resep") {
+        const d = await (await fetch("https://www.themealdb.com/api/json/v1/1/search.php?s=" + encodeURIComponent(arg))).json();
+        const meal = d.meals && d.meals[0];
+        if (!meal) await tgSend(token, chatId, "Resep tidak ditemukan. Coba nama Inggris, contoh: <code>/resep chicken</code>", TG_BACK);
+        else await tgSend(token, chatId, "<h2>🍳 " + tgEsc(meal.strMeal) + "</h2><hr><blockquote>" + tgEsc(meal.strInstructions.slice(0, 1500)) + "</blockquote>", TG_BACK);
+      }
+    } catch (e) { await tgSend(token, chatId, "Lagi tidak bisa diproses. Coba lagi ya.", TG_BACK); }
     return res.status(200).json({ ok: true });
   }
   const reqCmd = text.match(/^\/req\s+([\s\S]+)$/i);
