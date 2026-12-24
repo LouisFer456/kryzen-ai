@@ -147,7 +147,7 @@ const TG_MAIN = [
 ];
 const TG_BACK = [[{ text: "⬅️ Kembali ke Menu", callback_data: "menu", style: "primary" }]];
 const TG_HOME_TEXT =
-  "<h1>👑 KRYZEN AI</h1>" +
+  "<h1>👑 KRYZEN AI</h1><p>━━━━━━━━━━━━━━━</p>" +
   "<p>✨ <i>Premium Bot</i> ✨<br>by <b>@kryzensz/LouisOffc</b></p>" +
   "<blockquote>🔥 <b>Bot serba bisa:</b> Chat AI, Musik, Stalk, Downloader, Tools, Premium Fitures — semua dalam satu tempat.</blockquote>" +
   "<hr>" +
@@ -538,7 +538,7 @@ async function telegramWebhook(req, res) {
   const infoCmd = text.match(/^\/(gempa|bola|wallpaper|domain)(?:\s+([\s\S]+))?$/i);
   if (infoCmd) {
     const kind = infoCmd[1].toLowerCase(), arg = (infoCmd[2] || "").trim();
-    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▰▰▰▰▰▰▱▱▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -648,7 +648,7 @@ async function telegramWebhook(req, res) {
       await tgSend(token, chatId, "<h1>🔎 OSINT QRIS</h1><hr><blockquote>Kirim foto QRIS dengan caption <code>/osint</code>.</blockquote>", TG_BACK);
       return res.status(200).json({ ok: true });
     }
-    const loading = await tgSend(token, chatId, "⭐ <b>Memproses OSINT QRIS…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loading = await tgSend(token, chatId, "⭐ <b>Memproses OSINT QRIS…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
@@ -674,7 +674,7 @@ async function telegramWebhook(req, res) {
   const premPhoto = msg.photo && text.match(/^\/(ocr|removebg|upscale)/i);
   if (premPhoto) {
     const kind = premPhoto[1].toLowerCase();
-    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
@@ -705,7 +705,7 @@ async function telegramWebhook(req, res) {
   const premCmd = text.match(/^\/(lirik|kisahnabi)\s+([\s\S]+)$/i);
   if (premCmd) {
     const kind = premCmd[1].toLowerCase(), arg = premCmd[2].trim();
-    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loading = await tgSend(token, chatId, "⭐ <b>Memproses Premium Fitures…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       if (kind === "lirik") {
@@ -871,7 +871,7 @@ async function telegramWebhook(req, res) {
   const toolCmd = text.match(/^\/(webzip|ss|qr|translate|cuaca|resi|dl|sholat|kurs|password|hitung)(?:\s+([\s\S]+))?$/i);
   if (toolCmd) {
     const kind = toolCmd[1].toLowerCase(), arg = (toolCmd[2] || "").trim();
-    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▰▰▰▰▰▰▱▱▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     const done = async txt => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -972,7 +972,7 @@ async function telegramWebhook(req, res) {
   const cmd = text.match(/^\/(ig|tt|provider|caption|hashtag|pantun|quote|username|bio)\s+(.+)/i);
   if (cmd) {
     const kind = cmd[1].toLowerCase(), arg = cmd[2].trim();
-    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loading = await tgSend(token, chatId, "⏳ <b>Memproses permintaanmu…</b><br><i>▰▰▰▰▰▰▰▰▰▱▱▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
     const done = async (txt) => { if (loadId) await tgEdit(token, chatId, loadId, txt, TG_BACK); };
     try {
@@ -1064,7 +1064,7 @@ async function telegramWebhook(req, res) {
   }
   if (aiText !== null) {
     if (!aiText) { await tgSend(token, chatId, "Ketik <code>/ai pertanyaanmu</code> ya. Contoh: <code>/ai halo</code>", TG_BACK); return res.status(200).json({ ok: true }); }
-    const loading = await tgSend(token, chatId, "🤖 <b>KRYZEN AI lagi mikir…</b><br><i>▰▰▰▱▱▱ menyusun jawaban terbaik</i>");
+    const loading = await tgSend(token, chatId, "🤖 <b>KRYZEN AI lagi mikir…</b><br><i>▰▰▰▰▰▰▰▰▰▱▱▱▱▱ menyusun jawaban terbaik</i>");
     const loadId = loading.result && loading.result.message_id;
     try {
       const d = await (await fetch(TG_WEB + "/api/chat", {
