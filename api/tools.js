@@ -333,7 +333,8 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/resep ayam</code></td><td>Cari resep masakan</td></tr>" +
         "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr>" +
         "<tr><td><code>/suara halo semua</code></td><td>Teks jadi voice note</td></tr>" +
-        "<tr><td><code>/spin andi,budi,citra</code></td><td>Undian acak</td></tr></table>", TG_BACK],
+        "<tr><td><code>/spin andi,budi,citra</code></td><td>Undian acak</td></tr>" +
+        "<tr><td><code>/webtoapk link nama</code></td><td>Website jadi APK</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -620,6 +621,17 @@ async function telegramWebhook(req, res) {
     const items = spinCmd[1].split(",").map(x => x.trim()).filter(Boolean);
     const win = items[Math.floor(Math.random() * items.length)];
     await tgSend(token, chatId, "<h2>🎡 Spin KRYZEN</h2><hr><blockquote>Pemenangnya: <b>" + tgEsc(win || "-") + "</b> 🎉</blockquote><p>Dari " + items.length + " pilihan.</p>", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
+
+  const apkCmd = text.match(/^\/webtoapk\s+(\S+)(?:\s+([\s\S]+))?$/i);
+  if (apkCmd) {
+    const url = /^https?:\/\//i.test(apkCmd[1]) ? apkCmd[1] : "https://" + apkCmd[1];
+    const nama = (apkCmd[2] || "Aplikasi").trim();
+    await tgSend(token, chatId,
+      "<h2>📱 Web to APK</h2><hr><blockquote><b>" + tgEsc(nama) + "</b><br>" + tgEsc(url) + "</blockquote>" +
+      "<p>Ketuk tombol di bawah, lalu di PWABuilder pilih <b>Package for Stores → Android</b> buat unduh APK-nya. Website harus publik dan bisa dibuka.</p>",
+      [[{ text: "📦 Buat APK Sekarang", url: "https://www.pwabuilder.com/reportcard?site=" + encodeURIComponent(url), style: "success" }], ...TG_BACK]);
     return res.status(200).json({ ok: true });
   }
   const miscCmd = text.match(/^\/(ping|id|gps|cekpolusi|ceksuhu|cekphising|cekplat|emas|resep)(?:\s+([\s\S]+))?$/i);
