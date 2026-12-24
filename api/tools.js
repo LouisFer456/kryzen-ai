@@ -314,7 +314,7 @@ async function telegramWebhook(req, res) {
     return res.status(200).json({ ok: true });
   }
   const imageIntent = /\b(foto|gambar|image|ilustrasi|poster|wallpaper|lukisan|potret)\b/i.test(text) &&
-    /\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|mau|pengen|tolong|coba|create|draw|make)\b/i.test(text);
+    /\b(buat|buatkan|bikin|bikinkan|generate|ciptakan|lukis|gambarkan|mau|pengen|tolong|coba|create|draw|make|ubah|jadikan|ganti|edit|tambah|tulis|tulisan)\b/i.test(text);
   if (imageIntent) {
     const loading = await tgSend(token, chatId, "⏳ <b>KRYZEN AI lagi membuat fotomu…</b><br><i>" + tgEsc(text) + "</i>");
     const loadId = loading.result && loading.result.message_id;
