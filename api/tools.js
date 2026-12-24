@@ -344,7 +344,8 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/removebg</code> + foto</td><td>Hapus background foto</td></tr>" +
         "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
         "<tr><td><code>/lirik monokrom</code></td><td>Lirik lagu lengkap</td></tr>" +
-        "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr></table>", TG_BACK],
+        "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr>" +
+        "<tr><td><code>/osint</code> + foto QRIS</td><td>OSINT QRIS lengkap + Maps</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
         "<tr><td>SC X MOVA — Reseller</td><td><b>5K</b></td></tr>" +
@@ -635,6 +636,41 @@ async function telegramWebhook(req, res) {
   }
 
 
+
+  if (/^\/osint/i.test(text)) {
+    const member = await tgCall(token, "getChatMember", { chat_id: "@kryzeninfo", user_id: msg.from.id });
+    const st = member.result && member.result.status;
+    if (!["member", "administrator", "creator"].includes(st)) {
+      await tgSend(token, chatId, "<h1>🔒 OSINT QRIS</h1><hr><blockquote>Fitur ini khusus member channel <b>@kryzeninfo</b>. Join dulu, lalu kirim lagi foto QRIS dengan caption <code>/osint</code>.</blockquote>", [[{ text: "📢 Join @kryzeninfo", url: "https://t.me/kryzeninfo", style: "success" }], ...TG_BACK]);
+      return res.status(200).json({ ok: true });
+    }
+    if (!msg.photo) {
+      await tgSend(token, chatId, "<h1>🔎 OSINT QRIS</h1><hr><blockquote>Kirim foto QRIS dengan caption <code>/osint</code>.</blockquote>", TG_BACK);
+      return res.status(200).json({ ok: true });
+    }
+    const loading = await tgSend(token, chatId, "⭐ <b>Memproses OSINT QRIS…</b><br><i>▰▰▰▰▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
+      const photoBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const form = new FormData();
+      form.append("file", new Blob([photoBuf], { type: "image/jpeg" }), "qris.jpg");
+      const dec = await (await fetch("https://api.qrserver.com/v1/read-qr-code/", { method: "POST", body: form })).json();
+      const payload = dec[0] && dec[0].symbol && dec[0].symbol[0] && dec[0].symbol[0].data;
+      if (!payload || !payload.startsWith("000201")) throw new Error("bukan qris");
+      const tlv = (str) => { const o = {}; let i = 0; while (i + 4 <= str.length) { const tag = str.slice(i, i + 2), len = parseInt(str.slice(i + 2, i + 4), 10); if (isNaN(len) || i + 4 + len > str.length) break; o[tag] = str.slice(i + 4, i + 4 + len); i += 4 + len; } return o; };
+      const t = tlv(payload);
+      let gui = "-", acquirer = "-", mpan = "-", merchantId = "-";
+      for (let tag = 26; tag <= 51; tag++) { const v = t[String(tag).padStart(2, "0")]; if (v) { const sub = tlv(v); gui = sub["00"] || gui; acquirer = sub["01"] || acquirer; mpan = sub["02"] || mpan; merchantId = sub["03"] || merchantId; if (gui !== "-") break; } }
+      const merchant = t["59"] || "-", city = t["60"] || "-";
+      const maps = "https://www.google.com/maps/search/" + encodeURIComponent(merchant + " " + (city !== "-" ? city : ""));
+      const rows = [["Nama Merchant", merchant], ["Kota", city], ["Kode Pos", t["61"] || "-"], ["Negara", t["58"] === "ID" ? "Indonesia (ID)" : (t["58"] || "-")], ["Jenis QRIS", t["01"] === "12" ? "Dinamis (nominal terkunci)" : "Statis (bisa dipakai berulang)"], ["Nominal", t["54"] ? "Rp" + Number(t["54"]).toLocaleString("id-ID") : "Tidak terkunci"], ["Kategori Usaha (MCC)", t["52"] || "-"], ["Mata Uang", t["53"] === "360" ? "Rupiah (IDR)" : (t["53"] || "-")], ["Jaringan", gui], ["Acquirer / Penerbit", acquirer], ["MPAN", mpan], ["ID Merchant", merchantId], ["Tip", t["55"] ? "Ada kolom tip" : "Tidak ada tip"]];
+      if (loadId) await tgEdit(token, chatId, loadId, "<h1>🔎 OSINT QRIS</h1><hr><table bordered><tr><th>Data</th><th>Isi</th></tr>" + rows.map((r) => "<tr><td>" + r[0] + "</td><td>" + tgEsc(r[1]) + "</td></tr>").join("") + "</table><blockquote>👑 KRYZEN AI · Made by @kryzensz/LouisOffc</blockquote>", [[{ text: "📍 Buka di Google Maps", url: maps, style: "success" }], ...TG_BACK]);
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Foto itu bukan QRIS yang terbaca. Kirim foto QRIS yang jelas ya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   const premPhoto = msg.photo && text.match(/^\/(ocr|removebg|upscale)/i);
   if (premPhoto) {
     const kind = premPhoto[1].toLowerCase();

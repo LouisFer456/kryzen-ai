@@ -695,6 +695,7 @@ function renderQRIS(payload){
     item("Acquirer / Penerbit (ID)",r.acquirer)+item("MPAN",r.mpan)+
     item("ID Merchant",r.merchantId)+item("Jaringan",r.gui)+item("Tip",r.tip)+
     '</div>'+
+    (r.merchant!=="-"?'<a class="btn primary" style="text-decoration:none;display:inline-block;margin:10px 0" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(r.merchant+" "+(r.city!=="-"?r.city:""))+'">📍 Buka di Google Maps</a>':"")+
     '<div class="qrisWarn">🔎 <b>Cek sebelum bayar:</b> nama merchant harus sama dengan toko/orang tujuan, dan nominal (kalau terkunci) harus sesuai harga. Kalau nama tidak dikenal, jangan lanjutkan pembayaran.</div>';
 }
 $("#qrisBtn").onclick=()=>renderQRIS($("#qrisPayload").value);
