@@ -302,7 +302,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/webzip link</code></td><td>Website jadi file ZIP</td></tr>" +
         "<tr><td><code>/ss link</code></td><td>Screenshot website</td></tr>" +
         "<tr><td><code>/qr teks</code></td><td>Buat gambar QR</td></tr>" +
-        "<tr><td><code>/tr en halo</code></td><td>Translate</td></tr>" +
+        "<tr><td><code>/translate en halo</code></td><td>Translate</td></tr>" +
         "<tr><td><code>/cuaca jakarta</code></td><td>Cuaca kota</td></tr>" +
         "<tr><td><code>/resi jne NOMOR</code></td><td>Cek resi paket</td></tr>" +
         "<tr><td><code>/dl linktiktok</code></td><td>Download TikTok</td></tr>" +
@@ -672,7 +672,7 @@ async function telegramWebhook(req, res) {
     }
     return res.status(200).json({ ok: true });
   }
-  const toolCmd = text.match(/^\/(webzip|ss|qr|tr|cuaca|resi|dl|sholat|kurs|password|hitung)(?:\s+([\s\S]+))?$/i);
+  const toolCmd = text.match(/^\/(webzip|ss|qr|translate|cuaca|resi|dl|sholat|kurs|password|hitung)(?:\s+([\s\S]+))?$/i);
   if (toolCmd) {
     const kind = toolCmd[1].toLowerCase(), arg = (toolCmd[2] || "").trim();
     const loading = await tgSend(token, chatId, "✨ <b>Memproses permintaanmu…</b>");
@@ -686,9 +686,10 @@ async function telegramWebhook(req, res) {
       } else if (kind === "qr") {
         await tgCall(token, "sendPhoto", { chat_id: chatId, photo: "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=" + encodeURIComponent(arg), caption: "🔳 QR: " + arg.slice(0, 200), reply_markup: { inline_keyboard: TG_BACK } });
         if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
-      } else if (kind === "tr") {
-        const m = arg.match(/^(\w{2})\s+([\s\S]+)$/);
-        const target = m ? m[1] : "en", txt = m ? m[2] : arg;
+      } else if (kind === "translate") {
+        const m = arg.match(/^(\w{2,3})\s+([\s\S]+)$/);
+        const langMap = { ind: "id", eng: "en", jpn: "ja", kor: "ko", ara: "ar", zho: "zh", spa: "es", fra: "fr", deu: "de", rus: "ru", hin: "hi", tha: "th", vie: "vi", msa: "ms" };
+        const target = m ? (langMap[m[1].toLowerCase()] || m[1].toLowerCase()) : "en", txt = m ? m[2] : arg;
         const d = await (await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q=" + encodeURIComponent(txt))).json();
         const out = (d[0] || []).map(x => x[0]).join("");
         await done("<h2>🌍 Translate</h2><hr><blockquote>" + tgEsc(out) + "</blockquote>");
