@@ -498,7 +498,7 @@ async function telegramWebhook(req, res) {
     try {
       if (kind === "ig" || kind === "tt") {
         let d = {};
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 5; i++) {
           d = await (await fetch(TG_WEB + "/api/stalk", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ platform: kind, username: arg.replace(/^@/, "") }),
