@@ -690,8 +690,16 @@ async function telegramWebhook(req, res) {
         const m = arg.match(/^(\w{2,3})\s+([\s\S]+)$/);
         const langMap = { ind: "id", eng: "en", jpn: "ja", kor: "ko", ara: "ar", zho: "zh", spa: "es", fra: "fr", deu: "de", rus: "ru", hin: "hi", tha: "th", vie: "vi", msa: "ms" };
         const target = m ? (langMap[m[1].toLowerCase()] || m[1].toLowerCase()) : "en", txt = m ? m[2] : arg;
-        const d = await (await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q=" + encodeURIComponent(txt))).json();
-        const out = (d[0] || []).map(x => x[0]).join("");
+        let out = "";
+        try {
+          const d = await (await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q=" + encodeURIComponent(txt))).json();
+          out = (d[0] || []).map(x => x[0]).join("");
+        } catch (e) {}
+        if (!out) {
+          const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Terjemahkan teks berikut ke bahasa " + target + ". Balas HANYA hasil terjemahannya saja tanpa penjelasan: " + txt }] }) })).json();
+          out = d.reply || "";
+        }
+        if (!out) throw new Error("translate kosong");
         await done("<h2>🌍 Translate</h2><hr><blockquote>" + tgEsc(out) + "</blockquote>");
       } else if (kind === "cuaca") {
         const d = await (await fetch("https://wttr.in/" + encodeURIComponent(arg) + "?format=j1")).json();
