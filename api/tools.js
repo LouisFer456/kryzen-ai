@@ -652,17 +652,29 @@ async function telegramWebhook(req, res) {
         const fileBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
         if (fileBuf[0] === 0x50 && fileBuf[1] === 0x4b) {
           const zlib = await import("zlib");
-          let off = 0; const chunks = [];
-          while (off + 30 <= fileBuf.length && fileBuf.readUInt32LE(off) === 0x04034b50) {
-            const method = fileBuf.readUInt16LE(off + 8);
-            const compSize = fileBuf.readUInt32LE(off + 18);
-            const nameLen = fileBuf.readUInt16LE(off + 26);
-            const extraLen = fileBuf.readUInt16LE(off + 28);
-            const name = fileBuf.slice(off + 30, off + 30 + nameLen).toString();
-            const dataStart = off + 30 + nameLen + extraLen;
-            const comp = fileBuf.slice(dataStart, dataStart + compSize);
-            if (/\.js$/i.test(name)) chunks.push(method === 8 ? zlib.inflateRawSync(comp).toString() : comp.toString());
-            off = dataStart + compSize;
+          const chunks = [];
+          let eocd = -1;
+          for (let i = fileBuf.length - 22; i >= 0; i--) { if (fileBuf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; } }
+          if (eocd >= 0) {
+            let cd = fileBuf.readUInt32LE(eocd + 16);
+            const count = fileBuf.readUInt16LE(eocd + 10);
+            for (let n = 0; n < count && cd + 46 <= fileBuf.length; n++) {
+              const method = fileBuf.readUInt16LE(cd + 10);
+              const compSize = fileBuf.readUInt32LE(cd + 20);
+              const nameLen = fileBuf.readUInt16LE(cd + 28);
+              const extraLen = fileBuf.readUInt16LE(cd + 30);
+              const commentLen = fileBuf.readUInt16LE(cd + 32);
+              const localOff = fileBuf.readUInt32LE(cd + 42);
+              const name = fileBuf.slice(cd + 46, cd + 46 + nameLen).toString();
+              if (/\.js$/i.test(name)) {
+                const lNameLen = fileBuf.readUInt16LE(localOff + 26);
+                const lExtraLen = fileBuf.readUInt16LE(localOff + 28);
+                const dataStart = localOff + 30 + lNameLen + lExtraLen;
+                const comp = fileBuf.slice(dataStart, dataStart + compSize);
+                chunks.push(method === 8 ? zlib.inflateRawSync(comp).toString() : comp.toString());
+              }
+              cd += 46 + nameLen + extraLen + commentLen;
+            }
           }
           codeText = chunks.join("\n\n");
         } else codeText = fileBuf.toString();
