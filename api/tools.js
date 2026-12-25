@@ -347,6 +347,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/upscale</code> + foto</td><td>Foto jadi HD 2x</td></tr>" +
         "<tr><td><code>/lirik monokrom</code></td><td>Lirik lagu lengkap</td></tr>" +
         "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr>" +
+        "<tr><td><code>/deobf</code> + file/kode JS</td><td>Deobfuscator JavaScript</td></tr>" +
         "<tr><td><code>/osint</code> + foto QRIS</td><td>OSINT QRIS lengkap + Maps</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -640,6 +641,30 @@ async function telegramWebhook(req, res) {
 
 
 
+
+  if (/^\/deobf/i.test(text) || (msg.document && /^\/deobf/i.test(String(msg.caption || "")))) {
+    const loading = await tgSend(token, chatId, "⭐ <b>Menganalisis kode…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      let codeText = text.replace(/^\/deobf\s*/i, "").trim();
+      if (msg.document) {
+        const info = await tgCall(token, "getFile", { file_id: msg.document.file_id });
+        codeText = await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).text();
+      }
+      if (!codeText) throw new Error("kosong");
+      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Lakukan static analysis dan deobfuscation pada kode JavaScript berikut TANPA menjalankannya: pulihkan string yang di-encode (base64/hex/charCode), rapikan/beautify, sederhanakan ekspresi, ganti nama variabel acak jadi bermakna, dan jelaskan singkat fungsi kodenya. Balas dengan kode hasil deobfuscation lalu penjelasan singkat.\n\n" + codeText.slice(0, 12000) }] }) })).json();
+      if (!d.reply) throw new Error("kosong");
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("caption", "⭐ Hasil Deobfuscation — KRYZEN AI");
+      form.append("document", new Blob([d.reply], { type: "text/javascript" }), "deobfuscated.js");
+      await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
+      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Kirim file .js dengan caption <code>/deobf</code>, atau ketik <code>/deobf</code> lalu tempel kodenya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   if (msg.photo && /^\/tugas/i.test(text)) {
     const loading = await tgSend(token, chatId, "📚 <b>Mengerjakan soalmu…</b><br><i>▰▰▰▰▰▰▱▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
