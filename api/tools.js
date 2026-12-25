@@ -640,7 +640,11 @@ async function telegramWebhook(req, res) {
 
 
 
-  const qrisCmd = msg.photo && text.match(/^\/qris\s+(\d[\d.]*)/i);
+  const qrisCmd = text.match(/^\/qris(?:\s+(\d[\d.]*))?/i);
+  if (qrisCmd && (!msg.photo || !qrisCmd[1])) {
+    await tgSend(token, chatId, "<h1>💳 QRIS Nominal Terkunci</h1><hr><blockquote>Kirim <b>foto QRIS</b> dengan caption <code>/qris 15000</code> (nominalnya ganti sesuai harga).</blockquote>", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
   if (qrisCmd) {
     const nominal = qrisCmd[1].replace(/\./g, "");
     const loading = await tgSend(token, chatId, "💳 <b>Membuat QRIS nominal terkunci…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
