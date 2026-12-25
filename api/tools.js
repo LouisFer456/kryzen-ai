@@ -680,8 +680,8 @@ async function telegramWebhook(req, res) {
         } else codeText = fileBuf.toString();
       }
       if (!codeText) throw new Error("kosong");
-      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Lakukan static analysis dan deobfuscation pada kode JavaScript berikut TANPA menjalankannya: pulihkan string yang di-encode (base64/hex/charCode), rapikan/beautify, sederhanakan ekspresi, ganti nama variabel acak jadi bermakna, dan jelaskan singkat fungsi kodenya. Balas dengan kode hasil deobfuscation lalu penjelasan singkat.\n\n" + codeText.slice(0, 6000) }] }) })).json();
-      if (!d.reply) throw new Error("kosong");
+      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Lakukan static analysis dan deobfuscation pada kode JavaScript berikut TANPA menjalankannya: pulihkan string yang di-encode (base64/hex/charCode), rapikan/beautify, sederhanakan ekspresi, ganti nama variabel acak jadi bermakna, dan jelaskan singkat fungsi kodenya. Balas dengan kode hasil deobfuscation lalu penjelasan singkat.\n\n" + codeText.slice(0, 3000) }] }) })).json();
+      if (!d.reply) throw new Error("AI kosong " + JSON.stringify(d).slice(0,80));
       const form = new FormData();
       form.append("chat_id", String(chatId));
       form.append("caption", "⭐ Hasil Deobfuscation — KRYZEN AI");
