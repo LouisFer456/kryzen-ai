@@ -333,6 +333,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/brat teks kamu</code></td><td>Stiker teks gaya brat</td></tr>" +
         "<tr><td><code>/suara halo semua</code></td><td>Teks jadi voice note</td></tr>" +
         "<tr><td><code>/spin andi,budi,citra</code></td><td>Undian acak</td></tr>" +
+        "<tr><td><code>/tugas</code> + foto soal</td><td>Jawaban langkah demi langkah</td></tr>" +
         "</table>", TG_BACK],
       premiumfitures: ["<h1>⭐ Premium Fitures</h1><hr><p>✨ <i>Fitur langka dan berguna, khusus KRYZEN</i></p><table bordered><tr><th>Perintah</th><th>Fungsi</th></tr>" +
         "<tr><td><code>/webzip link</code></td><td>Website jadi file ZIP</td></tr>" +
@@ -359,7 +360,8 @@ async function telegramWebhook(req, res) {
         "<table bordered><tr><th>Langkah</th><th>Cara</th></tr>" +
         "<tr><td>1</td><td>Transfer sesuai harga produk</td></tr>" +
         "<tr><td>2</td><td>Kirim foto bukti transfer dengan caption <code>/pay</code></td></tr>" +
-        "<tr><td>3</td><td>Admin menerima bukti dan memproses pesananmu</td></tr></table>", TG_BACK],
+        "<tr><td>3</td><td>Admin menerima bukti dan memproses pesananmu</td></tr></table>" +
+        "<blockquote>⭐ <b>QRIS Nominal Terkunci:</b> kirim foto QRIS statis dengan caption <code>/qris 15000</code>, bot balas QRIS baru yang nominalnya sudah terkunci.</blockquote>", TG_BACK],
       premium: ["<h1>👑 KRYZEN AI PREMIUM</h1><hr><p>✨ <i>Semua fitur, tanpa bayar</i></p><blockquote>Semua fitur bot dan website <b>GRATIS</b> untuk semua pengguna.</blockquote><table bordered><tr><th>Fasilitas</th><th>Status</th></tr><tr><td>Menu tombol lengkap</td><td>✅</td></tr><tr><td>Chat AI langsung</td><td>✅</td></tr><tr><td>Musik & Stalk</td><td>✅</td></tr><tr><td>30+ fitur website</td><td>✅</td></tr></table><footer>🌐 <a href=\"" + TG_WEB + "\">kryzen-ai.vercel.app</a></footer>", TG_BACK],
     };
     if (pages[data]) {
@@ -637,6 +639,52 @@ async function telegramWebhook(req, res) {
 
 
 
+
+  const qrisCmd = msg.photo && text.match(/^\/qris\s+(\d[\d.]*)/i);
+  if (qrisCmd) {
+    const nominal = qrisCmd[1].replace(/\./g, "");
+    const loading = await tgSend(token, chatId, "💳 <b>Membuat QRIS nominal terkunci…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
+      const photoBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const form = new FormData();
+      form.append("file", new Blob([photoBuf], { type: "image/jpeg" }), "qris.jpg");
+      const dec = await (await fetch("https://api.qrserver.com/v1/read-qr-code/", { method: "POST", body: form })).json();
+      let payload = dec[0] && dec[0].symbol && dec[0].symbol[0] && dec[0].symbol[0].data;
+      if (!payload || !payload.startsWith("000201")) throw new Error("bukan qris");
+      payload = payload.slice(0, -4);
+      payload = payload.replace("010211", "010212");
+      const tlv = (str) => { const o = []; let i = 0; while (i + 4 <= str.length) { const tag = str.slice(i, i + 2), len = parseInt(str.slice(i + 2, i + 4), 10); if (isNaN(len) || i + 4 + len > str.length) break; o.push([tag, str.slice(i + 4, i + 4 + len)]); i += 4 + len; } return o; };
+      let parts = tlv(payload).filter(([tag]) => tag !== "54" && tag !== "63");
+      const idx53 = parts.findIndex(([tag]) => tag === "53");
+      parts.splice(idx53 + 1, 0, ["54", nominal]);
+      let body = parts.map(([tag, v]) => tag + String(v.length).padStart(2, "0") + v).join("") + "6304";
+      let crc = 0xFFFF;
+      for (let i = 0; i < body.length; i++) { crc ^= body.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1), crc &= 0xFFFF; }
+      const finalPayload = body + crc.toString(16).toUpperCase().padStart(4, "0");
+      const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=" + encodeURIComponent(finalPayload);
+      await tgSend(token, chatId, '<img src="' + qrUrl + '">\n<h1>💳 QRIS Nominal Terkunci</h1><hr><blockquote>Nominal: <b>Rp' + Number(nominal).toLocaleString("id-ID") + '</b><br>Pembeli tinggal scan, nominal tidak bisa diubah.</blockquote><p>👑 KRYZEN AI · Made by @kryzensz/LouisOffc</p>', TG_BACK);
+      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Foto itu bukan QRIS yang terbaca. Contoh: kirim foto QRIS caption <code>/qris 15000</code>", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
+  if (msg.photo && /^\/tugas/i.test(text)) {
+    const loading = await tgSend(token, chatId, "📚 <b>Mengerjakan soalmu…</b><br><i>▰▰▰▰▰▰▱▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
+      const photoBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Ini foto soal tugas. Jawab langkah demi langkah dengan jelas sampai jawaban akhir, dalam Bahasa Indonesia.", image: "data:image/jpeg;base64," + photoBuf.toString("base64") }] }) })).json();
+      if (!d.reply) throw new Error("kosong");
+      if (loadId) await tgEdit(token, chatId, loadId, "<h1>📚 Jawaban Tugas</h1><hr><blockquote>" + tgEsc(d.reply) + "</blockquote>", TG_BACK);
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Soalnya belum kebaca. Kirim foto yang lebih jelas ya.", TG_BACK);
+    }
+    return res.status(200).json({ ok: true });
+  }
   if (/^\/osint/i.test(text)) {
     const member = await tgCall(token, "getChatMember", { chat_id: "@kryzeninfo", user_id: msg.from.id });
     const st = member.result && member.result.status;
