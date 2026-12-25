@@ -649,7 +649,23 @@ async function telegramWebhook(req, res) {
       let codeText = text.replace(/^\/deobf\s*/i, "").trim();
       if (msg.document) {
         const info = await tgCall(token, "getFile", { file_id: msg.document.file_id });
-        codeText = await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).text();
+        const fileBuf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+        if (fileBuf[0] === 0x50 && fileBuf[1] === 0x4b) {
+          const zlib = await import("zlib");
+          let off = 0; const chunks = [];
+          while (off + 30 <= fileBuf.length && fileBuf.readUInt32LE(off) === 0x04034b50) {
+            const method = fileBuf.readUInt16LE(off + 8);
+            const compSize = fileBuf.readUInt32LE(off + 18);
+            const nameLen = fileBuf.readUInt16LE(off + 26);
+            const extraLen = fileBuf.readUInt16LE(off + 28);
+            const name = fileBuf.slice(off + 30, off + 30 + nameLen).toString();
+            const dataStart = off + 30 + nameLen + extraLen;
+            const comp = fileBuf.slice(dataStart, dataStart + compSize);
+            if (/\.js$/i.test(name)) chunks.push(method === 8 ? zlib.inflateRawSync(comp).toString() : comp.toString());
+            off = dataStart + compSize;
+          }
+          codeText = chunks.join("\n\n");
+        } else codeText = fileBuf.toString();
       }
       if (!codeText) throw new Error("kosong");
       const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Lakukan static analysis dan deobfuscation pada kode JavaScript berikut TANPA menjalankannya: pulihkan string yang di-encode (base64/hex/charCode), rapikan/beautify, sederhanakan ekspresi, ganti nama variabel acak jadi bermakna, dan jelaskan singkat fungsi kodenya. Balas dengan kode hasil deobfuscation lalu penjelasan singkat.\n\n" + codeText.slice(0, 6000) }] }) })).json();
