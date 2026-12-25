@@ -661,7 +661,7 @@ async function telegramWebhook(req, res) {
       await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
       if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
     } catch (e) {
-      if (loadId) await tgEdit(token, chatId, loadId, "Gagal memproses file itu. Pastikan file .js teks biasa dan tidak terlalu besar, caption <code>/deobf</code>.", TG_BACK);
+      if (loadId) await tgEdit(token, chatId, loadId, "Gagal memproses file itu (" + tgEsc(String(e && e.message || e).slice(0, 120)) + "). Coba file yang lebih kecil ya.", TG_BACK);
     }
     return res.status(200).json({ ok: true });
   }
