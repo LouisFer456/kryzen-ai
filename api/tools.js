@@ -652,7 +652,7 @@ async function telegramWebhook(req, res) {
         codeText = await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).text();
       }
       if (!codeText) throw new Error("kosong");
-      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Lakukan static analysis dan deobfuscation pada kode JavaScript berikut TANPA menjalankannya: pulihkan string yang di-encode (base64/hex/charCode), rapikan/beautify, sederhanakan ekspresi, ganti nama variabel acak jadi bermakna, dan jelaskan singkat fungsi kodenya. Balas dengan kode hasil deobfuscation lalu penjelasan singkat.\n\n" + codeText.slice(0, 12000) }] }) })).json();
+      const d = await (await fetch(TG_WEB + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "Lakukan static analysis dan deobfuscation pada kode JavaScript berikut TANPA menjalankannya: pulihkan string yang di-encode (base64/hex/charCode), rapikan/beautify, sederhanakan ekspresi, ganti nama variabel acak jadi bermakna, dan jelaskan singkat fungsi kodenya. Balas dengan kode hasil deobfuscation lalu penjelasan singkat.\n\n" + codeText.slice(0, 6000) }] }) })).json();
       if (!d.reply) throw new Error("kosong");
       const form = new FormData();
       form.append("chat_id", String(chatId));
@@ -661,7 +661,7 @@ async function telegramWebhook(req, res) {
       await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
       if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
     } catch (e) {
-      if (loadId) await tgEdit(token, chatId, loadId, "Kirim file .js dengan caption <code>/deobf</code>, atau ketik <code>/deobf</code> lalu tempel kodenya.", TG_BACK);
+      if (loadId) await tgEdit(token, chatId, loadId, "Gagal memproses file itu. Pastikan file .js teks biasa dan tidak terlalu besar, caption <code>/deobf</code>.", TG_BACK);
     }
     return res.status(200).json({ ok: true });
   }
