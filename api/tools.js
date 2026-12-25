@@ -134,6 +134,7 @@ async function tgEdit(token, chatId, messageId, text, keyboard) {
 }
 const tgEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const TG_MAIN = [
+  [{ text: "⭐ PREMIUM FITURES ⭐", callback_data: "premiumfitures", style: "danger" }],
   [{ text: "🤖 Chat AI", callback_data: "chat", style: "primary" }, { text: "🎧 Musik", callback_data: "musik", style: "success" }],
   [{ text: "🔍 IG Stalk", callback_data: "ig", style: "danger" }, { text: "🎵 TT Stalk", callback_data: "tt", style: "primary" }],
   [{ text: "✍️ Tools AI", callback_data: "tools", style: "success" }, { text: "📰 Berita", callback_data: "berita", style: "danger" }],
@@ -141,7 +142,7 @@ const TG_MAIN = [
   [{ text: "🖼 Studio Foto", url: TG_WEB + "/#studio", style: "danger" }, { text: "⬇️ Downloader", url: TG_WEB + "/#downloader", style: "primary" }],
   [{ text: "🎌 Nonton Anime", url: TG_WEB + "/#anime", style: "success" }, { text: "🎬 Netflix", url: TG_WEB + "/#netflix", style: "danger" }],
   [{ text: "🎮 Game Mini", url: TG_WEB + "/#game", style: "primary" }, { text: "🧰 Tools Bot", callback_data: "toolsbot", style: "danger" }],
-  [{ text: "👑 Premium", callback_data: "premium", style: "success" }, { text: "⭐ Premium Fitures", callback_data: "premiumfitures", style: "danger" }],
+  [{ text: "👑 Premium", callback_data: "premium", style: "success" }],
   [{ text: "🛍 Liat Jualan Kryzen", callback_data: "jualan", style: "danger" }, { text: "💳 Payment", callback_data: "payment", style: "success" }],
   [{ text: "🌐 Buka Website KRYZEN AI", url: TG_WEB, style: "primary" }],
 ];
