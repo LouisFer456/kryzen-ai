@@ -58,6 +58,18 @@ module.exports = async (req, res) => {
     add(host.length <= 30, "Panjang domain", host.length > 30 ? "Domain sangat panjang (" + host.length + " karakter)" : "Panjang domain wajar", 8);
     add(!/\d{4,}/.test(host), "Angka di domain", /\d{4,}/.test(host) ? "Banyak angka acak di domain" : "Tidak ada angka acak mencurigakan", 8);
 
+
+    // Pola penipuan musim liburan (mudah dihapus setelah musimnya lewat)
+    const fullText = (host + u.pathname + u.search).toLowerCase();
+    let pattern = null;
+    if (/(resi|paket|kurir|pengiriman|jne|jnt|sicepat|anteraja|posindonesia|tracking)/.test(fullText) && /(biaya|bayar|tambahan|kurang|gagal|tertahan|verifikasi|klaim)/.test(fullText))
+      pattern = { name: "Kemungkinan penipuan paket/resi palsu", advice: "Jangan bayar biaya tambahan apa pun dan jangan unduh file dari link itu. Cek resi hanya di aplikasi/situs resmi ekspedisinya." };
+    else if (/(coretax|pajak|djp|npwp|nik)/.test(fullText) && /(aktivasi|verifikasi|update|validasi|apk|unduh|download)/.test(fullText))
+      pattern = { name: "Kemungkinan penipuan aktivasi Coretax/pajak palsu", advice: "Jangan masukkan NIK/NPWP dan jangan pasang aplikasi dari link itu. Urusan pajak hanya lewat situs resmi pajak.go.id." };
+    else if (/(ferry|feri|tiket|kapal|pelni|asdp)/.test(fullText) && /(murah|promo|diskon|agen|booking|pesan)/.test(fullText))
+      pattern = { name: "Kemungkinan penipuan tiket feri/kapal murah palsu", advice: "Jangan transfer ke rekening pribadi agen. Beli tiket hanya di aplikasi/situs resmi operatornya." };
+    if (pattern) { score += 35; checks.push({ ok: false, label: "Pola penipuan liburan", detail: pattern.name + ". " + pattern.advice }); }
+
     // DNS + umur domain + redirect (paralel, gagal = info saja)
     const registrable = host.split(".").slice(-2).join(".");
     const [dnsR, rdapR, headR] = await Promise.allSettled([
@@ -116,6 +128,8 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       ok: true, url: raw, host, verdict, score, checks,
       ip, registrar, domainAgeDays, httpStatus, redirectTo,
+      pattern: pattern ? pattern.name : null,
+      reportUrl: score >= 12 ? "https://aduannomor.id" : null,
       note: "Hasil analisis otomatis (heuristik + umur domain + DNS). Bukan jaminan 100% — jangan pernah masukkan password/OTP di link dari orang tak dikenal.",
     });
   } catch (err) {

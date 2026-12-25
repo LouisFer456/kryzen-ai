@@ -1075,6 +1075,8 @@ async function cekPhishing(){
       '<div class="scoreBar"><i style="width:'+d.score+'%;background:'+barColor+'"></i></div>'+
       "<p style='word-break:break-all'><b>"+d.host+"</b></p>"+
       d.checks.map(c=>'<div class="checkRow"><span class="ic">'+(c.ok?"✅":"❌")+'</span><div><b>'+c.label+'</b><span>'+c.detail+"</span></div></div>").join("")+
+      (d.pattern?'<p style="margin-top:12px"><b>🚨 '+d.pattern+'</b></p>':"")+
+      (d.reportUrl?'<a class="btn primary" style="text-decoration:none;display:inline-block;margin:10px 0" target="_blank" rel="noopener" href="'+d.reportUrl+'">📣 Laporkan nomor/link di aduannomor.id</a>':"")+
       '<p class="sub" style="margin-top:14px">'+d.note+"</p>";
   }catch{box.innerHTML="<h3>⚠️ Gagal mengecek link</h3><p>Periksa koneksi lalu coba lagi ya.</p>"}
   $("#phishBtn").disabled=false;
