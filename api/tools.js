@@ -717,7 +717,7 @@ async function telegramWebhook(req, res) {
       fs.writeFileSync("/tmp/live-in.mp4", buf);
       const { execFileSync } = await import("child_process");
       const ffmpegPath = (await import("ffmpeg-static")).default;
-      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-in.mp4", "-t", "3", "-vf", "scale=720:-2,tpad=stop_mode=clone:stop_duration=1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/tmp/live-out.mov"], { timeout: 55000 });
+      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-in.mp4", "-t", "3", "-vf", "scale=720:-2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/tmp/live-out.mov"], { timeout: 55000 });
       const outBuf = fs.readFileSync("/tmp/live-out.mov");
       const form = new FormData();
       form.append("chat_id", String(chatId));
@@ -725,6 +725,12 @@ async function telegramWebhook(req, res) {
       form.append("video", new Blob([outBuf], { type: "video/mp4" }), "Video.mp4");
       form.append("supports_streaming", "true");
       await fetch("https://api.telegram.org/bot" + token + "/sendVideo", { method: "POST", body: form });
+      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-out.mov", "-frames:v", "1", "/tmp/live-cover.jpg"], { timeout: 30000 });
+      const coverBuf = fs.readFileSync("/tmp/live-cover.jpg");
+      const form3 = new FormData();
+      form3.append("chat_id", String(chatId));
+      form3.append("photo", new Blob([coverBuf], { type: "image/jpeg" }), "Video.jpg");
+      await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form3 });
       const form2 = new FormData();
       form2.append("chat_id", String(chatId));
       form2.append("document", new Blob([outBuf], { type: "video/quicktime" }), "Video.mov");
