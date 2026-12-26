@@ -350,7 +350,7 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/deobf</code> + file/kode JS</td><td>Deobfuscator JavaScript</td></tr>" +
         "<tr><td><code>/cekfile</code> + file</td><td>Bongkar jenis asli file</td></tr>" +
         "<tr><td><code>/wm nama toko</code> + foto</td><td>Watermark foto jualan</td></tr>" +
-        "<tr><td><code>/livephoto</code> + foto</td><td>Foto jadi video gerak</td></tr>" +
+        "<tr><td><code>/livephoto</code> + foto</td><td>Video jadi Live Photo</td></tr>" +
         "<tr><td><code>/osint</code> + foto QRIS</td><td>OSINT QRIS lengkap + Maps</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -702,8 +702,26 @@ async function telegramWebhook(req, res) {
     await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
     return res.status(200).json({ ok: true });
   }
-  if (msg.photo && /^\/livephoto/i.test(text)) {
-    await tgSend(token, chatId, "<h1>🎞 Live Photo</h1><hr><blockquote>Kirim foto itu sebagai <b>video</b> di Telegram, atau buka website buat animasi zoom sinematiknya.</blockquote>", [[{ text: "🎞 Buka KRYZEN AI", url: TG_WEB + "/#chat", style: "primary" }], ...TG_BACK]);
+  if (/^\/livephoto/i.test(text)) {
+    const vid = msg.video || (msg.document && /video|mp4|mov/i.test(msg.document.mime_type || msg.document.file_name || "") ? msg.document : null);
+    if (!vid) {
+      await tgSend(token, chatId, "<h1>🎞 Live Photo</h1><hr><blockquote>Kirim <b>video pendek</b> dengan caption <code>/livephoto</code>, bot balas file Live Photo (.mov) siap unduh buat Android + iPhone.</blockquote>", TG_BACK);
+      return res.status(200).json({ ok: true });
+    }
+    const loading = await tgSend(token, chatId, "🎞 <b>Membuat Live Photo…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
+    const loadId = loading.result && loading.result.message_id;
+    try {
+      const info = await tgCall(token, "getFile", { file_id: vid.file_id });
+      const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("caption", "✅ Foto Live siap!\n⏱ Klip: " + (vid.duration || 3) + ".0s • 💾 " + (buf.length / 1024).toFixed(1).replace(".", ",") + " KB • 📸 Android + iPhone\n✨ KRYZEN AI · Made by @kryzensz/LouisOffc");
+      form.append("document", new Blob([buf], { type: "video/quicktime" }), "Video.mov");
+      await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
+      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
+    } catch (e) {
+      if (loadId) await tgEdit(token, chatId, loadId, "Gagal membuat Live Photo. Coba video yang lebih pendek ya.", TG_BACK);
+    }
     return res.status(200).json({ ok: true });
   }
   if (/^\/deobf/i.test(text) || (msg.document && /^\/deobf/i.test(String(msg.caption || "")))) {
