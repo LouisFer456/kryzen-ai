@@ -713,10 +713,16 @@ async function telegramWebhook(req, res) {
     try {
       const info = await tgCall(token, "getFile", { file_id: vid.file_id });
       const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+      const fs = await import("fs");
+      fs.writeFileSync("/tmp/live-in.mp4", buf);
+      const { execFileSync } = await import("child_process");
+      const ffmpegPath = (await import("ffmpeg-static")).default;
+      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-in.mp4", "-t", "3", "-vf", "scale=720:-2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/tmp/live-out.mov"], { timeout: 55000 });
+      const outBuf = fs.readFileSync("/tmp/live-out.mov");
       const form = new FormData();
       form.append("chat_id", String(chatId));
       form.append("caption", "✅ Foto Live siap!\n⏱ Klip: " + (vid.duration || 3) + ".0s • 💾 " + (buf.length / 1024).toFixed(1).replace(".", ",") + " KB • 📸 Android + iPhone\n✨ KRYZEN AI · Made by @kryzensz/LouisOffc");
-      form.append("document", new Blob([buf], { type: "video/quicktime" }), "Video.mov");
+      form.append("document", new Blob([outBuf], { type: "video/quicktime" }), "Video.mov");
       await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form });
       if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
     } catch (e) {
