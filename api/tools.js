@@ -692,8 +692,10 @@ async function telegramWebhook(req, res) {
     const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
     const sharp = (await import("sharp")).default;
     const meta = await sharp(buf).metadata();
-    const svg = '<svg width="' + meta.width + '" height="' + meta.height + '"><text x="50%" y="92%" font-size="' + Math.round(meta.width / 14) + '" fill="white" fill-opacity="0.85" stroke="black" stroke-opacity="0.4" text-anchor="middle" font-family="sans-serif" font-weight="bold">' + tgEsc(nama) + '</text></svg>';
-    const out = await sharp(buf).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 92 }).toBuffer();
+    const fs = await import("fs");
+    if (!fs.existsSync("/tmp/brat.ttf")) fs.writeFileSync("/tmp/brat.ttf", Buffer.from(await (await fetch(TG_WEB + "/brat.ttf")).arrayBuffer()));
+    const textImg = await sharp({ text: { text: nama, fontfile: "/tmp/brat.ttf", width: Math.round(meta.width * 0.8), height: Math.round(meta.height * 0.12), align: "centre", rgba: true } }).png().toBuffer();
+    const out = await sharp(buf).composite([{ input: textImg, gravity: "south" }]).jpeg({ quality: 92 }).toBuffer();
     const form = new FormData();
     form.append("chat_id", String(chatId));
     form.append("caption", "⭐ Watermark " + nama + " — KRYZEN AI");
