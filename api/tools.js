@@ -348,6 +348,9 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/lirik monokrom</code></td><td>Lirik lagu lengkap</td></tr>" +
         "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr>" +
         "<tr><td><code>/deobf</code> + file/kode JS</td><td>Deobfuscator JavaScript</td></tr>" +
+        "<tr><td><code>/cekfile</code> + file</td><td>Bongkar jenis asli file</td></tr>" +
+        "<tr><td><code>/wm nama toko</code> + foto</td><td>Watermark foto jualan</td></tr>" +
+        "<tr><td><code>/livephoto</code> + foto</td><td>Foto jadi video gerak</td></tr>" +
         "<tr><td><code>/osint</code> + foto QRIS</td><td>OSINT QRIS lengkap + Maps</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -642,6 +645,67 @@ async function telegramWebhook(req, res) {
 
 
 
+
+  if (/^\/cekbocor\s+(.+)/i.test(text)) {
+    const pw = text.match(/^\/cekbocor\s+(.+)/i)[1].trim();
+    const crypto = await import("crypto");
+    const hash = crypto.createHash("sha1").update(pw).digest("hex").toUpperCase();
+    const r = await (await fetch("https://api.pwnedpasswords.com/range/" + hash.slice(0, 5))).text();
+    const line = r.split("\n").find(l => l.startsWith(hash.slice(5)));
+    const count = line ? Number(line.split(":")[1]) : 0;
+    await tgSend(token, chatId, count ? "⚠️ Password itu pernah bocor <b>" + count.toLocaleString("id-ID") + " kali</b> di database publik. Ganti ya." : "✅ Password itu tidak ditemukan di database kebocoran publik.", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
+  if (msg.document && /^\/cekfile/i.test(text)) {
+    const info = await tgCall(token, "getFile", { file_id: msg.document.file_id });
+    const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+    const crypto = await import("crypto");
+    const sha = crypto.createHash("sha256").update(buf).digest("hex");
+    let jenis = "tidak dikenal";
+    if (buf[0] === 0x50 && buf[1] === 0x4b) jenis = "ZIP";
+    else if (buf[0] === 0xff && buf[1] === 0xd8) jenis = "JPEG";
+    else if (buf.slice(1, 4).toString() === "PNG") jenis = "PNG";
+    else if (buf.slice(0, 4).toString() === "%PDF") jenis = "PDF";
+    else if (buf.slice(4, 8).toString() === "ftyp") jenis = "MP4/video";
+    else jenis = "teks/kode";
+    let isi = "";
+    if (jenis === "ZIP") {
+      const names = [];
+      let eocd = -1;
+      for (let i = buf.length - 22; i >= 0; i--) { if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; } }
+      if (eocd >= 0) {
+        let cd = buf.readUInt32LE(eocd + 16);
+        const count = buf.readUInt16LE(eocd + 10);
+        for (let n = 0; n < count && cd + 46 <= buf.length; n++) {
+          const nameLen = buf.readUInt16LE(cd + 28), extraLen = buf.readUInt16LE(cd + 30), commentLen = buf.readUInt16LE(cd + 32);
+          names.push(buf.slice(cd + 46, cd + 46 + nameLen).toString());
+          cd += 46 + nameLen + extraLen + commentLen;
+        }
+      }
+      isi = "<br>Isi ZIP: " + tgEsc(names.join(", ") || "-");
+    }
+    await tgSend(token, chatId, "<h1>🔎 Cek File</h1><hr><blockquote>Nama: <b>" + tgEsc(msg.document.file_name || "-") + "</b><br>Jenis asli: <b>" + jenis + "</b><br>Ukuran: " + (buf.length / 1024).toFixed(1) + " KB" + isi + "<br>SHA-256: <code>" + sha.slice(0, 32) + "…</code></blockquote>", TG_BACK);
+    return res.status(200).json({ ok: true });
+  }
+  if (msg.photo && /^\/wm\s*(.*)/i.test(text)) {
+    const nama = (text.match(/^\/wm\s*(.*)/i)[1] || "KRYZEN AI").trim() || "KRYZEN AI";
+    const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
+    const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
+    const sharp = (await import("sharp")).default;
+    const meta = await sharp(buf).metadata();
+    const svg = '<svg width="' + meta.width + '" height="' + meta.height + '"><text x="50%" y="92%" font-size="' + Math.round(meta.width / 14) + '" fill="white" fill-opacity="0.85" stroke="black" stroke-opacity="0.4" text-anchor="middle" font-family="sans-serif" font-weight="bold">' + tgEsc(nama) + '</text></svg>';
+    const out = await sharp(buf).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 92 }).toBuffer();
+    const form = new FormData();
+    form.append("chat_id", String(chatId));
+    form.append("caption", "⭐ Watermark " + nama + " — KRYZEN AI");
+    form.append("photo", new Blob([out], { type: "image/jpeg" }), "wm.jpg");
+    await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
+    return res.status(200).json({ ok: true });
+  }
+  if (msg.photo && /^\/livephoto/i.test(text)) {
+    await tgSend(token, chatId, "<h1>🎞 Live Photo</h1><hr><blockquote>Kirim foto itu sebagai <b>video</b> di Telegram, atau buka website buat animasi zoom sinematiknya.</blockquote>", [[{ text: "🎞 Buka KRYZEN AI", url: TG_WEB + "/#chat", style: "primary" }], ...TG_BACK]);
+    return res.status(200).json({ ok: true });
+  }
   if (/^\/deobf/i.test(text) || (msg.document && /^\/deobf/i.test(String(msg.caption || "")))) {
     const loading = await tgSend(token, chatId, "⭐ <b>Menganalisis kode…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
     const loadId = loading.result && loading.result.message_id;
