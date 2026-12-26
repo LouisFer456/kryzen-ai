@@ -349,7 +349,6 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/kisahnabi muhammad</code></td><td>Kisah para nabi</td></tr>" +
         "<tr><td><code>/deobf</code> + file/kode JS</td><td>Deobfuscator JavaScript</td></tr>" +
         "<tr><td><code>/cekfile</code> + file</td><td>Bongkar jenis asli file</td></tr>" +
-        "<tr><td><code>/wm nama toko</code> + foto</td><td>Watermark foto jualan</td></tr>" +
         "<tr><td><code>/osint</code> + foto QRIS</td><td>OSINT QRIS lengkap + Maps</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -684,23 +683,6 @@ async function telegramWebhook(req, res) {
       isi = "<br>Isi ZIP: " + tgEsc(names.join(", ") || "-");
     }
     await tgSend(token, chatId, "<h1>🔎 Cek File</h1><hr><blockquote>Nama: <b>" + tgEsc(msg.document.file_name || "-") + "</b><br>Jenis asli: <b>" + jenis + "</b><br>Ukuran: " + (buf.length / 1024).toFixed(1) + " KB" + isi + "<br>SHA-256: <code>" + sha.slice(0, 32) + "…</code></blockquote>", TG_BACK);
-    return res.status(200).json({ ok: true });
-  }
-  if (msg.photo && /^\/wm\s*(.*)/i.test(text)) {
-    const nama = (text.match(/^\/wm\s*(.*)/i)[1] || "KRYZEN AI").trim() || "KRYZEN AI";
-    const info = await tgCall(token, "getFile", { file_id: msg.photo[msg.photo.length - 1].file_id });
-    const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
-    const sharp = (await import("sharp")).default;
-    const meta = await sharp(buf).metadata();
-    const fs = await import("fs");
-    if (!fs.existsSync("/tmp/brat.ttf")) fs.writeFileSync("/tmp/brat.ttf", Buffer.from(await (await fetch(TG_WEB + "/brat.ttf")).arrayBuffer()));
-    const textImg = await sharp({ text: { text: nama, fontfile: "/tmp/brat.ttf", width: Math.round(meta.width * 0.8), height: Math.round(meta.height * 0.12), align: "centre", rgba: true } }).png().toBuffer();
-    const out = await sharp(buf).composite([{ input: textImg, gravity: "south" }]).jpeg({ quality: 92 }).toBuffer();
-    const form = new FormData();
-    form.append("chat_id", String(chatId));
-    form.append("caption", "⭐ Watermark " + nama + " — KRYZEN AI");
-    form.append("photo", new Blob([out], { type: "image/jpeg" }), "wm.jpg");
-    await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
     return res.status(200).json({ ok: true });
   }
   if (/^\/deobf/i.test(text) || (msg.document && /^\/deobf/i.test(String(msg.caption || "")))) {
