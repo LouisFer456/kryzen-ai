@@ -350,7 +350,6 @@ async function telegramWebhook(req, res) {
         "<tr><td><code>/deobf</code> + file/kode JS</td><td>Deobfuscator JavaScript</td></tr>" +
         "<tr><td><code>/cekfile</code> + file</td><td>Bongkar jenis asli file</td></tr>" +
         "<tr><td><code>/wm nama toko</code> + foto</td><td>Watermark foto jualan</td></tr>" +
-        "<tr><td><code>/livephoto</code> + foto</td><td>Video jadi Live Photo</td></tr>" +
         "<tr><td><code>/osint</code> + foto QRIS</td><td>OSINT QRIS lengkap + Maps</td></tr></table>", TG_BACK],
       jualan: ["<h1>🛍 Jualan Kryzen</h1><hr><table bordered><tr><th>Produk</th><th>Harga</th></tr>" +
         "<tr><td>PT FUNCTION XTC</td><td><b>15K</b></td></tr>" +
@@ -700,45 +699,6 @@ async function telegramWebhook(req, res) {
     form.append("caption", "⭐ Watermark " + nama + " — KRYZEN AI");
     form.append("photo", new Blob([out], { type: "image/jpeg" }), "wm.jpg");
     await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form });
-    return res.status(200).json({ ok: true });
-  }
-  if (/^\/livephoto/i.test(text)) {
-    const vid = msg.video || (msg.document && /video|mp4|mov/i.test(msg.document.mime_type || msg.document.file_name || "") ? msg.document : null);
-    if (!vid) {
-      await tgSend(token, chatId, "<h1>🎞 Live Photo</h1><hr><blockquote>Kirim <b>video pendek</b> dengan caption <code>/livephoto</code>, bot balas file Live Photo (.mov) siap unduh buat Android + iPhone.</blockquote>", TG_BACK);
-      return res.status(200).json({ ok: true });
-    }
-    const loading = await tgSend(token, chatId, "🎞 <b>Membuat Live Photo…</b><br><i>▰▰▰▰▰▰▰▱▱▱ lagi jalan, tunggu sebentar ya</i>");
-    const loadId = loading.result && loading.result.message_id;
-    try {
-      const info = await tgCall(token, "getFile", { file_id: vid.file_id });
-      const buf = Buffer.from(await (await fetch("https://api.telegram.org/file/bot" + token + "/" + info.result.file_path)).arrayBuffer());
-      const fs = await import("fs");
-      fs.writeFileSync("/tmp/live-in.mp4", buf);
-      const { execFileSync } = await import("child_process");
-      const ffmpegPath = (await import("ffmpeg-static")).default;
-      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-in.mp4", "-t", "3", "-vf", "scale=720:-2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/tmp/live-out.mov"], { timeout: 55000 });
-      const outBuf = fs.readFileSync("/tmp/live-out.mov");
-      const form = new FormData();
-      form.append("chat_id", String(chatId));
-      form.append("caption", "✅ Foto Live siap!\n⏱ Klip: " + (vid.duration || 3) + ".0s • 💾 " + (buf.length / 1024).toFixed(1).replace(".", ",") + " KB • 📸 Android + iPhone\n✨ KRYZEN AI · Made by @kryzensz/LouisOffc");
-      form.append("video", new Blob([outBuf], { type: "video/mp4" }), "Video.mp4");
-      form.append("supports_streaming", "true");
-      await fetch("https://api.telegram.org/bot" + token + "/sendVideo", { method: "POST", body: form });
-      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-out.mov", "-frames:v", "1", "/tmp/live-cover.jpg"], { timeout: 30000 });
-      const coverBuf = fs.readFileSync("/tmp/live-cover.jpg");
-      const form3 = new FormData();
-      form3.append("chat_id", String(chatId));
-      form3.append("photo", new Blob([coverBuf], { type: "image/jpeg" }), "Video.jpg");
-      await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", { method: "POST", body: form3 });
-      const form2 = new FormData();
-      form2.append("chat_id", String(chatId));
-      form2.append("document", new Blob([outBuf], { type: "video/quicktime" }), "Video.mov");
-      await fetch("https://api.telegram.org/bot" + token + "/sendDocument", { method: "POST", body: form2 });
-      if (loadId) await tgCall(token, "deleteMessage", { chat_id: chatId, message_id: loadId });
-    } catch (e) {
-      if (loadId) await tgEdit(token, chatId, loadId, "Gagal membuat Live Photo (" + tgEsc(String(e && e.message || e).slice(0,100)) + "). Coba video yang lebih pendek ya.", TG_BACK);
-    }
     return res.status(200).json({ ok: true });
   }
   if (/^\/deobf/i.test(text) || (msg.document && /^\/deobf/i.test(String(msg.caption || "")))) {
