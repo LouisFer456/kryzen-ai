@@ -717,7 +717,7 @@ async function telegramWebhook(req, res) {
       fs.writeFileSync("/tmp/live-in.mp4", buf);
       const { execFileSync } = await import("child_process");
       const ffmpegPath = (await import("ffmpeg-static")).default;
-      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-in.mp4", "-t", "3", "-vf", "scale=720:-2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/tmp/live-out.mov"], { timeout: 55000 });
+      execFileSync(ffmpegPath, ["-y", "-i", "/tmp/live-in.mp4", "-t", "3", "-vf", "scale=720:-2,drawtext=text='" + (text.slice(10).trim() || "live photo") + "':fontcolor=white:fontsize=28:borderw=2:bordercolor=black@0.5:x=(w-text_w)/2:y=(h-text_h)/2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/tmp/live-out.mov"], { timeout: 55000 });
       const outBuf = fs.readFileSync("/tmp/live-out.mov");
       const form = new FormData();
       form.append("chat_id", String(chatId));
